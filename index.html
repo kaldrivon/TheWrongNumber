@@ -1,0 +1,75 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>The Wrong Number</title><meta name=description content="Your phone rings at 3 AM. It’s you, calling from tomorrow. Can you break the loop?">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#050407;color:#fff3df;text-align:center;font:16px 'Courier New',monospace}canvas,body:after{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;image-rendering:pixelated}body:after{content:'';background:repeating-linear-gradient(transparent 0 2px,#0002 2px 3px);z-index:3}header{position:absolute;top:0;width:100%;display:flex;justify-content:space-between;align-items:center;padding:clamp(14px,3vw,36px);z-index:2;font-weight:bold;letter-spacing:2px}button{cursor:pointer;color:inherit;font:700 16px monospace;background:#100e10ed;border:1px solid #a38b82;padding:16px 20px;border-radius:4px;touch-action:manipulation}button:hover,button:focus-visible{background:#452127;border-color:white}#sound{border:0;background:none;padding:8px;font-size:14px}main{position:relative;min-height:100svh;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:85px 18px 35px}#home{position:absolute;inset:12% 0 6%;display:flex;align-items:center;flex-direction:column}h1{font:1000 min(13vw,15vh)/.94 Arial,sans-serif;letter-spacing:-.066em;margin:1vh 0 0;transform:scaleX(.64);white-space:nowrap;width:150%;text-shadow:3px 2px #8d1519,-2px 0 #130506}main{overflow:hidden}small{font:bold 15px monospace;letter-spacing:6px}#intro{margin:auto 0 3vh;line-height:1.6;font-size:clamp(16px,2vw,20px);text-shadow:0 2px 6px black}.red{background:#e63034;color:#fff;border:1px solid #ff6460;letter-spacing:2px;box-shadow:0 0 34px #e61a2736;padding:18px 36px}.red:hover{background:#ff4141}svg{vertical-align:middle;margin-right:12px;animation:ring 2s infinite}@keyframes ring{5%,15%{transform:rotate(14deg)}10%,20%{transform:rotate(-14deg)}25%{transform:none}}#play{width:min(490px,100%);text-shadow:0 2px 7px black}body.active main{background:#060407bf}#line{color:#ff7373;font:bold 14px monospace;letter-spacing:3px}p{font:clamp(21px,3vw,28px)/1.4 Georgia,serif;white-space:pre-line}#opts{display:grid;gap:10px}#wave{height:60px;display:flex;align-items:center;justify-content:center;gap:3px;margin:10px}i{width:3px;background:#ff4949;animation:pulse .65s infinite alternate}@keyframes pulse{to{transform:scaleY(.16)}}[hidden]{display:none!important}h2{font:900 clamp(32px,7vw,52px)/1 Arial;letter-spacing:-2px;text-transform:uppercase;margin:24px 0}footer{margin-top:24px;color:#dcbbb2;font-size:14px} @media(max-height:530px){#home{position:relative;inset:auto;width:100%;gap:16px}#intro{margin:0}#wave{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<canvas id=art></canvas><header><span id=clock>03:00 AM</span><button id=sound>▂▄▆ SOUND ON</button></header>
+<main><div id=home><small>━ THE ━</small><h1>WRONG NUMBER</h1><div id=intro>Your phone is ringing.<br>It’s your own number.</div><button class=red id=start><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M3 2h4l2 6-3 2q2 5 8 8l2-3 6 2v4Q21 24 14 21 4 16 2 6 1 3 3 2"/></svg>ANSWER CALL</button></div>
+<section hidden id=play aria-live=polite><div id=line></div><div id=wave></div><h2 id=end></h2><p id=msg></p><div id=opts></div><footer id=foot></footer></section></main>
+<script>
+const $=id=>document.getElementById(id), c=$('art'),g=c.getContext('2d')
+function paint(){
+let w=c.width=Math.round(400*innerWidth/innerHeight),h=c.height=400,m=w/2,s=Math.min(1,w/240),a=27,R=()=> (a=a*16807%2147483647)/2147483647
+function box(x,y,b,d,col){g.fillStyle=col;g.fillRect(Math.floor(x),Math.floor(y),Math.ceil(b),Math.ceil(d))}
+function poly(col,...pts){g.fillStyle=col;g.beginPath();for(let j=0;j<pts.length;j+=2)g.lineTo(pts[j],pts[j+1]);g.fill()}
+let sky=g.createLinearGradient(0,0,0,310);['#060409','#370b19','#ba202a','#ff593d','#090509'].forEach((v,j)=>sky.addColorStop([0,.32,.54,.78,1][j],v));box(0,0,w,400,sky)
+g.save();g.translate(m,246);g.scale(s,s);g.fillStyle='#ff9a69';g.beginPath();g.arc(-35,-55,49,0,7);g.fill();g.restore()
+for(let j=0;j<950;j++)box(R()*w-40,115+R()*120,R()*85,1+R()*2,'#550c1c20')
+function pine(x,y,t,col){box(x,y-t,Math.max(1,t/45),t,col);for(let k=4;k<t*.93;k+=1.6){let b=k*(.06+R()*.13);poly(col,x,y-t+k-7,x-b,y-t+k+R()*5,x,y-t+k-1,x+b,y-t+k+4)}}
+for(let j=0;j<3;j++){let col=['#99232a','#591323','#200a15'][j];for(let x=0;x<w;x+=3)pine(x,251+j*6,12+R()*36+Math.min(95,Math.abs(x-m)*.25)*R(),col)}
+box(0,258,w,142,'#080609')
+g.save();g.translate(m,258);g.scale(s,s)
+box(20,-50,80,52,'#160a10');box(78,-82,9,30,'#10080d');poly('#0c070d',9,-48,37,-83,83,-81,110,-48);poly('#230d13',17,-48,38,-77,61,-48);for(let j=-47;j<0;j+=3)box(19,j,81,1,'#301018')
+for(let x of [28,47,67,84])for(let y of [-42,-20]){box(x-1,y-1,10,15,'#09070b');if(x==47&&y==-42){g.shadowColor='#ff3e11';g.shadowBlur=15;box(x,y,8,12,'#ffad53');g.shadowBlur=0;box(x+4,y,1,12,'#35101a');box(x,y+5,8,1,'#35101a')}}
+box(44,-21,14,21,'#060509');poly('#090609',10,-20,18,-28,95,-28,109,-20);for(let x=16;x<106;x+=17)box(x,-21,2,22,'#090609')
+for(let x of [-90,-54,-34]){let t=-x*1.35;box(x,-t,3,t,'#110811');box(x-9,-t+6,21,2,'#110811');for(let q of [0,6,10]){g.strokeStyle='#190813';g.beginPath();g.moveTo(x,-t+q);g.quadraticCurveTo(x-24,-t-5,-x*2.3*-1,-t*2.1);g.stroke()}}
+poly('#4c1820',-9,0,12,0,142,95,-135,95)
+for(let j=0;j<1200;j++){let y=R()*95;box((R()-.5)*(21+y*2.9),y,R()*13,1,R()<.7?'#09030c99':'#ff785425')}
+box(-2,-28,5,6,'#050407');poly('#050407',-5,-21,0,-24,5,-21,7,-8,4,-12,3,2,1,2,0,-9,-2,2,-4,2,-4,-12,-7,-7)
+g.restore()
+for(let j=0;j<80;j++){let f=R();pine(m+(j%2?1:-1)*(111*s+f*w/2),268,40+R()*85+f*250,'#080609')}
+let fade=g.createLinearGradient(0,253,0,338);fade.addColorStop(0,'#05040700');fade.addColorStop(1,'#050407');box(0,253,w,147,fade)
+for(let j=0;j<w*36;j++)box(R()*w,R()*400,1,1,R()<.5?'#ffffff10':'#0002')
+}
+onresize=paint;paint()
+let audio,on=true,last='',found=[],night=Number(location.hash.slice(1))||Math.floor(Math.random()*9000)+1000,trail='',answer,word,n,knocks
+try{last=localStorage.twnLast||'';found=JSON.parse(localStorage.twnFound||'[]')}catch{}
+function tone(f,d=.2,v=.07,t=0){if(!on)return;try{audio??=new (window.AudioContext||window.webkitAudioContext)();audio.resume();let o=audio.createOscillator(),b=audio.createGain(),u=audio.currentTime+t;o.frequency.value=f;b.gain.setValueAtTime(v,u);b.gain.exponentialRampToValueAtTime(.0001,u+d);o.connect(b).connect(audio.destination);o.start(u);o.stop(u+d)}catch{}}
+$('sound').onclick=()=>{on=!on;$('sound').textContent=on?'▂▄▆ SOUND ON':'× SOUND OFF';if(!on)audio?.suspend();else tone(600)}
+function show(label,msg,...choices){
+$('line').textContent=label;$('msg').textContent=msg;$('opts').replaceChildren()
+choices.forEach(([title,fn],i)=>{let b=document.createElement('button');b.textContent=title;b.onclick=()=>{tone(520,.1);if(!$('end').textContent)trail+=['◼','◻','◆'][i];fn(b)};$('opts').append(b)})
+$('play').animate([{opacity:.2,transform:'translateY(4px)'},{opacity:1}],{duration:250})
+}
+$('wave').innerHTML=Array.from({length:49},(_,i)=>'<i style="height:'+(3+Math.random()*45*Math.sin(i/49*Math.PI))+'px;animation-delay:-'+Math.random()+'s"></i>').join('')
+function time(t){$('clock').textContent='03:0'+t+' AM'}
+function begin(){
+document.body.className='active';$('home').hidden=true;$('play').hidden=false;$('wave').hidden=false;$('end').textContent='';$('foot').textContent='';time(0);trail=''
+answer=night%2?'A':'B';word=['MOTH','EMBER','STATIC','ASH'][Math.floor(night/2)%4];n=2+Math.floor(night/8)%3;knocks=night%5?n:n+1
+tone(430,.6);tone(450,.6);tone(63,4,.12)
+show('LINE A  /  YOUR NUMBER',(last?'“Last time, '+last+'”\n\n':'')+'“It’s me. Tomorrow. In ten seconds someone will knock. Whatever you do, keep the door shut.”',['Who’s outside?',door],['Hang up',missed])
+}
+$('start').onclick=begin
+function missed(){time(1);tone(220,1);show('1 NEW VOICEMAIL','You hear your own voice whispering.\n\n“Don’t speak. It needs one word to sound like you.”',['Listen silently',door],['Say “Hello?”',()=>finish(1)])}
+function door(){time(2);for(let j=0;j<knocks;j++)tone(99,.32,.24,j*.33)
+show('CALL WAITING  /  LINE B','You hear '+knocks+' knocks. Another you breaks in.\n\n“Let me in! The thing on line A is upstairs in your bed.”',['Check the door camera',camera],['Look upstairs',room],['Open the door',()=>finish(1)])}
+function camera(){time(3);show('PORCH CAM  /  LIVE','The porch is empty. In the glass you see yourself holding a note.\n\n“Tomorrow knows the word '+word+'. Never say it aloud.”',['Ask both callers for the word',test],['Read the note aloud',()=>finish(1)])}
+function room(){time(3);show('UPSTAIRS  /  BEDROOM','A phone is ringing under your pillow. The lock screen shows a reminder you set tomorrow.\n\n“Only trust the caller who says '+word+'.”',['Put both calls on speaker',test],['Answer the third phone',()=>finish(3)])}
+function test(){time(4);tone(51,3,.14);let fake={ASH:'ASK',MOTH:'MOUTH',STATIC:'ATTIC',EMBER:'AMBER'}[word]
+show('MERGED CALL','A whispers “'+(answer==='A'?word:fake)+'.”\nB whispers “'+(answer==='B'?word:fake)+'.”\n\nBoth voices scream “HANG UP ON THE OTHER ONE!”',['Keep line A',()=>keep('A')],['Keep line B',()=>keep('B')],['Disconnect both',()=>finish(3)])}
+function keep(x){if(x!==answer)return finish(1);time(5);tone(80,2);show('LINE '+x+'  /  TOMORROW','“I can get you out. If you heard exactly '+n+' knocks, cut the power. Any other number, leave the lights on.”\n\nThe breaker is beside the front door.', ['Cut the power',()=>escapeNight(knocks===n)],['Leave the lights on',()=>escapeNight(knocks!==n)])}
+function escapeNight(ok){if(!ok)return finish(2);time(6);show('OUTGOING CALL  /  YESTERDAY','The front door swings open onto a sunlit street. Your phone starts dialing.\n\nOn the other end, a sleepy voice answers. Yours.',['Walk outside',()=>finish(0)],['Warn myself',()=>finish(2)],['Stay silent',()=>finish(4)])}
+function finish(k){
+let title=['Survivor','The Impostor','The Loop','Nobody Home','Wrong Number'][k]
+last=['you made it out. Why come back?','you gave it your voice.','you called me first.','you disconnected from the house.','you heard the operator.'][k]
+if(!found.includes(title))found.push(title)
+try{localStorage.twnLast=last;localStorage.twnFound=JSON.stringify(found)}catch{}
+$('wave').hidden=true;$('end').textContent=title;$('clock').textContent=k===0?'06:00 AM':'03:00 AM'
+tone(k?47:660,2,.15);tone(k?52:880,2,.08,.2)
+show('CALL ENDED  /  '+found.length+' OF 5 ENDINGS',['You step into daylight. Behind you, every window fills with a face. All of them are yours.','Your mouth moves. Nothing comes out. From upstairs you hear yourself telling someone to open the door.','“It’s me. Tomorrow.” You know every word before you say it. Downstairs, the knocking starts again.','The line goes dead. So does the house. Across the street, a realtor takes a photo of the empty lot.','An operator sighs. “Sorry. We meant to call the house next door.”\n\nThrough the wall, a phone rings.'][k],['Play again',begin],['Challenge a friend',async b=>{
+let text='The Wrong Number • '+title+'\n'+trail+'\nCan you get out of night '+night+'?'+(location.protocol.startsWith('http')?'\n'+location.href.split('#')[0]+'#'+night:'')
+try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);b.textContent='Challenge copied'}}catch(e){if(e.name!=='AbortError')prompt('Copy challenge',text)}
+}],['New night',()=>{night=1000+Math.floor(Math.random()*9000);begin()}])
+$('foot').textContent='NIGHT '+night+'  '+trail
+}
+</script></html>
