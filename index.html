@@ -16,7 +16,7 @@ function random(){return 1000+Math.floor(Math.random()*9000)}
 try{best=Number(localStorage.wrongBest50)||0;seen=localStorage.wrongLast||''}catch{}
 let w,h
 function resize(){w=c.width=Math.ceil(innerWidth*Math.min(devicePixelRatio,1.5));h=c.height=Math.ceil(innerHeight*Math.min(devicePixelRatio,1.5))}
-onresize=()=>{resize();if(mode==='live'&&!threat&&!cleared){
+onresize=()=>{resize();if(mode==='live'&&!threat){
 limit=Math.max(...people.map(a=>a.stop+a.hold+(Math.min(382,254*w/h)+46-a.offset*a.dir)/(275*a.scale*.402)*a.speed))
 }};resize()
 function tone(f,d=.2,v=.07,t=0,to=f){if(!on)return;try{audio??=new (window.AudioContext||window.webkitAudioContext)();audio.resume();let o=audio.createOscillator(),b=audio.createGain(),u=audio.currentTime+t;o.frequency.value=f;o.frequency.exponentialRampToValueAtTime(to,u+d);b.gain.setValueAtTime(v,u);b.gain.exponentialRampToValueAtTime(.0001,u+d);o.connect(b).connect(audio.destination);o.start(u);o.stop(u+d)}catch{}}
@@ -143,7 +143,7 @@ g.restore()
 }
 const total=50,clamp=v=>Math.max(0,Math.min(1,v)),ease=v=>{v=clamp(v);return v*v*(3-2*v)}
 let people=[],changed=false,stage=0,firstFrame=true
-let cleared=false,passTime=0
+let passTime=0
 function buildWalkers(){
 stage=Math.floor((round-1)/10)
 threat=rand()<.48+stage*.035
@@ -155,7 +155,7 @@ let target=Math.floor(rand()*count),dir=rand()<.5?1:-1,firstStyle=Math.floor(ran
 let pace=.91+rand()*.13-stage*.042
 delay=round===1?2.35:1.6+rand()*1.62+.16*(count-1)
 let event=threat?delay:1.55+rand()*1.25+.16*(count-1)
-cleared=false;passTime=0;people=[]
+passTime=0;people=[]
 let gap=count===4?49:count===3?62:82
 for(let i=0;i<count;i++){
 let evil=threat&&target===i
@@ -179,7 +179,6 @@ const tex=pics[4];if(!tex.naturalWidth)return
 let {evil,stop,speed,dir,style}=a,t=elapsed-stop,female=style%2,monster=evil&&t>=.025,
 phase=(t<0?t:evil?0:Math.max(0,t-a.hold))/speed+5.54
 let sz=a.scale*.402,x=mid+a.offset+dir*(phase-5.54)*275*sz,y=a.floor
-if(cleared)return
 if(Math.abs(x-mid)>w/scale/2+130)return
 let step=Math.floor(phase*2)
 if(step!==a.step){if(a.step>=0)tone(112,.14,.05,0,41);a.step=step}
@@ -239,14 +238,11 @@ g.restore();arm(1);g.restore()
 }
 function draw(now){
 let dt=Math.min(.12,(now-prev)/1000);prev=now
-if(!cleared&&!paused&&mode==='live'&&pics[scene].naturalWidth&&pics[4].naturalWidth&&pics[5].naturalWidth&&pics[6].naturalWidth){
+if(!paused&&mode==='live'&&pics[scene].naturalWidth&&pics[4].naturalWidth&&pics[5].naturalWidth&&pics[6].naturalWidth){
  elapsed+=dt
  if(elapsed>=limit){
  if(threat)lose(true)
- else if(!cleared){
- cleared=true;$('bar').style.transform='scaleX(0)';$('msg').textContent='Everyone passed. Hang up now.'
- $('line').textContent='LINE CLEAR  /  '+round+' OF 50';tone(380,.15,.035)
- }
+ else pass()
 }
  else{
  $('bar').style.transform='scaleX('+(1-elapsed/limit)+')'
@@ -291,10 +287,10 @@ round++;mode='live';scene=round%2?1:2;elapsed=0;beat=.6;changed=false;prev=perfo
 $('clock').textContent='03:'+String(round).padStart(2,'0')+' AM'
 $('wave').hidden=false;$('bar').style.transform='scaleX(1)'
 $('cam').textContent=scene===1?'● FRONT PORCH':'● ACROSS THE STREET'
-show('CALL '+round+' / 50','Hang up after everyone passes or the instant someone changes.',['☎  HANG UP',hang])
+show('CALL '+round+' / 50','Hang up only when someone transforms.',['☎  HANG UP',hang])
 soundLabel();tone(330,.12,.035,0,135);tone(52,limit,.085)
 }
-function hang(){if(mode!=='live'||paused||elapsed<.2)return;if(changed||cleared)pass();else lose(false)}
+function hang(){if(mode!=='live'||paused||elapsed<.2)return;if(changed)pass();else lose(false)}
 function pass(){
 let cut=threat;log+=cut?'■':'□';mode='gap';scene=0;$('wave').hidden=true;$('cam').textContent=''
 tone(195,.11,.05,0,70)
@@ -313,7 +309,7 @@ if(win){scene=1;seen='“You survived once. Do it again.”';$('clock').textCont
 try{localStorage.wrongBest50=best;localStorage.wrongLast=seen}catch{}
 result=win?'Daybreak':late?'It got in':'Wrong number'
 $('end').textContent=result
-show(score+' / 50  •  BEST '+best,win?'The ringing stops. For now.':late?'You let it stay on the line.':'Too soon. Someone was still crossing.',['PLAY AGAIN',begin],['Share night',share],['New night',()=>{seed=random();begin()}])
+show(score+' / 50  •  BEST '+best,win?'The ringing stops. For now.':late?'You let it stay on the line.':'Too soon. No one had transformed.',['PLAY AGAIN',begin],['Share night',share],['New night',()=>{seed=random();begin()}])
 $('foot').textContent='NIGHT '+seed+'  '+log}
 async function share(e){
 let text='The Wrong Number • '+result+'\n'+log.length+'/50 '+log+'\nCan you survive my night?'+(location.protocol.startsWith('http')?'\n'+location.href.split('#')[0]+'#'+seed:'')
