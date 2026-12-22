@@ -609,7 +609,7 @@ function resolve(byHand){
  const left=actors.filter(a=>!a.monster&&!a.in).length
  if(eventName==='pair'&&encounterSaved===2)pairSafe=true
  if(eventName==='echo'&&firstSeen!==null&&lastSafe>=0)echoStopped=true
- if(byHand){remember(false);grab=captureOutside();if(grab)sample('gasp',.16)}
+ if(byHand){remember(false);grab=captureOutside()}
  recordOutcome(byHand?'lock':'clear')
  lost+=left;closed=byHand;mode='gap';stageTime=0;impact=0
  if(firstSeen!==null&&byHand)fast=Math.min(fast,Math.max(1,Math.round((elapsed-firstSeen)*1000)))
@@ -621,7 +621,7 @@ function resolve(byHand){
   $('msg').textContent='You locked the door with '+marginText(Math.max(1,Math.round((limit-elapsed)*1000)))+'.'
  }
  if(grab){
-  $('cam').textContent='● EXTERIOR CAMERA'
+  $('cam').textContent='DOOR LOCKED'
   $('msg').textContent='The door is locked. '+left+' left outside.'
  }
  if(byHand){tone(167,.17,.13,0,42);tone(90,.19,.15,.1,32)}
@@ -701,34 +701,98 @@ function strike(x,y,X,Y,r,t){
  }
  g.restore()
 }
+// The camera cuts outside only after the bolt has slid home.
+const lockCut=.34,contact=.56
 function attackFrame(clip,t){
- const unit=Math.min(w*.83,h*.52),floor=h*.729
- const catchUp=ease(t/.55),pull=ease((t-.74)/.86),sink=ease((t-.75)/.51)
- const d=clip.n%2?1:-1
- const mx=w/2+d*unit*(.29-.13*catchUp+.05*pull),my=floor-unit*(.22-.15*catchUp+.15*pull)
- const vx=w/2+d*unit*(-.205+.35*pull),vy=floor-unit*.17*pull
- const size=unit*(.83+.09*catchUp-.25*pull)
- const mr=unit*(.37+.54*catchUp-.14*pull)
- g.save();g.fillStyle='#05091461';g.fillRect(0,0,w,h)
- g.save();g.translate(mx,my);creature(clip,.45+t,mr,my,0);g.restore()
- g.fillStyle='#030407aa';g.beginPath();g.ellipse(vx,vy,size*.23,size*.033,0,0,7);g.fill()
+ const u=Math.min(w*.84,h*.5),floor=h*.73,k=clip.body,d=clip.n%2?1:-1
+ const a=ease(t/contact),p=ease((t-contact)/.46),end=ease((t-1.02)/.57)
+ const leap=Math.sin(Math.PI*ease((t-.22)/.42)),hit=ease((t-.4)/.19)
+ let x=.31-.16*a,y=.27-.21*a,r=.37+.56*a
+ let v=-.2,b=0,s=.82+.08*a,angle=0,row=t<contact?-1:p<.45?0:end<.18?1:2
+ let front=false
+ switch(k){
+ case 0: // Wrap both shoulders and haul the runner backward.
+  v+=.33*end;b=.16*end;s-=.18*p+.18*end;x+=.055*end;y+=.14*end;r-=.14*end
+  break
+ case 1: // A long arm hoists the runner clear of the pavement.
+  x=.28-.15*a;y=.04;r=.34+.56*a
+  b=.37*p+.06*Math.sin(t*12)*p;v+=.105*p+.055*Math.sin(t*8)*p
+  angle=-.28*p+.23*Math.sin(t*8)*p
+  if(row>=0)row=end>.5?1:0
+  break
+ case 2: // Shoulder charge across the road.
+  x=.39-.18*a-.19*hit-.07*p;y=.24*(1-a);r+=.27*hit
+  v-=.15*p;b=.13*Math.sin(p*Math.PI)-.17*p;angle=-1.22*p;s-=.28*p
+  front=t>.64
+  break
+ case 3: // Spring off the pavement and pin the runner.
+  x=.36-.47*ease((t-.22)/.43);y=.16*(1-a)+.48*leap;r+=.1*hit
+  v+=.045*p;b=-.06*p;angle=-.32*p;s-=.45*p
+  if(p>.38)row=2
+  front=t>.52
+  break
+ case 4: // Two claw swipes in opposite directions.
+  x=.28-.19*a-.085*Math.sin(7*(t-contact))*p;y=.06*(1-a)
+  v-=.11*p-.16*end;angle=-.5*p+.85*end;s-=.12*p+.26*end
+  break
+ case 5: // The chest opens and swallows the runner.
+  x=.33-.3*a;y=.04;r+=.21*hit
+  v+=.23*p;b=.25*p+.27*end;s*=1-.49*p-.5*end
+  if(row>=0)row=0
+ }
+ g.save();g.fillStyle='#05091452';g.fillRect(0,0,w,h)
+ g.translate(w/2,floor);g.scale(d,1)
+ const mx=x*u,my=-y*u,mr=r*u,vx=v*u,vy=-b*u,size=s*u
+ function shadow(cx,cy,width){
+  g.fillStyle='#020306a8';g.beginPath();g.ellipse(cx,cy,width,width*.13,0,0,7);g.fill()
+ }
+ shadow(mx,k===3?0:my,mr*.26);shadow(vx,0,size*.21)
+ function hunter(){
+  g.save();g.translate(mx,my)
+  if(k===4)g.rotate(-.13*Math.sin(t*9)*a)
+  creature(clip,.45+Math.min(t,contact)+.09*p,mr,floor+my,0);g.restore()
+ }
+ if(!front)hunter()
  const l=clip.look,frame=Math.floor(t*9)%4
- if(t<.54){
-  if(l<2)g.drawImage(pics[4],frame*313.5+2,l*418+2,309,414,vx-size*.375,vy-size,size*.75,size)
-  else g.drawImage(pics[7],frame*271.5+1,(l-2)*362+1,269,360,vx-size*.375,vy-size,size*.75,size)
- }else{
-  let row=t<.83?0:t<1.1?1:2
-  const height=size*(1-.23*sink)
-  g.drawImage(pics[11],l*300+1,row*320+1,298,318,vx-height*.47,vy-height,height*.94,height)
+ g.save();g.translate(vx,vy-size*.5);g.rotate(angle)
+ if(row<0){
+  if(l<2)g.drawImage(pics[4],frame*313.5+2,l*418+2,309,414,-size*.375,-size*.5,size*.75,size)
+  else g.drawImage(pics[7],frame*271.5+1,(l-2)*362+1,269,360,-size*.375,-size*.5,size*.75,size)
+ }else if(k!==5||end<.94){
+  g.drawImage(pics[11],l*300+1,row*320+1,298,318,-size*.47,-size*.5,size*.94,size)
  }
- for(let j of [-1,1]){
-  const k=ease((t-.15-(j+1)*.075)/.34)
-  if(!k)continue
-  const x=mx+j*mr*.044,y=my-clip.shoulder
-  strike(x,y,x+(vx+j*size*.11-x)*k,y+(vy-size*(.72-.21*sink)-y)*k,mr,t+j)
+ g.restore()
+ if(front)hunter()
+ if(k===0)for(let j of [-1,1]){
+  const progress=ease((t-.2-(j+1)*.055)/.3)
+  if(!progress)continue
+  const X=mx+j*mr*.05,Y=my-clip.shoulder
+  strike(X,Y,X+(vx+j*size*.1-X)*progress,Y+(vy-size*(.63-.18*p)-Y)*progress,mr,t+j)
  }
- g.fillStyle='rgba(84,0,5,'+(.22*ease((t-.5)/.16)+.53*pull)+')';g.fillRect(0,0,w,h)
- g.restore();rainLayer()
+ if(k===1&&hit>0){
+  const X=mx-.075*mr,Y=my-clip.shoulder*.95
+  reach(X,Y,X+(vx+.04*size-X)*hit,Y+(vy-size*.73-Y)*hit,mr)
+ }
+ if(k===4)for(let pass=0;pass<2;pass++){
+  const z=clamp((t-.45-pass*.54)/.34)
+  if(!z||z===1)continue
+  g.save();g.scale(pass?-1:1,1)
+  const X=(.22-.66*z)*u,Y=(-.87+.52*z)*u
+  reach(.17*u,-.71*u,X,Y,mr)
+  for(let j=-1;j<=1;j++){
+   g.strokeStyle='#ffe7c5';g.lineWidth=u*.006;g.globalAlpha=Math.sin(z*Math.PI)
+   g.beginPath();g.moveTo(X,Y+j*u*.04);g.quadraticCurveTo(X+u*.15,Y+j*u*.04-u*.065,X+u*.23,Y+j*u*.04-u*.21);g.stroke()
+  }
+  g.restore()
+ }
+ if(k===5&&p>0){
+  const glow=g.createRadialGradient(mx,-.65*u,0,mx,-.65*u,u*.33)
+  glow.addColorStop(0,'#ec180e');glow.addColorStop(1,'#6b000000')
+  g.globalAlpha=.42*p;g.fillStyle=glow;g.fillRect(-u,-1.1*u,2*u,u);g.globalAlpha=1
+ }
+ g.restore()
+ g.fillStyle='rgba(43,0,6,'+(.15*p+.56*ease((t-1.4)/.36))+')';g.fillRect(0,0,w,h)
+ rainLayer()
 }
 function hardNight(){
  for(const [i,info] of sequence.entries()){
@@ -751,7 +815,8 @@ function hardNight(){
 }
 
 function street(after=-1){
- if(grab&&after>=0){
+ if(mode==='gap'&&closed&&grab&&after>=lockCut){
+  after-=lockCut
   attackFrame(entries.at(-1).attack,after)
   if(after>1.75)doorway(after-1.75)
   return
@@ -759,14 +824,6 @@ function street(after=-1){
  flash()
  if(eventName==='pair'&&elapsed>=aidStart&&elapsed<aidEnd){approach(actors[2]);aidPose()}
  else for(const a of [...actors].sort((a,b)=>b.eta-a.eta))approach(a)
- // A lunge can miss. The runner is safe as soon as they cross the threshold.
- const m=actors.find(a=>a.monster&&elapsed>=a.reveal&&a.pos)
- const r=actors.find(a=>!a.monster&&!a.in&&a.pos&&a.eta-elapsed<.68)
- if(m&&r&&after<0){
-  const [x,y,R]=m.pos,[X,Y,S]=r.pos
-  const k=.93*ease((elapsed-m.reveal)/.24)*ease((.68-r.eta+elapsed)/.36)
-  if(k>.02)strike(x,y-m.shoulder,x+(X-x)*k,y-m.shoulder+(Y-S*.65-y+m.shoulder)*k,R,elapsed)
- }
  rainLayer()
  if(after>=0)doorway(after)
 }
@@ -1188,12 +1245,16 @@ function draw(now){
   else if(mode==='live')advance(dt)
   else if(mode==='gap'){
    stageTime+=dt
-   if(grab&&!impact&&stageTime>.54){
+   if(grab&&stageTime>=lockCut&&!impact)$('cam').textContent='● EXTERIOR CAMERA'
+   if(grab&&!impact&&stageTime>=lockCut+contact){
+    const style=grab.hunter.body
+    tone([144,255,92,196,320,114][style],.38,.15,0,32)
+    if(style===4)tone(370,.23,.11,.54,50)
     impact=1;scrape();sample('gasp',.21);tone(132,.4,.15,0,32)
     $('msg').textContent='A runner was caught outside.'
    }
    if(closed&&!grab&&stageTime>.23&&!impact&&firstSeen!==null){impact=1;scrape();tone(78,.35,.23,0,23);tone(120,.15,.08,.13,46)}
-   if(stageTime>(grab?2.17:closed&&firstSeen!==null&&limit-elapsed<=.3?1.27:closed?.84:.59)){if(hardMode&&lost>=3)finish(false);else if(round===total)story(true);else next()}
+   if(stageTime>(grab?lockCut+2.17:closed&&firstSeen!==null&&limit-elapsed<=.3?1.27:closed?.84:.59)){if(hardMode&&lost>=3)finish(false);else if(round===total)story(true);else next()}
   }else if(mode==='breach'&&(stageTime+=dt)>1.1)finish(false)
  }
  if(pics[1].naturalWidth){

@@ -12,6 +12,8 @@ Watch the street. Let the survivors cross the threshold, then press **Lock Door*
 
 People can stumble or stop to help. Disguised creatures can beg for help, too. Watch the runners closely. Lock too early and anyone left outside is at risk. Lock too late and the night is over.
 
+A capture only starts after the door shuts with a runner and a monster outside. The exterior camera shows the attack. Each of the six monster body types has its own attack.
+
 ## Choose a night
 
 | Mode | Approaches | What to expect |
