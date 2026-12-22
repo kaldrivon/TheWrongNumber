@@ -27,7 +27,7 @@ for(let o of ringNodes)try{o.stop()}catch{}
 ringNodes=[]
 }
 function soundLabel(){
-$('sound').textContent=!on?'× SOUND OFF':mode==='home'&&audio?.state!=='running'?'♪ TAP FOR SOUND':'▂▄▆ SOUND ON'
+$('sound').textContent=on?'▂▄▆ SOUND ON':'× SOUND OFF'
 }
 function ring(){
 silence()
@@ -48,11 +48,15 @@ if(audio.state==='running'){if(!ringTimer)ring()}else audio.resume().catch(()=>{
 soundLabel()
 }
 $('sound').onclick=()=>{
-if(on&&audio?.state==='running'){on=false;silence();audio.suspend()}
+if(on){on=false;silence();audio?.suspend()}
 else{on=true;enable()}
 soundLabel()
 }
-document.addEventListener('pointerdown',e=>{if(mode==='home'&&!e.target.closest('button'))enable()})
+function unlockAudio(e){
+if(!on||document.hidden||e.target===$('sound')||audio?.state==='running')return
+enable()
+}
+for(const event of ['pointerup','touchend','click','keydown'])document.addEventListener(event,unlockAudio,{capture:true,passive:true})
 document.onvisibilitychange=()=>{paused=document.hidden;prev=performance.now();if(paused){silence();audio?.suspend()}else enable()}
 enable()
 let deck=[],current=-1
@@ -279,6 +283,7 @@ $('line').textContent=label;$('msg').textContent=msg;$('opts').replaceChildren()
 opts.forEach(([title,fn],i)=>{let b=document.createElement('button');b.textContent=title;if(!i)b.className='red';b.onclick=fn;$('opts').append(b)})
 }
 function begin(){
+if(on&&audio?.state!=='running')enable()
 let a=seed;rand=()=>((a=a*16807%2147483647)/2147483647)
 silence();chooseDeck();round=0;log='';$('home').hidden=true;$('play').hidden=false;$('end').textContent='';$('foot').textContent='';document.body.className='active'
 next()}
