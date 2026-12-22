@@ -2,6 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <title>The Wrong Number | Endless watch</title>
 <style>
@@ -31,6 +32,13 @@ footer{bottom:11%;display:grid;gap:1.8cqw;justify-items:center}
 #big{font:1000 7.6cqw/.98 Arial,sans-serif;letter-spacing:-.38cqw;color:#fff5e5;text-shadow:.42cqw .42cqw #72181b,0 3px 12px black}
 #outcome{top:37%;padding:5cqw 1cqw;background:linear-gradient(90deg,transparent,#04080ce8 12% 88%,transparent);font:bold 3.7cqw monospace}
 #big{margin-bottom:3cqw}
+#badge[data-chat="ready"]:before{color:#89ffce;box-shadow:0 0 8px #40ebaf}
+#badge[data-chat="idle"]:before{color:#ffc070;box-shadow:0 0 8px #e59440}
+#poll{width:72cqw;height:1.3cqw;background:#80edc4;border-radius:2cqw;overflow:hidden}
+#split{height:100%;background:#ff4949}
+#stage.voting footer{bottom:16%}
+#stage.voting #controls button{min-width:35cqw;font:bold 3.5cqw monospace}
+#stage.voting #wait{color:#a0ffda;border-color:#86e4bc;background:#061b17ec}
 </style></head>
 <body>
 <div id="stage">
@@ -42,6 +50,7 @@ footer{bottom:11%;display:grid;gap:1.8cqw;justify-items:center}
 <div id="outcome" hidden><div id="big"></div><div id="summary"></div></div>
 <footer>
 <div id="detail">Connecting to the front door…</div>
+<div id="poll" hidden><div id="split"></div></div>
 <div id="controls"><button id="action" disabled>LOADING</button>
 <div id="options" hidden><button id="wait">WAIT</button><button id="vote">ASK CHAT</button></div>
 </div>
@@ -97,9 +106,64 @@ function broadcast(){
  document.head.append(style)
  let night=0,wins=0,failures=0,bank=0,missed=0,deadline=Infinity,hold=0,untilVote=0,again=0,feedback='',flashUntil=0
  let lastSeed=0
+ // Only the OBS browser source needs the private SSN session fragment.
+ const room=new URLSearchParams(parent.location.hash.slice(1)).get('ssn')?.trim()
+ let socket,retry=1000,lastChat=-Infinity,pollAt=Infinity,previous=-2,slots=[],remote=false
+ let locks=0,waits=0
+ const voters=new Set()
+ function ready(){return socket?.readyState===1&&performance.now()-lastChat<90000}
+ function receive(packet){
+  const msg=packet?.data?.type?packet.data:packet?.content?.type?packet.content:packet
+  if(msg?.type!=='tiktok'||typeof msg.chatmessage!=='string'||(msg.event&&msg.event!=='chat'&&msg.event!=='message'))return
+  const who=String(msg.userid||msg.userId||msg.username||msg.chatname||'').trim().toLowerCase()
+  const text=msg.chatmessage.replace(/<[^>]*>/g,'').trim()
+  if(!who||!text)return
+  const now=performance.now()
+  lastChat=now
+  if(!remote||!untilVote||now>=untilVote||voters.has(who)||!['1','2'].includes(text))return
+  voters.add(who)
+  if(text==='1')locks++;else waits++
+ }
+ function connect(){
+  if(!room||room.length>256||!/^[-a-zA-Z0-9_]+$/.test(room))return
+  let ws
+  try{ws=new WebSocket('wss://io.socialstream.ninja/join/'+encodeURIComponent(room)+'/4')}catch{return}
+  socket=ws
+  const timeout=setTimeout(()=>{if(ws.readyState===0)ws.close()},12000)
+  ws.onopen=()=>{clearTimeout(timeout);retry=1000}
+  ws.onmessage=e=>{
+   if(ws!==socket||typeof e.data!=='string'||e.data.length>262144)return
+   try{const packet=JSON.parse(e.data);if(Array.isArray(packet))packet.forEach(receive);else receive(packet)}catch{}
+  }
+  ws.onerror=()=>ws.close()
+  ws.onclose=()=>{
+   clearTimeout(timeout);lastChat=-Infinity
+   if(remote&&untilVote)endVote(false)
+   setTimeout(connect,retry);retry=Math.min(30000,retry*2)
+  }
+ }
+ function startVote(){
+  if(untilVote||mode!=='live'||(room&&!ready()))return
+  slots=slots.filter(([lo,hi])=>round<lo||round>hi)
+  pollAt=Infinity;previous=round;remote=!!room
+  locks=waits=0;voters.clear()
+  untilVote=performance.now()+10000
+ }
+ function endVote(count){
+  const result=count&&remote&&socket?.readyState===1?Math.sign(locks-waits):0
+  untilVote=0;remote=false;prev=performance.now();voters.clear()
+  if(mode!=='live')return
+  if(result>0)resolve(true)
+  else if(result<0){hold=elapsed+.65;note('CHAT · WAIT')}
+ }
+ connect()
  const originalAdvance=advance,originalNext=next,originalStory=story
  function reset(){
   night++;lastSeed=seed
+  previous=-2
+  // One opportunity in each separated block, with an occasional third.
+  slots=[[2,4],[6,8]]
+  if(Math.random()<.4)slots.push([10,12])
   hardMode=night%3===0
   do{selectNight('quick')}while(seed===lastSeed)
   ui('outcome').hidden=true
@@ -120,9 +184,22 @@ function broadcast(){
    if(error<(hardMode ? .105 : .058))deadline=Infinity
    else if(last&&error<(hardMode ? .30 : .20))deadline=last-.09-.46*Math.random()
   }
+  pollAt=Infinity
+  const slot=slots.find(([lo,hi])=>round>=lo&&round<=hi)
+  if(slot&&ready()&&round>previous+1&&(actors.length>1||eventName||Math.random()<1/(slot[1]-round+1))){
+   const target=m?m.reveal-.18+Math.random()*.36:limit*(.52+.2*Math.random())
+   pollAt=Math.min(Math.max(.35,target),limit-.18,deadline-.12,m?m.eta-.18:Infinity)
+  }
  }
  advance=function(dt){
   if(untilVote)return
+  if(elapsed+dt>=pollAt){
+   pollAt=Infinity
+   if(ready()){
+    startVote()
+    if(untilVote)return
+   }
+  }
   originalAdvance(dt)
   if(mode==='live'&&elapsed>=Math.max(hold,deadline))resolve(true)
  }
@@ -148,10 +225,10 @@ function broadcast(){
  function decide(key){
   if(mode!=='live')return
   if(key==='v'){
-   if(!untilVote)untilVote=performance.now()+12000
+   startVote()
    return
   }
-  untilVote=0;prev=performance.now()
+  pollAt=Infinity;endVote(false)
   if(key==='l')lock()
   else{hold=elapsed+.65;note('WAIT  /  Door stays open')}
  }
@@ -177,7 +254,7 @@ function broadcast(){
  function display(now){
 
   if(!document.hidden&&mode==='end'&&now>=again)reset()
-  if(untilVote&&now>=untilVote){untilVote=0;prev=performance.now()}
+  if(untilVote&&performance.now()>=untilVote)endVote(true)
   const active=mode==='live',counting=mode!=='end'
   label('clock',$('clock').textContent)
   label('round','NIGHT '+String(night).padStart(2,'0')+(hardMode?' HARD':'')+' · '+round+'/'+total)
@@ -185,13 +262,27 @@ function broadcast(){
   label('dead',(missed+(counting?lost:0))+' LEFT')
   ui('wins').hidden=counting
   label('wins',wins+(wins===1?' WIN':' WINS'))
-  label('badge',untilVote?'HOST VOTE':'AUTO PLAY')
+  const status=ready()?'ready':socket?.readyState===1?'idle':'off'
+  if(ui('badge').dataset.chat!==status)ui('badge').dataset.chat=status
+  label('badge',untilVote?(remote?'CHAT VOTE':'HOST VOTE'):'AUTO PLAY')
+  ui('stage').classList.toggle('voting',!!untilVote&&remote)
+  ui('poll').hidden=!untilVote||!remote
+  ui('vote').disabled=!!room&&!ready()
+  label('vote',room&&!ready()?(status==='idle'?'CHAT IDLE':'OFFLINE'):'ASK CHAT')
+  if(!remote||!untilVote)label('wait','WAIT')
   ui('options').hidden=!active
   ui('vote').hidden=!!untilVote
   ui('action').disabled=!active
   let action='LOCK DOOR',title='',detail=''
   if(untilVote){
-   title='LOCK OR WAIT?';detail='Host picks from chat • '+Math.ceil((untilVote-now)/1000)+'s'
+   const sec=Math.max(1,Math.ceil((untilVote-performance.now())/1000))
+   if(remote){
+    const n=locks+waits,p=n?Math.round(100*locks/n):50
+    detail='TYPE 1 OR 2  ·  '+sec+'s  ·  '+n+(n===1?' VOTE':' VOTES')
+    action='1 LOCK'+(n?' '+p+'%':'')
+    label('wait','2 WAIT'+(n?' '+(100-p)+'%':''))
+    ui('split').style.width=p+'%'
+   }else{title='LOCK OR WAIT?';detail='Host picks from chat • '+sec+'s'}
   }else if(mode==='gap'){
    action=closed?'DOOR LOCKED':'ALL CLEAR'
    if(grab)action='LEFT OUTSIDE'
