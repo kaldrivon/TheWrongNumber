@@ -6,6 +6,8 @@ At 3 AM a stranger calls your house asking for the emergency shelter. Your addre
 
 ## How to play
 
+At **03:00 AM**, tap **Tap to begin** or press Enter. The phone rings and lightning reveals the street. Choose a night and difficulty, then select **Answer call**.
+
 Watch the street. Let the survivors cross the threshold, then press **Lock Door** before a monster reaches you. Tap on mobile, click with a mouse, or press **Space**. If everyone is human, leave the door open. The game advances automatically.
 
 People can stumble or stop to help. Disguised creatures can beg for help, too. Watch the runners closely. Lock too early and anyone left outside is at risk. Lock too late and the night is over.
@@ -30,7 +32,7 @@ The end screen shows your rescue count, monsters stopped, people left behind and
 - **Play again** retries the same sequence. Use **Menu** to choose another night.
 - **Last results** opens your most recent completed report on this browser. Local storage keeps the report and personal bests by mode and difficulty. Clearing site data removes them.
 
-The game uses synthesized dialogue, sudden sounds and horror imagery. Use **Sound** to mute or unmute. Some browsers require a tap before audio starts.
+The game uses synthesized dialogue, sudden sounds and horror imagery. Use **Sound** to mute or unmute. The opening tap enables audio on mobile Safari. Reduced motion skips the opening flicker and lightning.
 
 ## Run locally
 
