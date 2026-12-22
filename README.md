@@ -6,7 +6,7 @@ At 3 AM a stranger calls your house asking for the emergency shelter. Your addre
 
 ## How to play
 
-At **03:00 AM**, tap **Tap to begin** or press Enter. The phone rings and lightning reveals the street. Choose a night and difficulty, then select **Answer call**.
+When the bedside clock flickers **3:00 AM**, tap anywhere or press Enter. The phone rings and lightning reveals the street. Choose a night and difficulty, then select **Answer call**.
 
 Watch the street. Let the survivors cross the threshold, then press **Lock Door** before a monster reaches you. Tap on mobile, click with a mouse, or press **Space**. If everyone is human, leave the door open. The game advances automatically.
 
