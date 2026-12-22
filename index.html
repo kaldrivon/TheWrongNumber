@@ -148,6 +148,10 @@ g.restore()
 const total=50,clamp=v=>Math.max(0,Math.min(1,v)),ease=v=>{v=clamp(v);return v*v*(3-2*v)}
 let people=[],changed=false,stage=0,firstFrame=true
 let passTime=0
+function revealRange(){
+ const half=Math.min(382,254*w/h)
+ return Math.max(0,half-32)
+}
 function buildWalkers(){
 stage=Math.floor((round-1)/10)
 threat=rand()<.48+stage*.035
@@ -176,13 +180,28 @@ people.push(a)
 let exit=stop+hold+(Math.min(382,254*w/h)+46-offset*heading)/(275*scale*.402)*speed
 passTime=Math.max(passTime,exit)
 }
-limit=threat?delay+(round===1?2.35:1.78-stage*.18+rand()*.27):passTime
+if(threat){
+ const walker=people[target]
+ const velocity=275*walker.scale*.402/walker.speed
+ const radius=revealRange()
+ // Sample a point along the path, keeping the group in motion around it.
+ walker.reveal=rand()*2-1
+ const position=radius*walker.reveal
+ const shift=(position-walker.offset*walker.dir)/velocity
+ const entry=Math.max(0,walker.stop-(radius+walker.offset*walker.dir)/velocity)
+ const startDelay=Math.max(0,.62-(walker.stop+shift-entry))
+ for(const person of people)person.stop+=startDelay
+ walker.stop+=shift
+ walker.offset=position*walker.dir
+ delay=walker.stop
+ limit=delay+(round===1?2.35:1.78-stage*.18+rand()*.27)
+}else limit=passTime
 }
 function walk(a,mid,scale){
 const tex=pics[4];if(!tex.naturalWidth)return
 let {evil,stop,speed,dir,style}=a,t=elapsed-stop,female=style%2,monster=evil&&t>=.025,
 phase=(t<0?t:evil?0:Math.max(0,t-a.hold))/speed+5.54
-let sz=a.scale*.402,x=mid+a.offset+dir*(phase-5.54)*275*sz,y=a.floor
+let sz=a.scale*.402,x=mid+(evil?dir*a.reveal*revealRange():a.offset)+dir*(phase-5.54)*275*sz,y=a.floor
 if(Math.abs(x-mid)>w/scale/2+130)return
 let step=Math.floor(phase*2)
 if(step!==a.step){if(a.step>=0)tone(112,.14,.05,0,41);a.step=step}
