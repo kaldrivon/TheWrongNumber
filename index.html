@@ -191,7 +191,7 @@ function plan(n){
   let eta=last-(amount-1-i)*.56
   let stumble=n>20&&i===amount-1&&rand()<.23
   let lane=amount===1?(chase?-.48*order:0):[-.76,.72,-.13][i]*order
-  items.push({eta,start:i*.24,look:(n+i)%2,lane,stumble,fall:stumble?.48:0,monster:false})
+  items.push({eta,start:i*.24,look:(n+i)%2,lane,stumble,fall:stumble?.86:0,monster:false})
  }
  if(chase){
   let eta=last+gap
@@ -352,25 +352,100 @@ async function share(e){
  let text='The Wrong Number • Last Shelter\n'+result+' • '+log.length+'/50 • '+saved+' rescued, '+lost+' left outside.\nCan you save more on night '+seed+'?'+(location.protocol.startsWith('http')?'\n'+location.href.split('#')[0]+'#'+seed:'')
  try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);e.target.textContent='Copied!'}}catch(err){if(err.name!=='AbortError')prompt('Copy challenge',text)}
 }
+// Time, pelvis, head, knees, feet, elbows and palms, relative to the ground.
+const tripPoses=[
+ [0, 0,-208, 0,-362, -22,-127,24,-128, -21,-91,7,-1, -71,-267,78,-267, -69,-182,78,-187],
+ [.13, 6,-194, 13,-339, -43,-109,34,-120, -39,-66,6,0, -92,-280,101,-245, -139,-230,126,-175],
+ [.26, 14,-139, 33,-245, -65,-83,49,-69, -40,-37,6,0, -84,-212,120,-161, -143,-165,140,-75],
+ [.39, 18,-83, 41,-132, -69,-53,56,-19, -39,-21,19,-17, -58,-124,123,-91, -107,-53,119,0],
+ [.48, 13,-69, 32,-94, -69,-48,54,-19, -39,-16,21,-19, -74,-89,131,-65, -99,-10,119,0],
+ [.57, 8,-78, 19,-112, -62,-55,53,-19, -45,-7,19,-21, -77,-91,119,-72, -99,0,119,0],
+ [.71, -6,-114, -10,-189, -68,-82,44,-25, -45,0,23,-39, -91,-102,104,-95, -99,0,119,-10],
+ [.82, -13,-158, -29,-266, -54,-92,32,-58, -45,0,26,-64, -103,-167,76,-172, -119,-93,104,-112],
+ [.94, -9,-198, -14,-337, -39,-112,22,-96, -39,0,18,-62, -86,-232,77,-241, -83,-162,49,-202],
+ [1, 0,-207, 0,-361, -30,-125,24,-107, -22,0,24,-62, -74,-252,76,-255, -68,-183,42,-239]
+]
+function tripPose(look,u,size,mirror){
+ let i=1
+ while(u>tripPoses[i][0]&&i<tripPoses.length-1)i++
+ const a=tripPoses[i-1],b=tripPoses[i],k=ease((u-a[0])/(b[0]-a[0]))
+ const [,px,py,hx,hy,lx,ly,rx,ry,lf,lb,rf,rb,le,lt,re,rt,lh,lv,rh,rv]=a.map((v,j)=>v+(b[j]-v)*k)
+ const drop=clamp((hy+360)/252),sheet=pics[4]
+ g.save();g.scale(mirror*size/414,size/414)
+ // Map a clipped piece of clothing between two joints, preserving its width.
+ function bone(poly,x,y,endX,endY,X,Y,U,V,width=1){
+  g.save();g.translate(X,Y);g.rotate(Math.atan2(V-Y,U-X))
+  g.scale(Math.hypot(U-X,V-Y)/Math.hypot(endX-x,endY-y),width)
+  g.rotate(-Math.atan2(endY-y,endX-x));g.translate(-x,-y)
+  g.beginPath();g.moveTo(poly[0],poly[1])
+  for(let j=2;j<poly.length;j+=2)g.lineTo(poly[j],poly[j+1])
+  g.closePath();g.clip();g.drawImage(sheet,313,418*look,314,418,0,0,314,418);g.restore()
+ }
+ const thigh=look?[103,198,162,211,158,295,124,295]:[160,190,210,186,195,300,159,299]
+ const shin=look?[122,267,155,267,164,416,116,416]:[161,266,198,266,180,414,134,414]
+ function leg(side,x,y,f,b){
+  const flip=side*(look?-1:1)
+  if(look){
+   bone(shin,139,279,143,411,x,y,f,b,flip)
+   bone(thigh,133,215,139,279,px+side*22,py,x,y,flip)
+  }else{
+   bone(shin,177,280,163,410,x,y,f,b,flip)
+   bone(thigh,183,201,177,280,px+side*22,py,x,y,flip)
+  }
+ }
+ leg(1,rx,ry,rf,rb);leg(-1,lx,ly,lf,lb)
+ let neckX=hx,neckY=hy+35-62*drop
+ const shoulders=neckY+11
+ const torso=look?[116,56,204,61,199,125,190,158,179,177,186,202,207,226,101,220,116,130]:[115,60,201,60,205,117,214,193,109,212,113,124]
+ bone(torso,158,71,157,202,neckX,neckY,px,py,1+drop*.13)
+ function arm(side,x,y,hand,ground){
+  const sx=neckX+side*46,sy=shoulders,flip=-side
+  if(look){
+   bone([112,69,126,94,94,129,84,165,59,159,77,105],115,86,79,150,sx,sy,x,y,flip)
+   bone([61,142,89,140,85,172,88,220,61,220],78,150,76,216,x,y,hand,ground,flip)
+  }else{
+   bone([115,70,128,95,98,169,66,163,74,112],111,90,87,152,sx,sy,x,y,flip)
+   bone([67,139,101,142,103,239,69,239],86,152,89,235,x,y,hand,ground,flip)
+  }
+ }
+ arm(-1,le,lt,lh,lv);arm(1,re,rt,rh,rv)
+ const head=look?[109,0,202,0,209,66,179,96,139,93,110,70]:[129,0,191,0,189,66,170,99,144,99,130,70]
+ bone(head,159,4,159,93,hx-7*drop,hy-50+8*drop,hx,hy+44-15*drop,1+.1*drop)
+ g.restore()
+}
 function approach(a){
  let t=elapsed-a.start
  if(t<0||a.in)return
- let duration=a.eta-a.start,stumble=a.stumble?clamp((t-duration*.4)/a.fall):0
+ let duration=a.eta-a.start,run=duration-a.fall
+ let stumble=a.stumble?clamp((t-run*.63)/a.fall):0
  let q=clamp((t-stumble*a.fall)/(duration-a.fall)),p=q/(3.4-2.4*q)
  let evil=a.monster&&elapsed>=a.reveal,age=elapsed-a.reveal
  let size=h*(.105+.74*p),x=w*.5+a.lane*Math.min(w*.40,h*.45)*(.26+.74*q)
  if(a.side)x+=Math.sign(a.lane)*Math.min(w*.36,h*.49)*(1-q)**3
  let y=h*(.467+.467*p),cycle=(t-stumble*a.fall)*(evil?3.25:1.72)
  let bob=Math.sin(cycle*4*Math.PI)
+ // Meet the planted running stride at the catch and the next stride at takeoff.
+ if(a.stumble){
+  const catchTime=run*.63
+  const strides=Math.max(1,Math.round(catchTime*1.72-.36))+.36
+  cycle=stumble===1?strides+.28+(t-catchTime-a.fall)*1.72:t>=catchTime?strides:strides*t/catchTime
+ }
  let frame=Math.floor(cycle*4)%4,cell=a.look*4+frame
- if(a.step!==Math.floor(cycle*2)){a.step=Math.floor(cycle*2);tone(80+frame*7,.14,.009+.037*p,0,35)}
- let fall=Math.sin(Math.PI*stumble)
+ if((stumble===0||stumble===1)&&a.step!==Math.floor(cycle*2)){a.step=Math.floor(cycle*2);tone(80+frame*7,.14,.009+.037*p,0,35)}
+
  g.save();g.translate(x,y)
  g.fillStyle='#0009';g.beginPath();g.ellipse(0,0,size*.24,size*.028,0,0,7);g.fill()
  g.globalAlpha=.73+.27*clamp(q*2)
  let crawl=evil&&a.crawl?1-ease((age-.12)/.42):0
- g.rotate(fall*.87+(evil?bob*.042:0)+crawl*.56)
- let ht=size*(1-.4*fall-.32*crawl),wd=ht*.75
+ if(stumble>0&&stumble<1){
+  if(!a.snag){a.snag=true;scrape()}
+  if(stumble>=.39&&!a.hit){a.hit=true;tone(127,.22,.105,0,34);tone(218,.09,.05,.075,71)}
+  if(stumble>=.72&&!a.push){a.push=true;tone(93,.12,.065,0,42)}
+  tripPose(a.look,stumble,size,a.lane<0?-1:1)
+  g.restore();return
+ }
+ g.rotate((evil?bob*.042:0)+crawl*.56)
+ let ht=size*(1-.32*crawl),wd=ht*.75
  if(evil&&age>.18){cell=11;g.translate(wd*.045*Math.sin(cycle*6.28),0)}
  g.translate(0,ht*bob*.012)
  g.drawImage(pics[4],cell%4*313.5+2,Math.floor(cell/4)*418+2,309,414,-wd/2,-ht,wd,ht)
