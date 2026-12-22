@@ -12,7 +12,7 @@ Watch the street. Let the survivors cross the threshold, then press **Lock Door*
 
 People can stumble or stop to help. Disguised creatures can beg for help, too. Watch the runners closely. Lock too early and anyone left outside is at risk. Lock too late and the night is over.
 
-A capture only starts after the door shuts with a runner and a monster outside. The exterior camera shows the attack. Each of the six monster body types has its own attack.
+A capture only starts after the door shuts with a runner and a monster outside. The exterior camera follows everyone left outside. If you lock the door during a rescue, the helper and fallen runner stay together as the attack begins. Each of the six monster body types has its own attack.
 
 ## Choose a night
 
@@ -29,7 +29,7 @@ A capture only starts after the door shuts with a runner and a monster outside. 
 The end screen shows your rescue count, monsters stopped, people left behind and closest successful escape. Your story ending appears separately. A perfect rescue means you survived without leaving anyone outside.
 
 - **View results** opens a scrollable report for every approach, including a fatal encounter.
-- **Watch attack** replays a capture outside a locked door when one occurred. Select a specific capture in the report.
+- **Watch attack** replays a capture outside a locked door when one occurred. Select a specific capture in the report to replay the whole group.
 - **Best escape** and **Death replay** appear when available. Share a replay link to let friends watch it and try the same challenge.
 - **Play again** retries the same sequence. Use **Menu** to choose another night.
 - **Last results** opens your most recent completed report on this browser. Local storage keeps the report and personal bests by mode and difficulty. Clearing site data removes them.
