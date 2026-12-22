@@ -36,7 +36,7 @@ footer{bottom:11%;display:grid;gap:1.8cqw;justify-items:center}
 <div id="stage">
 <iframe id="game" title="The Wrong Number autoplay" tabindex="-1" allow="autoplay" inert></iframe>
 <div id="shade"></div>
-<header><span id="badge">AUTO PLAY</span><span id="clock">03:00 AM</span><button id="mute">SOUND ON</button></header>
+<header><span id="badge">AUTO PLAY</span><span id="clock">03:00 AM</span><button id="mute">SOUND…</button></header>
 <h1 id="hook"></h1>
 <div id="score"><span id="round"></span><span id="safe">0 SAVED</span><span id="dead">0 LEFT</span><span id="wins">0 WINS</span></div>
 <div id="outcome" hidden><div id="big"></div><div id="summary"></div></div>
@@ -50,6 +50,44 @@ footer{bottom:11%;display:grid;gap:1.8cqw;justify-items:center}
 <div id="glass"></div>
 </div>
 <script>
+// Open audio on the broadcast page before the game assets finish loading.
+const soundButton=document.getElementById('mute')
+let output,requested=true,syncGame=()=>{}
+function soundStatus(){
+ soundButton.textContent=!requested?'SOUND OFF':output?.state==='running'?'SOUND ON':'ENABLE SOUND'
+}
+function startSound(){
+ if(!requested||document.hidden)return
+ try{
+  if(!output||output.state==='closed'){
+   output=new (window.AudioContext||window.webkitAudioContext)()
+   output.addEventListener('statechange',soundStatus)
+  }
+  if(output.state!=='running')output.resume().catch(soundStatus)
+ }catch{}
+ syncGame(output,requested)
+ soundStatus()
+}
+function toggleSound(){
+ if(requested&&output?.state==='running'){
+  requested=false
+  syncGame(output,false)
+  output.suspend().catch(soundStatus)
+  soundStatus()
+ }else{requested=true;startSound()}
+}
+soundButton.onclick=toggleSound
+function unlock(e){
+ if(e.target===soundButton||e.key?.toLowerCase()==='m'||output?.state==='running')return
+ startSound()
+}
+for(const type of ['pointerdown','pointerup','touchend','click','keydown'])
+ document.addEventListener(type,unlock,{capture:true,passive:true})
+for(const type of ['pageshow','focus','obsSourceActiveChanged','obsSourceVisibleChanged'])
+ window.addEventListener(type,startSound)
+document.addEventListener('visibilitychange',startSound)
+window.bindSound=fn=>{syncGame=fn;fn(output,requested)}
+startSound()
 // Run the existing game's simulation in its own document. Only this page receives the host controls.
 function broadcast(){
  const page=parent.document,ui=id=>page.getElementById(id)
@@ -120,10 +158,15 @@ function broadcast(){
  ui('action').onclick=()=>decide('l')
  ui('wait').onclick=()=>decide('w')
  ui('vote').onclick=()=>decide('v')
- ui('mute').onclick=()=>{
-  if(on&&audio?.state==='running')$('sound').click()
-  else{on=true;enable()}
- }
+ // Drop sounds missed while autoplay was blocked instead of playing them together.
+ const playTone=tone,playSample=sample
+ tone=(...args)=>{if(audio?.state==='running')return playTone(...args)}
+ sample=(...args)=>{if(audio?.state==='running')return playSample(...args)}
+ parent.bindSound((ctx,wanted)=>{
+  on=wanted
+  if(ctx)audio=ctx
+  if(!on){silence();stopSamples()}
+ })
  page.onkeydown=e=>{
   if(e.repeat||e.ctrlKey||e.altKey||e.metaKey)return
   const k=e.key.toLowerCase()
@@ -136,7 +179,6 @@ function broadcast(){
   if(!document.hidden&&mode==='end'&&now>=again)reset()
   if(untilVote&&now>=untilVote){untilVote=0;prev=performance.now()}
   const active=mode==='live',counting=mode!=='end'
-  label('mute',on&&audio?.state==='running'?'SOUND ON':'ENABLE SOUND')
   label('clock',$('clock').textContent)
   label('round','NIGHT '+String(night).padStart(2,'0')+(hardMode?' HARD':'')+' · '+round+'/'+total)
   label('safe',(bank+(counting?saved:0))+' SAVED')
@@ -163,7 +205,7 @@ function broadcast(){
   requestAnimationFrame(display)
  }
  Promise.all(pics.map(im=>im.decode())).then(()=>{
-  $('wake').click();reset();requestAnimationFrame(display)
+  parent.startSound();$('wake').click();reset();requestAnimationFrame(display)
  }).catch(()=>parent.showFailure())
 }
 function showFailure(){
