@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>The Wrong Number | Endless watch</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#030407;color:#fff4e3;font-family:'Courier New',monospace;display:grid;place-items:center;height:100dvh;overflow:hidden}
+#stage{position:relative;width:min(100vw,56.25vh);width:min(100vw,56.25dvh);aspect-ratio:9/16;container-type:inline-size;overflow:hidden;isolation:isolate;background:#080e11}
+iframe,#shade,#glass{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
+#shade{background:linear-gradient(#020307ed,transparent 37%,transparent 57%,#030506bb 73%,#020306f5 95%)}
+#glass{background:repeating-linear-gradient(#0000 0 3px,#0002 3px 4px);z-index:4}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;touch-action:manipulation}
+header,#question,footer,#score,#outcome{position:absolute;text-align:center;left:5%;right:9%;text-shadow:0 2px 6px #000}
+header{top:5%;display:flex;align-items:center;justify-content:space-between;letter-spacing:.22cqw;font:bold 2.85cqw monospace}
+#badge{color:#ff746e}#badge:before{content:'';display:inline-block;width:1.8cqw;height:1.8cqw;background:currentColor;border-radius:50%;margin-right:1.1cqw;box-shadow:0 0 9px #fd3426}
+#mute{font:bold 2.85cqw monospace;letter-spacing:.12cqw;padding:1.8cqw 0}
+#question{top:10.7%;font:bold 3cqw monospace;letter-spacing:.35cqw;color:#fbdfca}
+h1,#big{font:1000 7.6cqw/.98 Arial,sans-serif;letter-spacing:-.38cqw;color:#fff5e5;margin:1.7cqw 0;text-shadow:.42cqw .42cqw #72181b,0 3px 12px black}
+#score{top:23.5%;display:flex;justify-content:center;gap:4cqw;font:bold 3.2cqw monospace}
+#safe{color:#9bffdf}#dead{color:#ff8e83}
+footer{bottom:18%;display:grid;gap:2.3cqw;justify-items:center}
+#detail{font:bold 3.35cqw/1.3 monospace;min-height:4.3cqw}
+#action{font:900 5.5cqw Arial,sans-serif;letter-spacing:.15cqw;min-width:64cqw;padding:3.4cqw 2cqw;border:1px solid #ff9281;border-radius:1.6cqw;background:linear-gradient(#e03339,#ac101c);box-shadow:0 0 7cqw #7203117a;text-shadow:0 2px 3px #660000}
+#action:active{transform:scale(.97)}#action:disabled{background:#110d10cf;border-color:#987070;cursor:default}
+#options{display:flex;gap:2cqw}#options button{padding:1.8cqw 3cqw;border:1px solid #c8b7ab99;background:#08090ec9;border-radius:1cqw;font:bold 3.2cqw monospace}
+#options[hidden]{display:flex!important;visibility:hidden} [hidden]{display:none!important}
+#link{font:bold 3.35cqw monospace;color:#ffedda;text-decoration:none;letter-spacing:-.09cqw}
+#brand{color:#f69485;font:bold 2.85cqw monospace;letter-spacing:.44cqw}
+#outcome{top:37%;padding:5cqw 1cqw;background:linear-gradient(90deg,transparent,#04080ce8 12% 88%,transparent);font:bold 3.7cqw monospace}
+#big{margin-bottom:3cqw}
+</style></head>
+<body>
+<div id="stage">
+<iframe id="game" title="The Wrong Number autoplay" tabindex="-1" allow="autoplay" inert></iframe>
+<div id="shade"></div>
+<header><span id="badge">AUTO PLAY</span><span id="clock">03:00 AM</span><button id="mute">SOUND ON</button></header>
+<div id="question"><span id="round">NIGHT WATCH</span><h1 id="hook">WOULD YOU LET<br>THEM IN?</h1></div>
+<div id="score"><span id="safe">0 SAVED</span><span id="dead">0 LEFT</span><span id="wins">0 WINS</span></div>
+<div id="outcome" hidden><div id="big"></div><div id="summary"></div></div>
+<footer>
+<div id="detail">Connecting to the front door…</div>
+<button id="action" disabled>LOADING</button>
+<div id="options" hidden><button id="wait">WAIT</button><button id="vote">ASK CHAT</button></div>
+<div id="brand">THE WRONG NUMBER</div>
+<a id="link" href="./" target="_blank" rel="noopener">thewrongnumber.kaldrivon.com</a>
+</footer>
+<div id="glass"></div>
+</div>
+<script>
+// Run the existing game's simulation in its own document. Only this page receives the host controls.
+function broadcast(){
+ const page=parent.document,ui=id=>page.getElementById(id)
+ const label=(id,value)=>{if(ui(id).textContent!==value)ui(id).textContent=value}
+ const style=document.createElement('style')
+ style.textContent='body>header,body>main,#hud,#wake,#cam{display:none!important}#art{visibility:visible!important}'
+ document.head.append(style)
+ let night=0,wins=0,failures=0,bank=0,missed=0,deadline=Infinity,hold=0,untilVote=0,again=0,feedback='',flashUntil=0
+ let lastSeed=0
+ const originalAdvance=advance,originalNext=next,originalStory=story
+ function reset(){
+  night++;lastSeed=seed
+  hardMode=night%3===0
+  do{selectNight('quick')}while(seed===lastSeed)
+  ui('outcome').hidden=true
+  document.body.className='active'
+  begin()
+ }
+ function note(text,seconds=.65){feedback=text;flashUntil=performance.now()+seconds*1000}
+ next=function(){
+  originalNext();hold=untilVote=flashUntil=0
+  const m=actors.find(a=>a.monster)
+  const people=actors.filter(a=>!a.monster)
+  const last=Math.max(0,...people.map(a=>a.eta))
+  const error=Math.random()
+  deadline=Infinity
+  if(m){
+   const ready=Math.max(last,m.reveal+.24+Math.random()*.16)
+   deadline=ready+(m.eta-ready)*(.22+.72*Math.random())
+   if(error<(hardMode ? .105 : .058))deadline=Infinity
+   else if(last&&error<(hardMode ? .30 : .20))deadline=last-.09-.46*Math.random()
+  }
+ }
+ advance=function(dt){
+  if(untilVote)return
+  originalAdvance(dt)
+  if(mode==='live'&&elapsed>=Math.max(hold,deadline))resolve(true)
+ }
+ // Never call the regular result writer. Broadcast scores last only for this session.
+ finish=function(won){
+  if(mode==='end')return
+  mode='end';stopSamples();silence();untilVote=0
+  bank+=saved;missed+=lost
+  if(won)wins++;else failures++
+  lastReport={won};result=death?'It got in':''
+  again=performance.now()+4600
+  ui('outcome').hidden=false
+  label('big',won?'YOU SURVIVED':death?'IT GOT IN':'RESCUE FAILED')
+  label('summary',saved+' SAVED  /  '+lost+' LEFT OUTSIDE')
+ }
+ story=function(finale){
+  if(!finale)return originalStory(false)
+  originalStory(true)
+  if(!secret){finish(true);return}
+  scriptLines=scriptLines.slice(6,-2)
+  part=0;lineNow()
+ }
+ function decide(key){
+  if(mode!=='live')return
+  if(key==='v'){
+   if(!untilVote)untilVote=performance.now()+12000
+   return
+  }
+  untilVote=0;prev=performance.now()
+  if(key==='l')lock()
+  else{hold=elapsed+.65;note('WAIT  /  Door stays open')}
+ }
+ ui('action').onclick=()=>decide('l')
+ ui('wait').onclick=()=>decide('w')
+ ui('vote').onclick=()=>decide('v')
+ ui('mute').onclick=()=>{
+  if(on&&audio?.state==='running')$('sound').click()
+  else{on=true;enable()}
+ }
+ page.onkeydown=e=>{
+  if(e.repeat||e.ctrlKey||e.altKey||e.metaKey)return
+  const k=e.key.toLowerCase()
+  if(!['l','w','v','m',' '].includes(k))return
+  e.preventDefault()
+  if(k==='m')ui('mute').click();else decide(k===' '?'l':k)
+ }
+ function display(now){
+
+  if(!document.hidden&&mode==='end'&&now>=again)reset()
+  if(untilVote&&now>=untilVote){untilVote=0;prev=performance.now()}
+  const active=mode==='live',counting=mode!=='end'
+  label('mute',on&&audio?.state==='running'?'SOUND ON':'ENABLE SOUND')
+  label('clock',$('clock').textContent)
+  label('round','NIGHT '+String(night).padStart(2,'0')+'  /  '+(hardMode?'HARD':'NORMAL')+'  /  '+round+' OF '+total)
+  label('safe',(bank+(counting?saved:0))+' SAVED')
+  label('dead',(missed+(counting?lost:0))+' LEFT')
+  label('wins',wins+' WINS')
+  label('badge',untilVote?'HOST VOTE':'AUTO PLAY')
+  ui('options').hidden=!active
+  ui('vote').hidden=!!untilVote
+  ui('action').disabled=!active
+  let action='LOCK DOOR',title='WOULD YOU LET<br>THEM IN?',detail='Let people in. Lock out monsters.'
+  if(untilVote){
+   title='LOCK OR WAIT?';detail='Host picks from chat • '+Math.ceil((untilVote-now)/1000)+'s'
+  }else if(mode==='gap'){
+   action=closed?'DOOR LOCKED':'ALL CLEAR'
+   detail=$('msg').textContent
+   if(grab)title='LEFT OUTSIDE'
+   else if(closed&&firstSeen!==null)title='LOCKED IN TIME'
+  }else if(mode==='breach'){title='TOO LATE';action='BREACH';detail='Something got inside.'}
+  else if(mode==='callback'){title='INCOMING CALL';action=$('caller').textContent;detail=$('words').textContent}
+  else if(mode==='end'){title='THE WRONG<br>NUMBER';action='NEXT NIGHT IN '+Math.max(1,Math.ceil((again-now)/1000));detail=wins+' nights survived • '+failures+' failed'}
+  else if(now<flashUntil)detail=feedback
+  else if(elapsed<until)detail=notice
+  if(ui('hook').innerHTML!==title)ui('hook').innerHTML=title
+  label('detail',detail);label('action',action)
+  requestAnimationFrame(display)
+ }
+ Promise.all(pics.map(im=>im.decode())).then(()=>{
+  $('wake').click();reset();requestAnimationFrame(display)
+ }).catch(()=>parent.showFailure())
+}
+function showFailure(){
+ document.getElementById('detail').textContent='Game unavailable. Reload this page.'
+ document.getElementById('action').textContent='RELOAD'
+ document.getElementById('action').disabled=false
+ document.getElementById('action').onclick=()=>location.reload()
+}
+const frame=document.getElementById('game')
+frame.onload=()=>{
+ try{
+  const doc=frame.contentDocument
+  if(!doc?.getElementById('wake'))throw Error('Missing game')
+  const script=doc.createElement('script')
+  script.textContent='('+broadcast.toString()+')()'
+  doc.body.append(script)
+ }catch{showFailure()}
+}
+frame.src='./index.html'
+</script></body></html>
