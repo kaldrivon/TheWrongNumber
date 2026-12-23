@@ -287,7 +287,10 @@ function broadcast(){
    action=closed?'DOOR LOCKED':'ALL CLEAR'
    if(grab)action='LEFT OUTSIDE'
   }else if(mode==='breach'){action='TOO LATE'}
-  else if(mode==='callback'){title='INCOMING CALL';action=$('caller').textContent;detail=$('words').textContent}
+  else if(mode==='callback'){const scene=$('call').className
+   title=scene==='ring'||scene==='upRing'?'INCOMING CALL':scene==='speaking'||scene==='inside'?'ON THE PHONE':'06:00 AM'
+   action=$('caller').textContent;detail=$('words').textContent
+   if(scene==='reflection'||scene==='steps'||scene==='black'){action=detail;detail=''}}
   else if(mode==='end'){action='NEXT NIGHT IN '+Math.max(1,Math.ceil((again-now)/1000));detail=wins+' nights survived • '+failures+' failed'}
   else if(now<flashUntil)detail=feedback
   else if(active&&elapsed<until)detail=notice

@@ -21,7 +21,11 @@ canvas{image-rendering:auto}main,body.active main{background:linear-gradient(#03
 #trace{display:flex;align-items:center;height:55px;gap:4px}
 #trace i{background:#ef5050;width:3px;animation:pulse .5s ease-in-out infinite alternate}
 #words{margin:0;min-height:5.8em;display:grid;align-items:center;font:clamp(22px,4vw,32px)/1.35 Georgia,serif}
-#call.end #trace i,#call.steps #trace i{height:2px!important;animation:none}
+#call:is(.pair,.double,.steps) #trace{display:none}
+#call:is(.pair,.double,.steps) #caller{color:#bfced6;font-size:12px;letter-spacing:2px}
+#call:is(.pair,.double,.steps) #words{min-height:3em;text-shadow:0 2px 8px black}
+.calling:has(#call:is(.pair,.double,.steps)) main{background:linear-gradient(#03060ad9,#080e16ec 55%,#020305)}
+#call.end #trace i{height:2px!important;animation:none}
 #call.black #trace,#call.black #skip{visibility:hidden}
 #call.black #words{font:900 clamp(30px,6vw,55px)/1 Arial;letter-spacing:-.04em}
 .calling:has(#call.black) main{background:#000}
@@ -484,7 +488,7 @@ function story(finale){
  [dispatch,'“Your number and address were posted by mistake.”',3.1],
  [dispatch,'“There was no evacuation tonight.”',3.2],
  [dispatch,saved?'“Who did you let into your house?”':'“If you never opened the door… who answered the phone upstairs?”',saved?3.4:4.6],
- ['CALL ENDED','Footsteps. Behind you.',2.6,'steps'],
+ ['','Footsteps. Behind you.',2.6,'steps'],
  ['','THE WRONG NUMBER',2.35,'black']
  ]:[
  [caller,'“Hello? Is this the emergency shelter?”',2.55],
@@ -499,7 +503,7 @@ function story(finale){
   secret=seed%13===0&&saved?'inside':pairSafe&&lost===0?'pair':echoStopped&&saved&&lost?'double':''
   scriptLines.splice(5,0,['06:00 AM','YOU SURVIVED',2.55,'reflection'])
   if(secret==='inside')scriptLines.splice(6,0,['06:00 AM','You pull the phone cord out of the wall.',2.65,'unplug'],['INCOMING CALL','The disconnected phone rings.',2.15,'upRing'],['YOUR VOICE','“I’m already inside.”',2.45,'inside'])
-  else if(secret)scriptLines.splice(6,0,['UPSTAIRS',secret==='pair'?'“We both made it. So why do I see three shadows?”':'“You locked me out. Then who did you let in?”',3.45,secret])
+  else if(secret)scriptLines.splice(6,0,['A VOICE FROM UPSTAIRS',secret==='pair'?'“We both made it. So why do I see three shadows?”':'“You locked me out. Then who did you let in?”',3.45,secret])
  }
  if(!finale&&kindNight!=='full'){
   scriptLines=scriptLines.map((line,i)=>[...line.slice(0,3),line[3],i]).filter(line=>[0,1,2,3,4,6].includes(line[4]))
@@ -515,7 +519,7 @@ function lineNow(){
  $('call').className=style||'speaking'
  $('forward').hidden=style==='black'
  if(style==='ring')ring()
- else{silence();if(style==='end'||style==='steps')tone(405,.21,.045)
+ else{silence();if(style==='end'||style==='reflection')tone(405,.21,.045)
  else if(style==='reflection'){tone(51,2.2,.115,0,29);sample('gasp',.09)}
  else if(style==='unplug'){tone(268,.065,.17,0,44);tone(114,.09,.1,.09,28)}
  else if(style==='upRing'){for(const f of [810,964])for(const t of [0,.09,.18,.36,.45])tone(f,.12,.05,t)}
@@ -729,11 +733,75 @@ function groupAttack(c,t){
  for(const strikeNow of strikes)strikeNow()
  g.restore()
 }
+// Paint one leaf once, then mirror it across the threshold.
+let doorLeaf
+function paintDoor(){
+ const leaf=document.createElement('canvas')
+ leaf.width=480;leaf.height=1280
+ const ctx=leaf.getContext('2d')
+ const rect=(color,...args)=>{ctx.fillStyle=color;ctx.fillRect(...args)}
+ let n=712
+ const rand=()=>((n=Math.imul(n,1664525)+1013904223>>>0)/4294967296)
+ function wood(x,y,width,height){
+  const wash=ctx.createLinearGradient(x,0,x+width,0)
+  wash.addColorStop(0,'#100e15');wash.addColorStop(.56,'#302028');wash.addColorStop(1,'#19151e')
+  rect(wash,x,y,width,height)
+  for(let i=0;i<width*2;i++){
+   const u=x+rand()*width,v=y+rand()*height
+   rect(i%3?'#04050c30':'#d99b7614',u,v,1+rand()*2,Math.min(y+height-v,10+rand()*230))
+  }
+ }
+ wood(0,0,480,1280)
+ for(const [y,height] of [[62,475],[713,505]]){
+  rect('#07070c',40,y,376,height)
+  rect('#63413c',40,y+height-4,376,4)
+  rect('#422c30',52,y+12,352,height-24)
+  rect('#100b12',56,y+16,348,height-28)
+  wood(74,y+34,308,height-68)
+  rect('#755047',74,y+34,308,4)
+  rect('#06081077',74,y+38,308,height-72)
+ }
+ const shade=ctx.createRadialGradient(480,590,30,480,590,730)
+ shade.addColorStop(0,'#b72c2024');shade.addColorStop(1,'#01040af5')
+ rect(shade,0,0,480,1280)
+ rect('#08070b',458,0,22,1280)
+ rect('#87332e',466,0,6,1280)
+ rect('#e75840',472,0,2,1280)
+ return leaf
+}
 function doorway(dt){
- const d=ease(dt/.17)*w/2
- g.fillStyle='#100b0e';g.fillRect(0,0,d,h);g.fillRect(w-d,0,d,h)
- g.fillStyle='#802328';g.fillRect(d-3,0,3,h);g.fillRect(w-d,0,3,h)
- if(dt>.18){g.fillStyle='#ff4e4e';g.fillRect(w/2-43,h*.46,86,10);g.fillStyle='#380e10';g.fillRect(w/2-48,h*.46-6,18,22)}
+ const half=w/2,d=ease(dt/.17)*half
+ doorLeaf??=paintDoor()
+ g.save()
+ for(const side of [1,-1]){
+  g.save()
+  if(side<0){g.translate(w,0);g.scale(-1,1)}
+  g.drawImage(doorLeaf,d-half,0,half,h)
+  g.restore()
+ }
+ const k=Math.min(w/390,h/660)
+ g.translate(half,h*.46);g.scale(k,k)
+ const box=(color,...args)=>{g.fillStyle=color;g.fillRect(...args)}
+ const shift=(half-d)/k
+ for(const x of [-67-shift,27+shift]){
+  box('#07070c',x,-28,40,60)
+  box('#55444a',x,-28,40,55)
+  box('#231d25',x+2,-26,36,53)
+  for(const y of [-21,18])for(const u of [5,31])box('#94756a',x+u,y,4,3)
+ }
+ const slide=shift+40*(1-ease(Math.max(0,dt-.17)/.08))
+ box('#09080c',-58-slide,-9,116,22)
+ box('#a73430',-58-slide,-8,116,15)
+ box('#ff8361',-58-slide,-8,116,3)
+ box('#59151b',-58-slide,4,116,4)
+ box('#100b10',-27-slide,-4,11,28)
+ box('#de493a',-26-slide,-6,8,26)
+ for(const x of [-49-shift,34+shift]){
+  box('#0c0c12',x,-15,15,30)
+  box('#74616a',x,-15,15,4)
+  box('#392e37',x,-11,13,20)
+ }
+ g.restore()
 }
 // One shared pose clock keeps the hands in contact across the lift.
 // Each frame has its own pavement baseline in the 362px cell.
