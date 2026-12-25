@@ -1,0 +1,141 @@
+// Run with: node tests/suspense-smoke.cjs (requires playwright and Chromium).
+const {chromium}=require('playwright');
+const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const root=path.resolve(__dirname,'..');
+const orig=process.env.TWR_LEGACY_FILE;
+const files=new Map();
+const types={'.html':'text/html','.png':'image/png','.jpg':'image/jpeg'};
+const server=http.createServer((req,res)=>{
+ const pathname=new URL(req.url,'http://localhost').pathname;
+ const file=pathname==='/legacy.html'&&orig?orig:path.join(root,pathname==='/'?'index.html':pathname);
+ if(!file.startsWith(root)&&file!==orig){res.writeHead(403).end();return}
+ try{if(!files.has(file))files.set(file,fs.readFileSync(file));res.writeHead(200,{'content-type':types[path.extname(file)]||'application/octet-stream'}).end(files.get(file));}
+ catch{res.writeHead(404).end()}
+});
+(async()=>{
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ const origin='http://127.0.0.1:'+server.address().port;
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM||undefined,args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']});
+ let errors=[];
+ function watch(p){p.on('pageerror',e=>errors.push(String(e)));return p}
+ async function ready(p,url){await p.goto(origin+url);await p.locator('#start').waitFor({state:'attached'});await p.waitForFunction(()=>!document.getElementById('start').disabled);await p.locator('#wake').click();await p.waitForFunction(()=>!document.getElementById('home').hidden);}
+ try{
+ const page=watch(await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'}));
+ await ready(page,'/#quick-5792-v2');
+ // Actual entry point and mobile menu.
+ await page.locator('#caseFiles').click();
+ assert.equal(await page.locator('#archive[open]').count(),1);
+ assert.match(await page.locator('#files').innerText(),/FILES RECOVERED/);
+ await page.locator('#archiveBack').click();
+ await page.locator('#start').click();await page.locator('#skip').click();
+ assert.equal(await page.locator('#opts button').first().innerText(),'LOCK DOOR');
+ // All new scenarios preserve a viable lock window, retain all six old events,
+ // and are deterministic for each seed and difficulty.
+ const planChecks=await page.evaluate(()=>{
+  let n=0;
+  for(const kind of ['quick','full','daily','campaign'])for(const hard of [false,true])for(let k=1000;k<1100;k++){
+   kindNight=kind;total=kind==='full'?50:12;seed=k;hardMode=hard;suspenseVersion=2;caseNight=1+(k%3);
+   buildNight();const original=JSON.stringify(sequence);
+   if(sequence.filter(x=>anomalies[x.event]).length!==(total===50?8:2))throw Error('Anomaly count');
+   for(const name of ['grin','rush','pair','echo','storm','quiet'])if(!sequence.some(x=>x.event===name))throw Error('Lost original '+name);
+   for(const x of sequence.filter(x=>anomalies[x.event])){
+    const m=x.items.find(a=>a.monster),last=Math.max(...x.items.filter(a=>!a.monster).map(a=>a.eta));
+    if(m.eta-last<(hard?.45:.9)||clueAt(m)>m.reveal||m.reveal>=m.eta||!x.warning)throw Error('Unfair timing');
+   }
+   buildNight();if(JSON.stringify(sequence)!==original)throw Error('Nondeterministic sequence');
+   if(kind==='campaign'&&(!caseTarget||caseTarget>sequence.flatMap(e=>e.items).filter(a=>!a.monster).length))throw Error('Invalid target');
+   n++;
+  }
+  return n;
+ });
+ assert.equal(planChecks,800);
+ // Test the actual warning lifecycle, rendering, unlock and a successful lock / failure clue.
+ const state=await page.evaluate(()=>{
+  suspenseVersion=2;kindNight='quick';total=12;hardMode=false;seed=5792;begin();
+  round=sequence.findIndex(x=>anomalies[x.event]);next();
+  return {mode,event:eventName,visible:!$('call').hidden,controls:$('actions').hidden};
+ });
+ assert.equal(state.mode,'warning');assert.equal(state.visible,true);assert.equal(state.controls,true);
+ await page.waitForFunction(()=>mode==='live',null,{timeout:10000});
+ const unlocked=await page.evaluate(()=>{
+  const m=actors.find(isAnomaly);
+  // Draw before reveal and validate the same timing used by gameplay.
+  elapsed=clueAt(m)+.12;street();advance(.02);
+  elapsed=m.reveal+.01;advance(.01);street();
+  return {anomaly:!!archiveEntries['anomaly-'+m.anomaly],body:!!archiveEntries['body-'+m.body],call:!!archiveEntries['call-'+eventName]};
+ });
+ assert.deepEqual(unlocked,{anomaly:true,body:true,call:true});
+ await page.evaluate(()=>{const m=actors.find(isAnomaly);elapsed=m.eta-.15;advance(.01);lock()});
+ assert.equal(await page.evaluate(()=>entries.at(-1).status),'lock');
+ await page.evaluate(()=>{const i=sequence.findIndex(x=>anomalies[x.event]);round=i;next();finishWarning();const m=actors.find(isAnomaly);elapsed=m.eta-.05;advance(.1)});
+ assert.match(await page.evaluate(()=>entries.at(-1).clue),/shadow|slid|disappeared|headlights/i);
+ await page.waitForFunction(()=>mode==='end');
+ assert.match(await page.locator('#end').innerText(),/IT GOT IN/i);
+ await page.locator('#opts button').filter({hasText:'VIEW RESULTS'}).click();
+ assert.match(await page.locator('#reportList').innerText(),/Clue:/);
+ await page.locator('#reviewBack').click();
+ await page.locator('#opts button').filter({hasText:'Case files'}).click();
+ assert.match(await page.locator('#files').innerText(),/Tape|Specimen/);
+ await page.locator('#archiveBack').click();
+ // Campaign progression and actual Continue Case button, including target failure.
+ await page.evaluate(()=>{ home();selectNight('campaign');begin();saved=caseTarget-1;lost=0;finish(true) });
+ assert.equal(await page.evaluate(()=>lastReport.casePassed),false);
+ assert.equal(await page.getByRole('button',{name:'Continue case'}).count(),0);
+ await page.evaluate(()=>{saved=caseTarget;finish(true)});
+ assert.equal(await page.evaluate(()=>lastReport.casePassed),true);
+ await page.getByRole('button',{name:'Continue case'}).click();
+ assert.equal(await page.evaluate(()=>caseNight),2);
+ assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('wrongNumber.caseRun.v1')).night),2);
+ await page.evaluate(()=>{saved=caseTarget;finish(true)});
+ await page.getByRole('button',{name:'Continue case'}).click();
+ assert.equal(await page.evaluate(()=>caseNight),3);
+ await page.evaluate(()=>{saved=caseTarget;finish(true)});
+ assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('wrongNumber.caseRun.v1')).complete),true);
+ // Versioned legacy challenge parity compared with the actual previous release.
+ if(orig){
+  const legacy=watch(await browser.newPage());
+  await ready(legacy,'/legacy.html#quick-5792-hard');
+  await page.goto(origin+'/#quick-5792-hard');await page.waitForFunction(()=>typeof buildNight==='function');
+  const before=await legacy.evaluate(()=>{buildNight();return JSON.stringify(sequence)});
+  const after=await page.evaluate(()=>{buildNight();return JSON.stringify(sequence)});
+  assert.equal(before,after,'Legacy shared night changed');
+  await legacy.close();
+ }
+ await page.close();
+ // Live entry point at vertical OBS dimensions. Simulate an actual chat connection
+ // with a browser-local WebSocket double; never connect to a real social stream.
+ const stream=watch(await browser.newPage({viewport:{width:540,height:960}}));
+ await stream.addInitScript(()=>{
+  class FakeWebSocket {
+   constructor(url){this.url=url;this.readyState=0;window.__socket=this;setTimeout(()=>{this.readyState=1;this.onopen?.()},10)}
+   close(){this.readyState=3;this.onclose?.()}
+   message(data){this.onmessage?.({data:JSON.stringify(data)})}
+  }
+  window.WebSocket=FakeWebSocket;
+ });
+ await stream.goto(origin+'/live.html#ssn=test-room');
+ await stream.waitForFunction(()=>document.querySelector('#round').textContent.includes('NIGHT 01'),null,{timeout:20000});
+ assert.match(await stream.locator('#goal').innerText(),/TONIGHT:/);
+ const frame=stream.frames().find(f=>f.url().includes('index.html'));
+ await frame.waitForFunction(()=>typeof warningTime==='number');
+ assert.equal(await frame.evaluate(()=>broadcastMode),true);
+ await frame.evaluate(()=>{const index=sequence.findIndex(x=>anomalies[x.event]);round=index;next()});
+ await stream.waitForFunction(()=>document.querySelector('#hook').textContent==='UNKNOWN NUMBER');
+ assert.match(await stream.locator('#detail').innerText(),/“/);
+ await frame.evaluate(()=>{finishWarning();window.__socket.message({type:'tiktok',chatmessage:'hello',userid:'seed'})});
+ await stream.waitForFunction(()=>!document.querySelector('#vote').disabled&&!document.querySelector('#options').hidden);
+ await stream.locator('#vote').click();
+ await stream.waitForFunction(()=>document.querySelector('#badge').textContent==='CHAT VOTE');
+ await frame.evaluate(()=>{for(const userid of ['a','a','b'])window.__socket.message({type:'tiktok',chatmessage:'1',userid})});
+ await stream.waitForFunction(()=>document.querySelector('#detail').textContent.includes('2 VOTES'));
+ await stream.waitForFunction(()=>document.querySelector('#badge').textContent==='AUTO PLAY',null,{timeout:15000});
+ // Restart / no persistent game files from live.
+ await frame.evaluate(()=>finish(false));
+ await stream.waitForFunction(()=>document.querySelector('#round').textContent.includes('NIGHT 02'),null,{timeout:10000});
+ assert.equal(await frame.evaluate(()=>Object.keys(archiveEntries).length),0);
+ assert.equal(await frame.evaluate(()=>localStorage.getItem('wrongNumber.caseFiles.v1')),null);
+ await stream.close();
+ assert.deepEqual(errors,[]);
+ console.log('PASS: 800 deterministic plans, legacy replay parity, alert/lock/breach, archive, three-night progression, livestream warning/voting/restart and no persisted live state.');
+ }finally{await browser.close();server.close()}
+})().catch(e=>{console.error(e);server.close();process.exitCode=1});

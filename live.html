@@ -19,7 +19,8 @@ header{top:5%;display:flex;align-items:center;justify-content:space-between;lett
 #mute{font:bold 2.85cqw monospace;letter-spacing:.12cqw;padding:1.8cqw 0}
 #score{top:10%;display:flex;gap:3.5cqw;justify-content:center;align-items:center;font:bold 3cqw monospace}
 #round{color:#f3dfcb}#safe{color:#9bffdf}#dead{color:#ff8e83}
-#hook{position:absolute;top:13%;width:100%;margin:0;font:900 4.4cqw Arial,sans-serif;text-align:center;text-shadow:0 2px 6px black}
+#goal{position:absolute;top:13%;width:100%;font:bold 3cqw monospace;color:#ffd9a5;text-align:center;text-shadow:0 2px 6px #000}
+#hook{position:absolute;top:16%;width:100%;margin:0;font:900 4.4cqw Arial,sans-serif;text-align:center;text-shadow:0 2px 6px black}
 #hook:empty,#detail:empty{display:none}
 footer{bottom:11%;display:grid;gap:1.8cqw;justify-items:center}
 #detail{font:bold 3.3cqw/1.3 monospace;text-shadow:0 1px 5px #000,0 0 10px #000}
@@ -47,6 +48,7 @@ footer{bottom:11%;display:grid;gap:1.8cqw;justify-items:center}
 <div id="shade"></div>
 <header><span id="badge">AUTO PLAY</span><span id="clock">03:00 AM</span><button id="mute">SOUND…</button></header>
 <h1 id="hook"></h1>
+<div id="goal" aria-live="off"></div>
 <div id="score"><span id="round"></span><span id="safe">0 SAVED</span><span id="dead">0 LEFT</span><span id="wins">0 WINS</span></div>
 <div id="outcome" hidden><div id="big"></div><div id="summary"></div></div>
 <footer>
@@ -100,13 +102,14 @@ window.bindSound=fn=>{syncGame=fn;fn(output,requested)}
 startSound()
 // Run the existing game's simulation in its own document. Only this page receives the host controls.
 function broadcast(){
+ broadcastMode=true
  const page=parent.document,ui=id=>page.getElementById(id)
  const label=(id,value)=>{if(ui(id).textContent!==value)ui(id).textContent=value}
  const style=document.createElement('style')
  style.textContent='body>header,body>main,#hud,#wake,#cam{display:none!important}#art{visibility:visible!important}'
  document.head.append(style)
  let night=0,wins=0,failures=0,bank=0,missed=0,deadline=Infinity,hold=0,untilVote=0,again=0,feedback='',flashUntil=0
- let lastSeed=0
+ let lastSeed=0,goal=0,targetsMet=0
  // Only the OBS browser source needs the private SSN session fragment.
  const room=new URLSearchParams(parent.location.hash.slice(1)).get('ssn')?.trim()
  let socket,retry=1000,lastChat=-Infinity,pollAt=Infinity,previous=-2,slots=[],remote=false
@@ -170,6 +173,8 @@ function broadcast(){
   ui('outcome').hidden=true
   document.body.className='active'
   begin()
+  const available=sequence.reduce((n,info)=>n+info.items.filter(a=>!a.monster).length,0)
+  goal=Math.max(1,Math.ceil(available*[.65,.75,.85][(night-1)%3]))
  }
  function note(text,seconds=.65){feedback=text;flashUntil=performance.now()+seconds*1000}
  next=function(){
@@ -188,7 +193,7 @@ function broadcast(){
   pollAt=Infinity
   const slot=slots.find(([lo,hi])=>round>=lo&&round<=hi)
   if(slot&&ready()&&round>previous+1&&(actors.length>1||eventName||Math.random()<1/(slot[1]-round+1))){
-   const target=m?m.reveal-.18+Math.random()*.36:limit*(.52+.2*Math.random())
+   const target=m?(isAnomaly(m)?clueAt(m)+.20:m.reveal-.18+Math.random()*.36):limit*(.52+.2*Math.random())
    pollAt=Math.min(Math.max(.35,target),limit-.18,deadline-.12,m?m.eta-.18:Infinity)
   }
  }
@@ -209,12 +214,12 @@ function broadcast(){
   if(mode==='end')return
   mode='end';stopSamples();silence();untilVote=0
   bank+=saved;missed+=lost
-  if(won)wins++;else failures++
+  if(won){wins++;if(saved>=goal)targetsMet++}else failures++
   lastReport={won};result=death?'It got in':''
   again=performance.now()+4600
   ui('outcome').hidden=false
   label('big',won?'YOU SURVIVED':death?'IT GOT IN':'RESCUE FAILED')
-  label('summary',saved+' SAVED  /  '+lost+' LEFT OUTSIDE')
+  label('summary',saved+' SAVED  /  '+lost+' LEFT OUTSIDE  ·  '+(won&&saved>=goal?'TARGET MET':'TARGET '+goal))
  }
  story=function(finale){
   if(!finale)return originalStory(false)
@@ -261,6 +266,7 @@ function broadcast(){
   label('round','NIGHT '+String(night).padStart(2,'0')+(hardMode?' HARD':'')+' · '+round+'/'+total)
   label('safe',(bank+(counting?saved:0))+' SAVED')
   label('dead',(missed+(counting?lost:0))+' LEFT')
+  label('goal','TONIGHT: '+saved+' / '+goal+' RESCUES  ·  '+targetsMet+' TARGETS MET')
   ui('wins').hidden=counting
   label('wins',wins+(wins===1?' WIN':' WINS'))
   const status=ready()?'ready':socket?.readyState===1?'idle':'off'
@@ -284,15 +290,17 @@ function broadcast(){
     label('wait','2 WAIT'+(n?' '+(100-p)+'%':''))
     ui('split').style.width=p+'%'
    }else{title='LOCK OR WAIT?';detail='Host picks from chat • '+sec+'s'}
+  }else if(mode==='warning'){
+   title='UNKNOWN NUMBER';detail=warningText;action='INCOMING CALL'
   }else if(mode==='gap'){
    action=closed?'DOOR LOCKED':'ALL CLEAR'
    if(grab)action='LEFT OUTSIDE'
-  }else if(mode==='breach'){action='TOO LATE'}
+  }else if(mode==='breach'){action='TOO LATE';detail=entries.at(-1)?.clue||'A monster reached the door.'}
   else if(mode==='callback'){const scene=$('call').className
    title=scene==='ring'||scene==='upRing'?'INCOMING CALL':scene==='speaking'||scene==='inside'?'ON THE PHONE':'06:00 AM'
    action=$('caller').textContent;detail=$('words').textContent
    if(scene==='reflection'||scene==='steps'||scene==='black'){action=detail;detail=''}}
-  else if(mode==='end'){action='NEXT NIGHT IN '+Math.max(1,Math.ceil((again-now)/1000));detail=wins+' nights survived • '+failures+' failed'}
+  else if(mode==='end'){action='NEXT NIGHT IN '+Math.max(1,Math.ceil((again-now)/1000));detail=wins+' nights survived • '+failures+' failed'+(entries.at(-1)?.status==='breach'&&entries.at(-1)?.clue?' · '+entries.at(-1).clue:'')}
   else if(now<flashUntil)detail=feedback
   else if(active&&elapsed<until)detail=notice
   label('hook',title)
