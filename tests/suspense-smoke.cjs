@@ -75,7 +75,16 @@ const server=http.createServer((req,res)=>{
  assert.match(await page.locator('#reportList').innerText(),/Clue:/);
  await page.locator('#reviewBack').click();
  await page.locator('#opts button').filter({hasText:'Case files'}).click();
- assert.match(await page.locator('#files').innerText(),/Tape|Specimen/);
+ assert.match(await page.locator('#files').innerText(),/TAPE|SPECIMEN/i);
+ // Regression: an unlocked portrait must participate in the card grid, not
+ // inherit the fixed positioning of the full-screen gameplay canvas.
+ const layout=await page.locator('#files article.specimen').first().evaluate(card=>{
+   const photo=card.querySelector('canvas'),text=card.querySelector('div');
+   const a=card.getBoundingClientRect(),b=photo.getBoundingClientRect(),c=text.getBoundingClientRect();
+   return {position:getComputedStyle(photo).position,photoInside:b.left>=a.left-1&&b.right<=a.right+1&&b.top>=a.top-1&&b.bottom<=a.bottom+1,textWidth:c.width,photoWidth:b.width,textInside:c.left>=b.right-1&&c.right<=a.right+1};
+ });
+ assert.equal(layout.position,'static');assert.equal(layout.photoInside,true);
+ assert.equal(layout.textInside,true);assert.ok(layout.textWidth>layout.photoWidth);
  await page.locator('#archiveBack').click();
  // Campaign progression and actual Continue Case button, including target failure.
  await page.evaluate(()=>{ home();selectNight('campaign');begin();saved=caseTarget-1;lost=0;finish(true) });
