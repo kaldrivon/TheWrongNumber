@@ -381,7 +381,7 @@ function stageEvents(){
 }
 const anomalies={
  shadow:{title:'The stray shadow',clue:'Its shadow moved against the light.',hint:'The light is behind them. Watch the pavement.',call:'“The streetlight is still on. Look at what it casts.”',atmosphere:'shadow'},
- still:{title:'The silent runner',clue:'It slid forward without taking a step.',hint:'Something familiar may be moving unnaturally.',call:'“I can hear one of them running. Only one.”',atmosphere:'mist'},
+ still:{title:'The silent runner',clue:'Its running stride reversed while it kept moving toward the door.',hint:'Watch which way the visitor’s legs are cycling.',call:'“I can hear one of them running. Only one.”',atmosphere:'mist'},
  vanish:{title:'The missing second',clue:'It disappeared, then returned closer without crossing the distance.',hint:'Keep watching the edge of the light.',call:'“Someone stopped by the trees. I lost sight of them.”',atmosphere:'mist'},
  headlights:{title:'The false silhouette',clue:'The passing headlights exposed an inhuman silhouette.',hint:'Look at what the headlights reveal.',call:'“There’s a car outside. Watch when its lights sweep past.”',atmosphere:'headlights'},
  reflection:{title:'The borrowed reflection',clue:'Its reflection lagged behind its body and moved independently.',hint:'Look at the wet road beneath the visitor.',atmosphere:'mist'},
@@ -541,6 +541,8 @@ function setEncounter(n,look){
  if(suspenseVersion===3){
   const src=actors.find(a=>!a.monster)
   for(const a of actors)if(a.voiceEcho&&src){a.copyLook=src.look;src.start=Math.min(src.start,Math.max(0,clueAt(a)-1.05))}
+  const ordered=[...actors].sort((a,b)=>a.lane-b.lane||a.eta-b.eta)
+  ordered.forEach((a,i)=>{a.slot=i;a.slotCount=ordered.length})
  }
 }
 function specialSound(){
@@ -857,9 +859,8 @@ function captureOutside(){
 function victimPose(look,pose,x,y,size,t){
  g.save();g.translate(x,y)
  if(pose<0){
-  const frame=Math.floor(t*9)%4
-  if(look<2)g.drawImage(pics[4],frame*313.5+2,look*418+2,309,414,-size*.375,-size,size*.75,size)
-  else g.drawImage(pics[7],frame*271.5+1,(look-2)*362+1,269,360,-size*.375,-size,size*.75,size)
+  const frame=((Math.floor(t*9)%4)+4)%4
+  paintedRunner(look,frame,size*.75,size)
  }else if(pose<3){
   const height=size*[1,.8,.57][pose]
   g.drawImage(pics[11],look*300+1,pose*320+1,298,318,-height*.47,-height,height*.94,height)
@@ -943,20 +944,25 @@ function aidIndex(time){
  while(frame+1<aidFrames.length&&time>=aidFrames[frame+1][0])frame++
  return frame
 }
+function pairLayout(){
+ const side=Math.sign(actors.find(a=>a.monster)?.lane||1)
+ if(suspenseVersion===3)return {center:w*(.5-side*.155),scale:Math.min(h*.4,w*.60)}
+ return {center:w*.5,scale:Math.min(h*.4,w*.88)}
+}
 function aidPose(){
  const frame=aidIndex(elapsed-aidStart)
- const scale=Math.min(h*.4,w*.88),ground=h*.637
+ const {center,scale}=pairLayout(),ground=h*.637
  const side=Math.sign(actors[0].lane)
  const [friend,fallen]=actors
- friend.pos=[w/2+side*scale*.19,ground,scale]
- fallen.pos=[w/2-side*scale*.19,ground,scale]
+ friend.pos=[center+side*scale*.19,ground,scale]
+ fallen.pos=[center-side*scale*.19,ground,scale]
  if(mode==='live'){
   if(frame>=1&&!fallen.snag){fallen.snag=true;scrape()}
   if(frame>=3&&!fallen.hit){fallen.hit=true;tone(113,.23,.12,0,29);sample('foot1',.17,.74);sample('gasp',.11,.95)}
   if(frame>=6&&!friend.hit){friend.hit=true;sample('foot2',.09,.79)}
   if(frame>=8&&!fallen.push){fallen.push=true;sample('rush',.09,1.27);tone(93,.16,.055,0,44)}
  }
- g.save();g.translate(w/2,ground);g.scale(side*scale/362,scale/362)
+ g.save();g.translate(center,ground);g.scale(side*scale/362,scale/362)
  drawAidFrame(frame);g.restore()
 }
 function drawAidFrame(frame){
@@ -1202,12 +1208,12 @@ function psychologicalBackdrop(){
    const t=elapsed-(enemy?clueAt(enemy):weatherAt),brightness=reduced?(t>=0&&t<1.1?.30:0):Math.max(0,1-Math.abs(t-.44)/.85)*.32
    if(brightness){
     // Feather the beam into the painted rain instead of a hard-edged cone.
-    g.translate(w*.02,h*.54);g.rotate(-.10);g.scale(w*.92,h*.24)
+    g.save();g.translate(w*.02,h*.54);g.rotate(-.10);g.scale(w*.92,h*.24)
     const beam=g.createRadialGradient(0,0,0,.2,0,1.25)
     beam.addColorStop(0,'rgba(255,234,181,'+brightness+')')
     beam.addColorStop(.45,'rgba(229,215,173,'+(brightness*.68)+')')
     beam.addColorStop(1,'rgba(192,191,170,0)')
-    g.fillStyle=beam;g.fillRect(-1.2,-1.2,2.75,2.4)
+    g.fillStyle=beam;g.fillRect(-1.2,-1.2,2.75,2.4);g.restore()
    }
   }
  }
@@ -1236,7 +1242,7 @@ function street(after=-1){
    const ht=size*[1,.95,1.01,1.045,.94,.995][look]
    groundShadow(a,x,y,size,true,change)
    g.save();g.translate(x,y)
-   if(change<1){g.globalAlpha=1-change;paintedRunner(look,0,ht*.75,ht,false)}
+   if(change<1){g.globalAlpha=1-change;paintedRunner(look,1,ht*.75,ht,false,a.grin?1:0,Math.sin(age*11))}
    if(change>0){g.globalAlpha=change;creature(a,t,size,y,0)}
    g.restore()
   })
@@ -1244,7 +1250,7 @@ function street(after=-1){
  }
  psychologicalBackdrop();flash()
  if(eventName==='pair'&&elapsed>=aidStart&&elapsed<aidEnd){approach(actors[2]);aidPose()}
- else for(const a of [...actors].sort((a,b)=>b.eta-a.eta))approach(a)
+ else for(const a of [...actors].sort((a,b)=>suspenseVersion===3?((elapsed-a.start)/(a.eta-a.start))-((elapsed-b.start)/(b.eta-b.start)):b.eta-a.eta))approach(a)
  rainLayer()
  if(after>=0)doorway(after)
 }
@@ -1683,7 +1689,7 @@ function groundShadow(a,x,y,size,tell,morph=0){
  let vx=dx*.67,vy=1
  if(a.anomaly==='shadow'&&tell){vx=-Math.sign(dx||a.lane)*1.2;vy=-.48}
  if(a.anomaly==='headlights'&&tell){vx=suspenseVersion===3?(dx>0?-.94:.94):.94;vy=.36}
- const wrong=a.anomaly==='shadow'&&tell,angle=Math.atan2(vy,vx),length=size*(wrong?.72:a.anomaly==='headlights'&&tell?.65:.40)
+ const wrong=a.anomaly==='shadow'&&tell,angle=Math.atan2(vy,vx),length=Math.min(size*(wrong?.72:a.anomaly==='headlights'&&tell?.65:.40),(a.laneSpace||w)*.90)
  g.rotate(angle)
  if(a.anomaly==='headlights'&&tell){
   const mask=bodyShadow(a.body)
@@ -1726,15 +1732,102 @@ function drawRoadReflection(look,frame,x,y,size,wrong,phase){
  if('filter'in g)g.filter='blur('+Math.max(1,size*.004)+'px)'
  g.drawImage(reflected,-size*.29,-size,size*.58,size);g.restore()
 }
-function paintedRunner(look,frame,wd,ht,fixedHead){
+// Normalized per-frame landmarks on the six original painted runner sheets.
+// Each face patch is composited only inside the face (not the jacket, arms,
+// torso or legs). The existing limb poses remain intact throughout each clue.
+const faceLandmarks=[
+ [[.516,.055],[.516,.058],[.515,.055],[.514,.061]],
+ [[.500,.038],[.516,.043],[.515,.039],[.512,.039]],
+ [[.548,.057],[.550,.066],[.546,.057],[.550,.066]],
+ [[.541,.057],[.548,.061],[.521,.055],[.536,.066]],
+ [[.535,.041],[.541,.045],[.539,.040],[.545,.049]],
+ [[.535,.075],[.542,.084],[.526,.076],[.533,.083]]
+]
+const smileLandmarks=[[.512,.058],[.508,.052],[.557,.066],[.531,.061],[.513,.061],[.520,.086]]
+const faceSizes=[[.16,.142],[.157,.150],[.193,.177],[.164,.157],[.171,.150],[.160,.143]]
+const runnerBottoms=[
+ [.9879,.9928,.9903,.9903],[.9928,.9952,.9928,.9928],
+ [.9861,.9889,.9833,.9889],[.9861,.9917,.9806,.9889],
+ [.9889,.9917,.9861,.9889],[.9917,.9917,.9889,.9917]
+]
+const facePatches=new Map()
+function facePatch(look,smiling){
+ const key=look+':'+smiling;let patch=facePatches.get(key)
+ if(patch)return patch
+ const [im,sx,sy,sw,sh]=smiling?[pics[9],look%3*324,Math.floor(look/3)*432,324,432]:runnerCell(look,0)
+ const [cx,top]=smiling?smileLandmarks[look]:faceLandmarks[look][0], [fw,fh]=faceSizes[look]
+ patch=document.createElement('canvas');patch.width=96;patch.height=112
+ const ctx=patch.getContext('2d');ctx.drawImage(im,sx+(cx-fw/2)*sw,sy+top*sh,sw*fw,sh*fh,0,0,96,112)
+ ctx.globalCompositeOperation='destination-in'
+ ctx.save();ctx.translate(48,56);ctx.scale(48,56)
+ const feather=ctx.createRadialGradient(0,0,0,0,0,1)
+ feather.addColorStop(0,'#fff');feather.addColorStop(.67,'#fff');feather.addColorStop(.91,'#ffffff5c');feather.addColorStop(1,'#fff0')
+ ctx.fillStyle=feather;ctx.fillRect(-1,-1,2,2);ctx.restore()
+ facePatches.set(key,patch);return patch
+}
+function paintedRunner(look,frame,wd,ht,fixedHead=false,smile=0,idle=0){
+ frame=((Math.floor(frame)%4)+4)%4
  const [im,sx,sy,sw,sh]=runnerCell(look,frame)
- if(!fixedHead){g.drawImage(im,sx,sy,sw,sh,-wd/2,-ht,wd,ht);return}
- // Keep the painted head still while the limbs continue their stride. A soft
- // overlap around the collar prevents a hard seam between the source frames.
- const cut=.29,over=.04
- g.drawImage(im,sx,sy+sh*(cut-over),sw,sh*(1-cut+over),-wd/2,-ht*(1-cut+over),wd,ht*(1-cut+over))
- const [head,hx,hy,hw,hh]=runnerCell(look,0)
- g.drawImage(head,hx,hy,hw,hh*cut,-wd/2,-ht,wd,ht*cut)
+ // Plant the lowest foot on the pavement, rather than bobbing the entire
+ // sprite up off its shadow. Idle breathing changes torso height minimally.
+ const base=-ht*runnerBottoms[look][frame],height=ht*(1+.005*idle)
+ g.save();g.drawImage(im,sx,sy,sw,sh,-wd/2,base-(height-ht),wd,height)
+ if(fixedHead||smile>0){
+  const [cx,top]=faceLandmarks[look][frame], [fw,fh]=faceSizes[look]
+  // A still gaze fixes only the facial orientation and lets the running
+  // shoulders and hair retain their real painted motion.
+  const headX=fixedHead?(cx+faceLandmarks[look][0][0])*.5:cx
+  const headTop=fixedHead?(top+faceLandmarks[look][0][1])*.5:top
+  g.globalAlpha*=fixedHead&&!smile?1:smile
+  g.drawImage(facePatch(look,smile>0),(headX-.5-fw/2)*wd,base-(height-ht)+headTop*height,fw*wd,fh*height)
+ }
+ g.restore()
+}
+function movementCycle(a,q,travel,duration,tell){
+ // Gait follows actual distance traversed, so slow or fast approaches
+ // still take steps rather than dragging a static character forward.
+ const strides=6.6+(a.look%3)*.48+(a.lane||0)*.38
+ let cycle=q*strides+(a.look%2)*.17
+ if(a.anomaly==='still'&&tell){
+  const q0=clamp((clueAt(a)-a.start)/Math.max(.1,duration))
+  const anchor=q0*strides+(a.look%2)*.17
+  // This cue is an animated, reversed and accelerated gait; never a frozen
+  // full-body slide. The quiet or mismatched footfalls stay intentional.
+  cycle=anchor-Math.max(0,q-q0)*strides*1.48
+ }
+ return cycle
+}
+function fitApproachSlot(a,q,size,w0=w,h0=h,now=elapsed,limit0=limit){
+ const n=a.slotCount||1
+ if(n<=1){
+  const cap=w0*1.37
+  return {x:w0*.5+a.lane*Math.min(w0*.25,h0*.40)*(.26+.74*q),size:size/Math.pow(1+Math.pow(size/cap,5),.2),space:w0}
+ }
+ const spread=.57+.43*ease(now/Math.max(.8,limit0*.56))
+ const space=w0*.91/n*spread,center=w0*.5+(a.slot-(n-1)/2)*space
+ // Soft perspective cap preserves growth instead of abruptly resizing
+ // someone when another survivor disappears. Their opaque silhouette stays
+ // within their own part of the doorway even in the narrow 9:16 view.
+ const others=actors.filter(b=>b!==a)
+ const clearAt=others.every(b=>!b.monster)?Math.max(0,...others.map(b=>b.eta)):Infinity
+ // Once every other survivor has entered, the remaining person can come
+ // closer naturally. The expansion is time-based, never an instant resize.
+ const solo=Number.isFinite(clearAt)?ease((now-clearAt)/.65):0
+ const cap=space*2.02+(w0*1.37-space*2.02)*solo
+ const fitted=size/Math.pow(1+Math.pow(size/cap,5),.2)
+ let x=center
+ if(a.side)x+=Math.sign(a.lane)*space*.12*(1-q)**3
+ if(a.pair&&n===3){
+  const side=Math.sign(actors.find(b=>b.monster)?.lane||1),pairCenter=w0*(.5-side*.155)
+  x=pairCenter+Math.sign(a.lane)*Math.min(h0*.4,w0*.60)*.22
+ }else if(!a.pair&&n===3&&actors.some(b=>b.pair)){
+  x=w0*(.5+Math.sign(a.lane)*.345)
+ }
+ if(solo){
+  const target=w0*.5+a.lane*Math.min(w0*.25,h0*.40)*(.26+.74*q)
+  x+=(target-x)*solo
+ }
+ return {x,size:fitted,space:space+(w0-space)*solo}
 }
 function approach(a){
  let t=elapsed-a.start
@@ -1751,11 +1844,8 @@ function approach(a){
  let evil=a.monster&&elapsed>=a.reveal,age=elapsed-a.reveal
  const cueActive=isAnomaly(a)&&elapsed>=clueAt(a),tell=cueActive&&!evil
  const tellTime=elapsed-clueAt(a)
- if(a.anomaly==='still'&&elapsed>=clueAt(a)){
-  // Body glides forward while the planted stride stops; no backward jump at reveal.
-  q+=Math.min(.17,(1-q)*.55)*ease(tellTime/.48)
- }else if(a.anomaly==='vanish'&&tellTime>.32){
-  q+=Math.min(.22,(1-q)*.7)*ease((tellTime-.32)/.28)
+ if(a.anomaly==='vanish'&&tellTime>.08){
+  q+=Math.min(.22,(1-q)*.7)*ease((tellTime-.08)/.23)
  }
  if(a.pair){
   // Match the depth of both runners at contact, then split back into lanes.
@@ -1770,23 +1860,25 @@ function approach(a){
  }
  p=q/(3.4-2.4*q)
  let size=h*(.105+.74*p),x=w*.5+a.lane*Math.min(w*.40,h*.45)*(.26+.74*q)
- if(a.side)x+=Math.sign(a.lane)*Math.min(w*.36,h*.49)*(1-q)**3
- let y=h*(.467+.467*p),cycle=(travel-stumble*a.fall)*(evil?3.25:1.72)
- if(a.grin&&age>=-.42&&suspenseVersion<3)cycle=.36
- if(a.calm)cycle*=.56
- if(a.anomaly==='still'&&tell)cycle=.32
- let bob=Math.sin(cycle*4*Math.PI)
+ if(suspenseVersion===3){
+  const fitted=fitApproachSlot(a,q,size);x=fitted.x;size=fitted.size;a.laneSpace=fitted.space
+ }else if(a.side)x+=Math.sign(a.lane)*Math.min(w*.36,h*.49)*(1-q)**3
+ let y=h*(.467+.467*p),cycle=movementCycle(a,q,travel,duration,tell)
+ let idle=0
+ const hesitateAt=(duration-(a.hesitate||0))*.45
+ const pausedAtDoor=a.grin&&suspenseVersion<3&&age>=-.42&&age<0
+ const pausing=a.hesitate&&t>=hesitateAt&&t<hesitateAt+a.hesitate||pausedAtDoor
+ if(pausing)idle=Math.sin(elapsed*8)
  if(a.pair){
   const before=elapsed<aidStart
   const offset=before?elapsed-aidStart:elapsed-aidEnd
   const weight=1-ease(Math.abs(offset)/.41)
-  const width=Math.min(h*.4,w*.88)
-  const target=w/2+Math.sign(a.lane)*width*.19
+  const {center,scale:width}=pairLayout()
+  const target=center+Math.sign(a.lane)*width*.19
   x+=(target-x)*weight
   size+=(width*.94-size)*weight
   y+=(h*.637-y)*weight
   cycle=2.08+offset*1.72
-  bob=Math.sin(cycle*4*Math.PI)
  }
  a.pos=[x,y,size]
  // Meet the planted running stride at the catch and the next stride at takeoff.
@@ -1795,10 +1887,11 @@ function approach(a){
   const strides=Math.max(1,Math.round(catchTime*1.72-.36))+.36
   cycle=stumble===1?strides+.28+(t-catchTime-a.fall)*1.72:t>=catchTime?strides:strides*t/catchTime
  }
- let frame=Math.floor(cycle*4)%4
- if(mode==='live'&&(stumble===0||stumble===1)&&a.step!==Math.floor(cycle*2)){a.step=Math.floor(cycle*2)
+ let frame=pausing?(Math.floor(cycle*2)%2===0?1:3):((Math.floor(cycle*4)%4)+4)%4
+ a.visualFrame=frame;a.visualCycle=cycle
+ if(mode==='live'&&!pausing&&(stumble===0||stumble===1)&&a.step!==Math.floor(cycle*2)){a.step=Math.floor(cycle*2)
   tone(80+frame*7,.14,.009+.037*p,0,35)
-  if(mode==='live'&&!evil&&!(a.anomaly==='still'&&tell))sample('foot'+(a.step+a.look)%3,.027+.112*p,.92+.045*a.look,a,a.lane*.48)
+  if(mode==='live'&&!evil&&!(a.anomaly==='still'&&tell))sample('foot'+(((a.step+a.look)%3)+3)%3,.027+.112*p,.92+.045*a.look,a,a.lane*.48)
  }
 
  const shadowCue=suspenseVersion===3?cueActive:tell
@@ -1807,7 +1900,7 @@ function approach(a){
  if(suspenseVersion===3&&actors.some(b=>b.anomaly==='reflection'))drawRoadReflection(displayLook,frame,x,y,size,a.anomaly==='reflection'&&cueActive,elapsed)
  g.save();g.translate(x,y)
  g.globalAlpha=.73+.27*clamp(q*2)
- if(a.anomaly==='vanish'&&tell&&tellTime<.32)g.globalAlpha*=reduced?.30:Math.max(.07,1-Math.sin(Math.PI*tellTime/.32)*.94)
+ if(a.anomaly==='vanish'&&tell&&tellTime<.40)g.globalAlpha*=reduced?.28:Math.max(.07,1-Math.sin(Math.PI*tellTime/.40)*.94)
  let crawl=evil&&a.crawl?ease(age/.19):0
  if(a.stumble&&stumble>0&&stumble<1){
   if(mode==="live"&&!a.snag){a.snag=true;scrape()}
@@ -1824,7 +1917,7 @@ function approach(a){
  if(change<1){
   g.save();g.globalAlpha=alpha*(1-change)
   const ht=size*[1,.95,1.01,1.045,.94,.995][displayLook],wd=ht*.75
-  g.translate(0,ht*bob*.012)
+  // Root stays at the registered pavement contact; the real stride cells provide the bounce.
 
   if(evil){
    g.beginPath();g.moveTo(-wd,-ht*(1-change))
@@ -1833,12 +1926,7 @@ function approach(a){
   }
   // Each impostor has a painted expression matched to their planted stride.
   const smile=a.grin?(suspenseVersion===3?ease(tellTime/.16):age>=-.42?ease((age+.42)/.105):0):0
-  if(smile===1)g.drawImage(pics[9],displayLook%3*324,Math.floor(displayLook/3)*432,324,432,-wd/2,-ht,wd,ht)
-  else paintedRunner(displayLook,frame,wd,ht,a.anomaly==='headstill'&&tell)
-  if(smile>0&&smile<1){
-   g.globalAlpha*=smile
-   g.drawImage(pics[9],displayLook%3*324,Math.floor(displayLook/3)*432,324,130,-wd/2,-ht,wd,ht*130/432)
-  }
+  paintedRunner(displayLook,frame,wd,ht,a.anomaly==='headstill'&&tell,smile,idle)
   g.restore()
  }
  if(evil){

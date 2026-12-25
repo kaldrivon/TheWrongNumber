@@ -65,3 +65,9 @@ The deterministic engine test runs the actual embedded JavaScript against a nati
 The browser smoke test is `node tests/suspense-smoke.cjs` with Playwright and a Chromium executable (set `CHROMIUM` if needed). It tests the actual mobile game and vertical livestream entry points, without connecting to TikTok.
 
 For the full 32,000-night comparative simulation, risk windows, illustrative player policies, and qualitative benchmark against Last Route, see [Suspense balance report](docs/SUSPENSE-BALANCE.md).
+
+### Character animation and portrait sightlines
+
+All six painted humans retain their four running stride cells while facial clues are composited only over the registered face. The incorrect-stride anomaly now continues to animate (its gait cycles backward), genuine pauses plant the feet, and the gait follows path progress instead of a free-running zoom. Staggered stable lanes and soft perspective framing keep the face and lower-body clue zones visible in portrait crowds; the last visitor naturally grows closer after the others have crossed. The rescue pair retains its articulated lift while reserving room for the pursuer. The same renderer is used in the livestream and replays.
+
+The canvas regression test verifies the 24 smile/fixed-gaze poses, six monster rigs and six victim response sequences, 12 cooperative rescue poses, and 48,696 conservative portrait sightline comparisons across 9,397 clue encounters at two phone-style viewport sizes. It also checks previous seeded night schedules when the archived releases are supplied.

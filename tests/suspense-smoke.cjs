@@ -68,7 +68,7 @@ const server=http.createServer((req,res)=>{
  await page.evaluate(()=>{const m=actors.find(isAnomaly);elapsed=m.eta-.15;advance(.01);lock()});
  assert.equal(await page.evaluate(()=>entries.at(-1).status),'lock');
  await page.evaluate(()=>{const i=sequence.findIndex(x=>anomalies[x.event]);round=i;next();finishWarning();const m=actors.find(isAnomaly);elapsed=m.eta-.05;advance(.1)});
- assert.match(await page.evaluate(()=>entries.at(-1).clue),/shadow|slid|disappeared|headlights/i);
+ assert.match(await page.evaluate(()=>entries.at(-1).clue),/shadow|slid|stride|disappeared|headlights/i);
  await page.waitForFunction(()=>mode==='end');
  assert.match(await page.locator('#end').innerText(),/IT GOT IN/i);
  await page.locator('#opts button').filter({hasText:'VIEW RESULTS'}).click();

@@ -72,7 +72,7 @@ for(const name of ['shadow','still','vanish','headlights']){
 }
 run("round=sequence.findIndex(x=>anomalies[x.event]);next();finishWarning();elapsed=actors.find(isAnomaly).eta-.05;advance(.1)");
 assert.equal(run('mode'),'breach');
-assert.match(run('entries.at(-1).clue'),/shadow|slid|disappeared|headlights/i);
+assert.match(run('entries.at(-1).clue'),/shadow|slid|stride|disappeared|headlights/i);
 run("finish(false);openReview()");
 assert.equal(element('review').open,true);
 assert.equal(element('reportList').children.some(x=>x.children.some(y=>y.textContent.startsWith('Clue:'))),true);
@@ -89,11 +89,98 @@ run('saved=caseTarget;finish(true)');assert.equal(JSON.parse(e.storage.get('wron
 run("home();hardMode=true;selectNight('campaign')");
 assert.equal(JSON.parse(e.storage.get('wrongNumber.caseRun.v1.hard')).night,1);
 assert.equal(JSON.parse(e.storage.get('wrongNumber.caseRun.v1')).complete,true);
+// Animated facial overlays must never replace the original torso/limb pixels.
+const pixels=(look,frame,smile,fixed)=>run(`g.resetTransform();g.clearRect(0,0,w,h);g.save();g.translate(195,650);paintedRunner(${look},${frame},220,350,${fixed},${smile});g.restore();g.getImageData(0,300,390,350).data`)
+const difference=(a,b,start=0,end=a.length)=>{let n=0;for(let i=start;i<end;i+=4){if(a[i]!==b[i]||a[i+1]!==b[i+1]||a[i+2]!==b[i+2]||a[i+3]!==b[i+3])n++}return n}
+for(let look=0;look<6;look++){
+ let previous=null
+ for(let frame=0;frame<4;frame++){
+  const normal=pixels(look,frame,0,false),smile=pixels(look,frame,1,false),still=pixels(look,frame,0,true)
+  const lower=390*140*4
+  assert.equal(difference(normal,smile,lower),0,'smile replaced body '+look+'/'+frame)
+  assert.equal(difference(normal,still,lower),0,'fixed gaze replaced body '+look+'/'+frame)
+  assert.ok(difference(normal,smile,0,lower)>200,'smile invisible '+look+'/'+frame)
+  if(previous)assert.ok(difference(previous,smile,lower)>1500,'running stride froze '+look+'/'+frame)
+  previous=smile
+  if(process.env.TWR_PREVIEW_DIR){pixels(look,frame,1,false);fs.writeFileSync(path.join(process.env.TWR_PREVIEW_DIR,'smile-'+look+'-'+frame+'.png'),element('art').toBuffer('image/png'))}
+ }
+}
+// Six different monster rigs, pre-impact runners, fall/ground artwork and
+// the 12-frame cooperative rescue must visibly move rather than only scale.
+const renderPixels=(body)=>run(`g.resetTransform();g.clearRect(0,0,w,h);g.save();g.translate(195,650);${body};g.restore();g.getImageData(0,240,390,410).data`)
+for(let body=0;body<6;body++){
+ let prev=null
+ for(const t of [.35,.52,.69,.86]){
+  const curr=renderPixels(`creature({body:${body},id:${body}+8},${t},300,650,0)`)
+  if(prev)assert.ok(difference(prev,curr)>1200,'monster rig frozen '+body)
+  prev=curr
+ }
+ let victim=null
+ for(const t of [.02,.15,.29,.43]){
+  const curr=renderPixels(`victimPose(${body},-1,0,0,300,${t})`)
+  if(victim)assert.ok(difference(victim,curr)>1200,'victim run frozen '+body)
+  victim=curr
+ }
+ let fallen=null
+ for(let pose=0;pose<6;pose++){
+  const curr=renderPixels(`victimPose(${body},${pose},0,0,300,0)`)
+  if(fallen)assert.ok(difference(fallen,curr)>750,'victim reaction frozen '+body+'/'+pose)
+  fallen=curr
+ }
+}
+let lift=null;for(let i=0;i<12;i++){
+ const pix=renderPixels(`g.scale(.82,.82);drawAidFrame(${i})`)
+ if(lift)assert.ok(difference(lift,pix)>600,'cooperative rescue frame frozen '+i)
+ lift=pix
+}
+// Conservative projected face-vs-body checks in two portrait viewports, on
+// every generated clue approach. This checks visibility, not only solvable timing.
+const sightlineAudit=run(`(()=>{
+ let encounters=0,checks=0,overlaps=0
+ for(const hard of [false,true])for(let k=1000;k<1200;k++){
+  seed=k;kindNight='full';total=50;hardMode=hard;suspenseVersion=3;buildNight()
+  for(let i=1;i<=total;i++){
+   setEncounter(i,-1)
+   const threats=actors.filter(isAnomaly)
+   for(const m of threats){
+    encounters++
+    const samples=[clueAt(m)+.15,(clueAt(m)+m.reveal)/2,m.reveal-.12]
+    for(const [ww,hh] of [[390,844],[540,960]])for(const now of samples){
+     if(now<m.start||now>=m.eta)continue
+     const active=actors.filter(a=>a.start<=now&&a.eta>now)
+     const project=a=>{
+      const q=clamp((now-a.start)/(a.eta-a.start)),size=hh*(.105+.74*q/(3.4-2.4*q))
+      return {...fitApproachSlot(a,q,size,ww,hh,now,limit),q}
+     }
+     const target=project(m)
+     for(const a of active.filter(a=>a!==m)){
+      const other=project(a);checks++
+      // Only a character further forward can occlude a face. Allow arms to
+      // cross at the edges; the head and its immediate area must remain clear.
+      if(other.q>target.q&&Math.abs(other.x-target.x)<other.size*.255+target.size*(['shadow','reflection','still','vanish','headlights'].includes(m.anomaly)?.18:.085))overlaps++
+     }
+    }
+   }
+  }
+ }
+ return {encounters,checks,overlaps}
+})()`)
+assert.ok(sightlineAudit.encounters>5000)
+assert.equal(sightlineAudit.overlaps,0,'foreground masks the face or foot clue zone')
+console.log('Portrait sightlines:',sightlineAudit)
 // The prior v2 schedule stays byte-for-byte deterministic for shared challenges.
 if(process.env.TWR_V2_FILE){
  for(const hash of ['#quick-5792-v2','#full-8761-hard-v2','#daily-20261225-v2','#campaign-7894-hard-c2-v2']){
   const old=environment(hash,false,process.env.TWR_V2_FILE),current=environment(hash);
   assert.equal(current.run('suspenseVersion'),2);
+  assert.equal(current.run('buildNight();JSON.stringify(sequence)'),old.run('buildNight();JSON.stringify(sequence)'));
+ }
+}
+// The presentation pass must not silently change previously shared v3 nights.
+if(process.env.TWR_V3_FILE){
+ for(const hash of ['#quick-5792-v3','#full-8761-hard-v3','#daily-20261225-v3','#campaign-7894-hard-c2-v3']){
+  const old=environment(hash,false,process.env.TWR_V3_FILE),current=environment(hash);
+  assert.equal(current.run('suspenseVersion'),3);
   assert.equal(current.run('buildNight();JSON.stringify(sequence)'),old.run('buildNight();JSON.stringify(sequence)'));
  }
 }
@@ -108,6 +195,8 @@ for(const name of ['shadow','still','vanish','headlights','reflection','headstil
  const cue=run('clueAt(mtest)'),deadline=run('Math.min(...actors.filter(a=>a.monster).map(a=>a.eta))');
  assert.ok(cue<deadline);
  assert.ok(run('mtest.eta-mtest.reveal')<=.25);
+ const frames=run(`(()=>{let seen=new Set();const start=clueAt(mtest)+.18,end=Math.min(mtest.reveal-.025,start+1.0);for(let t=start;t<end;t+=.085){elapsed=t;approach(mtest);seen.add(mtest.visualFrame)}return seen.size})()`);
+ assert.ok(frames>=3,'frozen limb animation in '+name);
  run('elapsed=Math.min(...actors.filter(a=>a.monster).map(a=>a.eta))-.26;advance(.01);lock()');
  assert.equal(run('entries.at(-1).status'),'lock');
  assert.equal(run('proof'),true);
@@ -159,5 +248,5 @@ live.run('finish(false)');live.advanceTime(5000);display(17000);
 assert.match(ui('round').textContent,/NIGHT 02/);
 assert.equal(live.storage.has('wrongNumber.caseFiles.v1'),false);
 assert.equal(live.storage.has('wrongNumber.caseRun.v1'),false);
-console.log('PASS: 800 v2 schedules; legacy v1/v2 parity; all eight v3 clues rendered; last-second reveal proof and freeze-frame replay; warnings, lock and breach; persistent archive; independent three-night campaign; livestream voting, goals and automatic restart.');
+console.log('PASS: 800 v2 schedules; legacy v1/v2 and existing v3 parity; 24 animated smile/fixed-gaze poses; six monster rigs and victim reactions; 12 rescue frames; all eight v3 clues rendered; last-second reveal proof and freeze-frame replay; warnings, lock and breach; persistent archive; independent three-night campaign; livestream voting, goals and automatic restart.');
 })().catch(e=>{console.error(e);process.exitCode=1});
