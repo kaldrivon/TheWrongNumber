@@ -73,7 +73,7 @@ function startSound(){
  try{
   if(!output||output.state==='closed'){
    output=new (window.AudioContext||window.webkitAudioContext)()
-   output.addEventListener('statechange',soundStatus)
+   output.addEventListener('statechange',()=>{soundStatus();syncGame(output,requested)})
   }
   if(output.state!=='running')output.resume().catch(soundStatus)
  }catch{}
@@ -245,10 +245,14 @@ function broadcast(){
  const playTone=tone,playSample=sample
  tone=(...args)=>{if(audio?.state==='running')return playTone(...args)}
  sample=(...args)=>{if(audio?.state==='running')return playSample(...args)}
+ let wasAudible=false
  parent.bindSound((ctx,wanted)=>{
   on=wanted
   if(ctx)audio=ctx
+  const audible=!!wanted&&ctx?.state==='running'
   if(!on){silence();stopSamples()}
+  if(audible&&!wasAudible&&mode==='warning'&&warningSpoken)dialogue()
+  wasAudible=audible
  })
  page.onkeydown=e=>{
   if(e.repeat||e.ctrlKey||e.altKey||e.metaKey)return

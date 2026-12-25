@@ -51,7 +51,13 @@ if(process.env.TWR_LEGACY_FILE){
 }
 run("kindNight='quick';total=12;seed=5792;hardMode=false;suspenseVersion=2;begin();round=sequence.findIndex(x=>anomalies[x.event]);next()");
 assert.equal(run('mode'),'warning');assert.equal(element('actions').hidden,true);
-e.advanceTime(3300);run('warningTime=3.21;draw(performance.now())');
+// Actual embedded recordings drive the timing. Capture the audio call and
+// prove the warning remains on screen while it speaks.
+assert.equal(run("['shadow','still','vanish','headlights'].every(k=>atob(samples['warning-'+k]).length>=8000)"),true);
+run("var audibleWarnings=[];var originalSample=sample;sample=(key,...args)=>{if(key.startsWith('warning-'))audibleWarnings.push(key);return originalSample(key,...args)};tickWarning(.66)");
+assert.match(run('audibleWarnings[0]'),/^warning-/);
+assert.equal(run('mode'),'warning');
+e.advanceTime(6000);run('warningTime=warningDuration;draw(performance.now())');
 assert.equal(run('mode'),'live');assert.equal(element('actions').hidden,false);
 const pics=[];
 for(const name of ['shadow','still','vanish','headlights']){

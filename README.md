@@ -48,10 +48,10 @@ Open [localhost:8000](http://localhost:8000/). The game is a single HTML file wi
 
 ## Suspense encounters and case files
 
-New nights mix the original six special events with four new, readable anomalies: the stray shadow, the silent runner, the missing second and the false silhouette. Quick and Daily nights include two of these encounters; Full nights include eight. Watch the street and listen for the intermittent calls. The lock is still the only gameplay control. The caller gives a warning before selected encounters, but the actual clue must be observed. Fatal encounters explain the clue afterward in the night report.
+New nights mix the original six special events with four new, readable anomalies: the stray shadow, the silent runner, the missing second and the false silhouette. Quick and Daily nights include two of these encounters; Full nights include eight. Watch the street and listen for the intermittent calls. The lock is still the only gameplay control. The caller gives a short ring and a spoken, telephone-filtered warning before selected encounters. Captions remain visible for the full recording, but the actual clue must be observed. Fatal encounters explain the clue afterward in the night report.
 
-- **Case files** collects witnessed monster specimens, observed anomalies, intercepted calls, secret endings and three optional campaign notes. Discoveries are stored locally and never revealed by watching the livestream.
-- **Case run** is an optional three-night challenge. Each night has a rescue target; survive and reach the target to advance. The target rises across the three nights, and reached checkpoints persist separately for Normal and Hard. Quick, Full and Daily remain playable independently.
+- **Case files** collects individually illustrated monster specimens, distinct observed anomalies, playable intercepted call recordings, secret endings and three campaign notes. Discoveries are stored locally and never revealed by watching the livestream.
+- **Case Run** sits alongside Quick, Full and Daily in the mode selector and is an optional three-night challenge. Each night has a rescue target; survive and reach the target to advance. The target rises across the three nights, and reached checkpoints persist separately for Normal and Hard. Quick, Full and Daily remain playable independently.
 - New shared night/replay links include a `-v2` suffix. Existing links without the suffix retain their original seeded encounter schedules. New Daily challenges still use the same seed for every player.
 
 ## Endless livestream
