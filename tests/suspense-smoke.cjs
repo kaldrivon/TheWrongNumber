@@ -128,7 +128,8 @@ const server=http.createServer((req,res)=>{
  const frame=stream.frames().find(f=>f.url().includes('index.html'));
  await frame.waitForFunction(()=>typeof warningTime==='number');
  assert.equal(await frame.evaluate(()=>broadcastMode),true);
- await frame.evaluate(()=>{const index=sequence.findIndex(x=>anomalies[x.event]);round=index;next()});
+ assert.equal(await frame.evaluate(()=>suspenseVersion),3);
+ await frame.evaluate(()=>{if(!sequence.some(x=>x.warning))sequence[2].warning=anomalies.shadow.call,sequence[2].warningKey='shadow';const index=sequence.findIndex(x=>x.warning);round=index;next()});
  await stream.waitForFunction(()=>document.querySelector('#hook').textContent==='UNKNOWN NUMBER');
  assert.match(await stream.locator('#detail').innerText(),/“/);
  await frame.evaluate(()=>{finishWarning();window.__socket.message({type:'tiktok',chatmessage:'hello',userid:'seed'})});

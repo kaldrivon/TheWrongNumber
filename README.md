@@ -48,11 +48,11 @@ Open [localhost:8000](http://localhost:8000/). The game is a single HTML file wi
 
 ## Suspense encounters and case files
 
-New nights mix the original six special events with four new, readable anomalies: the stray shadow, the silent runner, the missing second and the false silhouette. Quick and Daily nights include two of these encounters; Full nights include eight. Watch the street and listen for the intermittent calls. The lock is still the only gameplay control. The caller gives a short ring and a spoken, telephone-filtered warning before selected encounters. Captions remain visible for the full recording, but the actual clue must be observed. Fatal encounters explain the clue afterward in the night report.
+New v3 nights use a seeded, weighted suspense director instead of a fixed encounter schedule. Harmless groups, empty streets, hidden impostors and visible chases can occur throughout a night. Eight learnable clue families include abnormal shadows, silent/gliding runners, a missing second, distorted headlights, mismatched reflections, a fixed gaze, a borrowed voice/face and an impossible smile. Watch the street and listen for the intermittent calls. The lock is still the only gameplay control. The telephone sometimes offers a warning about a later approach, including otherwise harmless groups. Captions remain visible for the entire spoken recording. Find the clue before the final moment: disguised monsters reveal just 0.13–0.23 seconds before the threshold in Normal and 0.09–0.17 seconds in Hard. The door remains instant; an exterior-camera reveal confirms successful clue-based locks, and death replays freeze briefly on missed clues. Fatal encounters explain the clue afterward in the night report.
 
 - **Case files** collects individually illustrated monster specimens, distinct observed anomalies, playable intercepted call recordings, secret endings and three campaign notes. Discoveries are stored locally and never revealed by watching the livestream.
 - **Case Run** sits alongside Quick, Full and Daily in the mode selector and is an optional three-night challenge. Each night has a rescue target; survive and reach the target to advance. The target rises across the three nights, and reached checkpoints persist separately for Normal and Hard. Quick, Full and Daily remain playable independently.
-- New shared night/replay links include a `-v2` suffix. Existing links without the suffix retain their original seeded encounter schedules. New Daily challenges still use the same seed for every player.
+- New shared night/replay links use `-v3`. Previous `-v2` links and original unsuffixed links retain their exact seeded encounter schedules. Daily challenges still use the same seed for every player. Quick and Full offer both New Night and Retry Same Night.
 
 ## Endless livestream
 
@@ -63,3 +63,5 @@ Open [live.html](https://thewrongnumber.kaldrivon.com/live.html) for the vertica
 The deterministic engine test runs the actual embedded JavaScript against a native canvas, tests 800 seeded schedules across game modes and difficulties, covers the archive and three-night case run, and exercises the livestream wrapper with a simulated chat socket. Run `node tests/suspense-engine.cjs` with `@napi-rs/canvas` available. To additionally compare the old release's seed schedules, set `TWR_LEGACY_FILE` to the prior index.html. Set `TWR_PREVIEW_DIR` to an existing directory to save rendered anomaly fixtures.
 
 The browser smoke test is `node tests/suspense-smoke.cjs` with Playwright and a Chromium executable (set `CHROMIUM` if needed). It tests the actual mobile game and vertical livestream entry points, without connecting to TikTok.
+
+For the full 32,000-night comparative simulation, risk windows, illustrative player policies, and qualitative benchmark against Last Route, see [Suspense balance report](docs/SUSPENSE-BALANCE.md).

@@ -15,14 +15,14 @@ class Element{
  close(){this.open=false}
  showModal(){this.open=true}
 }
-function environment(hash='',legacy=false){
+function environment(hash='',legacy=false,sourceFile=null){
  const map=new Map(),storage=new Map(),body=new Element(),head=new Element(),frame=[];
  const element=id=>{if(!map.has(id))map.set(id,id==='art'?createCanvas(390,844):new Element());return map.get(id)};
  const document={body,head,hidden:false,addEventListener(){},getElementById:element,createElement:tag=>tag==='canvas'?createCanvas(1,1):new Element(tag)};
  let now=1;
  const sandbox={document,Image,innerWidth:390,innerHeight:844,devicePixelRatio:1,location:{hash,href:'http://localhost/'+hash},URLSearchParams,matchMedia:()=>({matches:false}),performance:{now:()=>now},requestAnimationFrame:fn=>frame.push(fn),clearTimeout(){},setTimeout(){return 1},localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},navigator:{},atob,console,Buffer,prompt(){},Math,Date};
  sandbox.window=sandbox;const ctx=vm.createContext(sandbox),run=code=>vm.runInContext(code,ctx);
- const file=legacy?process.env.TWR_LEGACY_FILE:path.join(root,'index.html');
+ const file=sourceFile||(legacy?process.env.TWR_LEGACY_FILE:path.join(root,'index.html'));
  vm.runInContext(script(fs.readFileSync(file,'utf8')),ctx,{filename:legacy?'legacy.html':'index.html'});
  run('on=false');
  return {ctx,run,element,storage,sandbox,frame,advanceTime:(ms)=>now+=ms};
@@ -89,6 +89,43 @@ run('saved=caseTarget;finish(true)');assert.equal(JSON.parse(e.storage.get('wron
 run("home();hardMode=true;selectNight('campaign')");
 assert.equal(JSON.parse(e.storage.get('wrongNumber.caseRun.v1.hard')).night,1);
 assert.equal(JSON.parse(e.storage.get('wrongNumber.caseRun.v1')).complete,true);
+// The prior v2 schedule stays byte-for-byte deterministic for shared challenges.
+if(process.env.TWR_V2_FILE){
+ for(const hash of ['#quick-5792-v2','#full-8761-hard-v2','#daily-20261225-v2','#campaign-7894-hard-c2-v2']){
+  const old=environment(hash,false,process.env.TWR_V2_FILE),current=environment(hash);
+  assert.equal(current.run('suspenseVersion'),2);
+  assert.equal(current.run('buildNight();JSON.stringify(sequence)'),old.run('buildNight();JSON.stringify(sequence)'));
+ }
+}
+// V3 rendering, proof, freeze-frame replays and deterministic actor arrangements.
+run("kindNight='full';total=50;seed=5792;hardMode=false;suspenseVersion=3;begin()");
+for(const name of ['shadow','still','vanish','headlights','reflection','headstill','voice','smile']){
+ run(`var seek=0;while(!sequence.some(x=>x.items.some(a=>a.anomaly===${JSON.stringify(name)}))&&seek++<80){seed++;buildNight()}
+ round=sequence.findIndex(x=>x.items.some(a=>a.anomaly===${JSON.stringify(name)}));if(round<0)throw Error('missing clue');
+ next();if(mode==='warning')finishWarning();var mtest=actors.find(a=>a.anomaly===${JSON.stringify(name)});elapsed=clueAt(mtest)+.20;advance(.01);background(pics[1]);street()`);
+ assert.equal(run("!!archiveEntries['anomaly-'+mtest.anomaly]"),true);
+ if(process.env.TWR_PREVIEW_DIR)fs.writeFileSync(path.join(process.env.TWR_PREVIEW_DIR,'v3-'+name+'.png'),element('art').toBuffer('image/png'));
+ const cue=run('clueAt(mtest)'),deadline=run('Math.min(...actors.filter(a=>a.monster).map(a=>a.eta))');
+ assert.ok(cue<deadline);
+ assert.ok(run('mtest.eta-mtest.reveal')<=.25);
+ run('elapsed=Math.min(...actors.filter(a=>a.monster).map(a=>a.eta))-.26;advance(.01);lock()');
+ assert.equal(run('entries.at(-1).status'),'lock');
+ assert.equal(run('proof'),true);
+ run('stageTime=lockCut+.24;background(pics[1]);street(stageTime)');
+ if(process.env.TWR_PREVIEW_DIR)fs.writeFileSync(path.join(process.env.TWR_PREVIEW_DIR,'proof-'+name+'.png'),element('art').toBuffer('image/png'));
+}
+// Select a disguise and let it breach. The death replay is based on the clue,
+// not only the final monster animation.
+run("round=sequence.findIndex(x=>x.items.some(isAnomaly));next();if(mode==='warning')finishWarning();elapsed=actors.find(a=>a.monster).eta-.035;advance(.1)");
+assert.equal(run('mode'),'breach');
+assert.ok(run('death.clueTime!==undefined'));
+assert.match(run('entries.at(-1).decision'),/reveal|transformation/i);
+run("finish(false);playClip(death);replayTime=1.1;background(pics[1]);clipFrame()");
+assert.equal(run('mode'),'replay');
+assert.equal(element('msg').textContent,run('death.clue'));
+run('afterClip()');
+// The same-night retry remains seeded; fresh nights obtain a different seed.
+const oldSeed=run('seed');run("newNight()");assert.notEqual(run('seed'),oldSeed);assert.equal(run('suspenseVersion'),3);
 // Broadcast executes the actual wrapper on the same engine in a separate iframe context.
 const live=environment('');await live.run('Promise.all(pics.map(i=>i.decode()))');
 const parentEls=new Map(),ui=(id)=>{if(!parentEls.has(id))parentEls.set(id,new Element());return parentEls.get(id)};
@@ -101,9 +138,9 @@ live.run(liveCode.slice(liveCode.indexOf('function broadcast(){'),liveCode.index
 await new Promise(resolve=>setImmediate(resolve));
 assert.equal(live.run('broadcastMode'),true);
 assert.equal(live.run('kindNight'), 'quick');
-assert.equal(live.run('suspenseVersion'),2);
+assert.equal(live.run('suspenseVersion'),3);
 assert.equal(live.run('round'),1);
-live.run("round=sequence.findIndex(x=>anomalies[x.event]);next()");
+live.run("if(!sequence.some(x=>x.warning))sequence[2].warning=anomalies.shadow.call,sequence[2].warningKey='shadow';round=sequence.findIndex(x=>x.warning);next()");
 assert.equal(live.run('mode'),'warning');
 const display=live.frame.find(f=>f.name==='display');
 assert.ok(display);display(1000);
@@ -122,5 +159,5 @@ live.run('finish(false)');live.advanceTime(5000);display(17000);
 assert.match(ui('round').textContent,/NIGHT 02/);
 assert.equal(live.storage.has('wrongNumber.caseFiles.v1'),false);
 assert.equal(live.storage.has('wrongNumber.caseRun.v1'),false);
-console.log('PASS: 800 deterministic schedules; four legacy seed/difficulty snapshots; actual canvas scenes; warnings, clues, lock and breach; persistent archive; independent three-night campaign; injected livestream wrapper with deduplicated mock chat voting, goal display and automatic restart.');
+console.log('PASS: 800 v2 schedules; legacy v1/v2 parity; all eight v3 clues rendered; last-second reveal proof and freeze-frame replay; warnings, lock and breach; persistent archive; independent three-night campaign; livestream voting, goals and automatic restart.');
 })().catch(e=>{console.error(e);process.exitCode=1});

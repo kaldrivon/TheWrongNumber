@@ -185,16 +185,19 @@ function broadcast(){
   const error=Math.random()
   deadline=Infinity
   if(m){
-   const ready=Math.max(last,m.reveal+.24+Math.random()*.16)
-   deadline=ready+(m.eta-ready)*(.22+.72*Math.random())
+   // Latest generation disguises transform too late for a fair response.
+   // The host auto-player must react to the same earlier cue as the viewer.
+   const ready=Math.max(last,(suspenseVersion===3?clueAt(m):m.reveal)+.24+Math.random()*.16)
+   deadline=ready+Math.max(0,m.eta-ready)*(.22+.65*Math.random())
    if(error<(hardMode ? .105 : .058))deadline=Infinity
    else if(last&&error<(hardMode ? .30 : .20))deadline=last-.09-.46*Math.random()
   }
   pollAt=Infinity
   const slot=slots.find(([lo,hi])=>round>=lo&&round<=hi)
   if(slot&&ready()&&round>previous+1&&(actors.length>1||eventName||Math.random()<1/(slot[1]-round+1))){
-   const target=m?(isAnomaly(m)?clueAt(m)+.20:m.reveal-.18+Math.random()*.36):limit*(.52+.2*Math.random())
+   const target=m?(isAnomaly(m)?clueAt(m)+.24:m.reveal+.08+Math.random()*.28):limit*(.52+.2*Math.random())
    pollAt=Math.min(Math.max(.35,target),limit-.18,deadline-.12,m?m.eta-.18:Infinity)
+   if(suspenseVersion===3&&m&&pollAt<clueAt(m)+.10)pollAt=Infinity
   }
  }
  advance=function(dt){
@@ -299,6 +302,7 @@ function broadcast(){
   }else if(mode==='gap'){
    action=closed?'DOOR LOCKED':'ALL CLEAR'
    if(grab)action='LEFT OUTSIDE'
+   else if(proof&&stageTime>=lockCut){title='EXTERIOR CAMERA';detail='It was not human.'}
   }else if(mode==='breach'){action='TOO LATE';detail=entries.at(-1)?.clue||'A monster reached the door.'}
   else if(mode==='callback'){const scene=$('call').className
    title=scene==='ring'||scene==='upRing'?'INCOMING CALL':scene==='speaking'||scene==='inside'?'ON THE PHONE':'06:00 AM'
