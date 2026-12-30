@@ -60,7 +60,7 @@ const server=http.createServer((req,res)=>{
    if(!m)continue
    if(m.lit!==(i>=nextReady))throw Error('Recharge')
    if(m.lit)nextReady=i+3
-   if(disguiseBreak(m,m.eta-.55)!==Number(m.lit))throw Error('Reveal timing')
+   if(disguiseBreak(m,m.eta-.61)!==Number(m.lit))throw Error('Reveal timing')
   }
   selectNight('daily');begin()
   if(nightTool)throw Error('Daily gear')

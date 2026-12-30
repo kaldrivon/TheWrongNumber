@@ -153,6 +153,10 @@ const sightlineAudit=run(`(()=>{
    const monsters=actors.filter(a=>a.monster)
    if(new Set(monsters.map(a=>a.body)).size!==monsters.length)throw Error('Duplicate body')
    if(actors.some(a=>a.copyLook!==undefined))throw Error('Voice clue copied appearance')
+   for(const a of actors)for(const [ww,hh] of [[390,844],[1280,720]])for(const q of [0,.12]){
+    const entry=fitApproachSlot(a,q,hh*(.105+.74*q/(3.4-2.4*q)),ww,hh,a.start,limit)
+    if(!(Math.abs(entry.x-ww*.5)<=Math.max(ww,hh)*.052))throw Error('Outside gate '+seed+'/'+i)
+   }
    const threats=actors.filter(isAnomaly)
    for(const m of threats){
     encounters++
