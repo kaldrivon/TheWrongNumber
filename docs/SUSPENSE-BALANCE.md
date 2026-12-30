@@ -59,3 +59,16 @@ Reference gameplay: [Last Route: Humans Only](https://lastroute.pages.dev/).
 ## Reproduction
 
 Run `node tests/suspense-balance.cjs 2000` for the full JSON dataset. Run `node tests/suspense-engine.cjs` for actual JavaScript and canvas regressions; set `TWR_LEGACY_FILE` and `TWR_V2_FILE` to the archived v1 and previous v2 HTML to verify exact legacy schedules. The latter test also renders the eight new cue scenes and exterior reveal, checks clue replay, archived case data, campaign progress, and simulated livestream chat voting. The separate browser smoke test requires Chromium.
+
+## Shelter equipment and final face cue
+
+The follow-up simulation covers 32,000 seeded nights (688,000 approaches) across v2 and v3. Each v3 row below covers 2,000 nights. The sampled policy reacts in 230–470 ms and notices the initial clue 96% of the time on Normal or 91% on Hard. If it misses a clue, the revised policy assumes it notices the fully exposed face 400 ms before entry on Normal and 310 ms before entry on Hard. When charged, the porch light adds 240 ms, then recharges over two approaches.
+
+| Mode | Normal, standard | Normal, light | Hard, standard | Hard, light |
+| --- | ---: | ---: | ---: | ---: |
+| Single Night, 12 | 94.0% | 97.9% | 73.05% | 88.1% |
+| Single Night, 50 | 77.65% | 90.95% | 25.4% | 54.15% |
+| Daily | 94.0% | Disabled | 73.05% | Disabled |
+| Case Run, one night | 93.7% | 97.7% | 72.7% | 87.1% |
+
+These percentages represent the timing model reaching dawn. They do not measure human accuracy, perception under crowding, or completion of all three Case Run nights. The model always catches the second cue, which can overestimate success. The minimum time between the last rescue or first signal, whichever comes later, and the first breach remained 760 ms on Normal and 480 ms on Hard. Use the faceBackup and porchLight fields for these updated policies. The original sampledClues field remains the earlier baseline.

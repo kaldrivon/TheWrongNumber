@@ -13,14 +13,14 @@ function hazardType(info){const threats=info.items.filter(a=>a.monster);return i
 function quantile(arr,p){const a=arr.slice().sort((a,b)=>a-b);return a[Math.floor((a.length-1)*p)]}
 function stats(arr){if(!arr.length)return null;return {min:round(Math.min(...arr)),p10:round(quantile(arr,.1)),median:round(quantile(arr,.5)),p90:round(quantile(arr,.9)),max:round(Math.max(...arr))}}
 function check(version,kind,hard){
- const total=kind==='full'?50:12,counts={safe:0,empty:0,mimic:0,chase:0},frequencies=Array(total).fill(0),patterns=new Set(),combos=new Set(),clues={},clueLead=[],revealLead=[],windows=[],lengths=[],calls={all:0,withThreat:0,withoutThreat:0,withMimic:0},survival={perfectClues:0,sampledClues:0,revealOnly:0,alwaysLock:0,neverLock:0};
+ const total=kind==='full'?50:12,counts={safe:0,empty:0,mimic:0,chase:0},frequencies=Array(total).fill(0),patterns=new Set(),combos=new Set(),clues={},clueLead=[],revealLead=[],windows=[],lengths=[],calls={all:0,withThreat:0,withoutThreat:0,withMimic:0},survival={perfectClues:0,sampledClues:0,faceBackup:0,porchLight:0,revealOnly:0,alwaysLock:0,neverLock:0};
  let noFairWindow=0,failedConstraints=0,nearReveal=0,mimics=0,repeatThreat4=0,repeatSame4=0,allHuman=0,emptyNights=0,caseTargets=0;
  for(let i=0;i<N;i++){
   const seed=1000+((i*17783+1979) % 89000000),caseNight=1+i%3,random=rgen(seed^0x38ea12);
   const {sequence,caseTarget}=make(seed,total,hard,kind,caseNight,version);
   const second=make(seed,total,hard,kind,caseNight,version);assert.equal(JSON.stringify(sequence),JSON.stringify(second.sequence),'nondeterministic');
-  const profile={perfectClues:true,sampledClues:true,revealOnly:true,alwaysLock:true,neverLock:true};
-  let threatStreak=0,sameStreak=0,previous='',maxThreat=0,maxSame=0,humansTotal=0,threatCount=0,safeCount=0;
+  const profile={perfectClues:true,sampledClues:true,faceBackup:true,porchLight:true,revealOnly:true,alwaysLock:true,neverLock:true};
+  let lampNext=0,threatStreak=0,sameStreak=0,previous='',maxThreat=0,maxSame=0,humansTotal=0,threatCount=0,safeCount=0;
   const fingerprint=[];
   for(const [index,info] of sequence.entries()){
    const cat=hazardType(info),humans=info.items.filter(a=>!a.monster),enemies=info.items.filter(a=>a.monster),first=enemies.slice().sort((a,b)=>a.eta-b.eta)[0],h=humans.length,m=enemies.length;
@@ -43,6 +43,12 @@ function check(version,kind,hard){
    const choose=(when,lag)=>Math.max(last+keyLag,when+lag)<first.eta;
    profile.perfectClues&&=Math.max(last+.20,signal+.36)<first.eta;
    profile.sampledClues&&=choose(actualSignal,recognition);
+   // Same sampled policy with a second chance at the fully painted face.
+   const face=version===3&&cat==='mimic'?first.eta-(hard?.31:.40):reveal;
+   profile.faceBackup&&=choose(observed?signal:face,recognition);
+   const lit=version===3&&kind!=='daily'&&index>=lampNext&&cat==='mimic';
+   if(lit)lampNext=index+3;
+   profile.porchLight&&=choose(observed?signal:face-(lit?.24:0),recognition);
    profile.revealOnly&&=choose(reveal,recognition);
   }
   if(maxThreat>=4)repeatThreat4++;if(maxSame>=4)repeatSame4++;

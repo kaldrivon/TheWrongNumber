@@ -20,6 +20,67 @@ const server=http.createServer((req,res)=>{
  function watch(p){p.on('pageerror',e=>errors.push(String(e)));return p}
  async function ready(p,url){await p.goto(origin+url);await p.locator('#start').waitFor({state:'attached'});await p.waitForFunction(()=>!document.getElementById('start').disabled);await p.locator('#wake').click();await p.waitForFunction(()=>!document.getElementById('home').hidden);}
  try{
+ // Mobile shelter, case files, equipment, calendar boundaries and warning input.
+ const shelter=watch(await browser.newPage({viewport:{width:375,height:812}}))
+ await ready(shelter,'/')
+ await shelter.locator('#full').click()
+ assert.equal(await shelter.evaluate(()=>total),50)
+ await shelter.locator('#full').click()
+ assert.equal(await shelter.evaluate(()=>total),12)
+ await shelter.evaluate(async()=>{
+  streetArt(partyStart);await partyStreet.decode()
+  if(streetArt(partyEnd-1)!==partyStreet||streetArt(partyEnd)!==pics[1]||streetArt(partyStart-1)!==pics[1])throw Error('Season cutoff')
+  for(const [, ,items] of archiveGroups)for(const [key] of items)discover(key)
+  if(Object.keys(archiveEntries).length!==25)throw Error('Archive count')
+  locker.rescues=20;storeLocker()
+ })
+ await shelter.reload()
+ await shelter.locator('#wake').click()
+ await shelter.locator('#caseFiles').click()
+ assert.equal(await shelter.locator('#files article').count(),25)
+ assert.equal(await shelter.locator('#files .locked').count(),0)
+ assert.equal(await shelter.locator('#files canvas').count(),6)
+ assert.equal(await shelter.locator('#files article button').count(),5)
+ for(const tape of await shelter.locator('#files article button').all()){
+  await tape.click()
+  await shelter.waitForFunction(()=>[...playing].some(n=>n.owner===archiveVoiceOwner))
+ }
+ assert.equal(await shelter.evaluate(()=>[...document.querySelectorAll('#files article')].some(a=>a.scrollWidth>a.clientWidth+1)),false)
+ await shelter.locator('#archiveBack').click()
+ await shelter.locator('#gear').click()
+ await shelter.locator('#tools button').first().click()
+ await shelter.locator('#closeLocker').click()
+ await shelter.evaluate(()=>{
+  if(locker.slot!=='lamp')throw Error('Lamp not equipped')
+  seed=5792;kindNight='full';total=50;suspenseVersion=3;begin()
+  let nextReady=1
+  for(let i=1;i<=total;i++){
+   setEncounter(i,-1)
+   const m=actors.find(isAnomaly)
+   if(!m)continue
+   if(m.lit!==(i>=nextReady))throw Error('Recharge')
+   if(m.lit)nextReady=i+3
+   if(disguiseBreak(m,m.eta-.55)!==Number(m.lit))throw Error('Reveal timing')
+  }
+  selectNight('daily');begin()
+  if(nightTool)throw Error('Daily gear')
+  locker.slot='tape';selectNight('quick');begin()
+  showWarning(anomalies.shadow.call,'shadow')
+ })
+ await shelter.locator('#rewind').click()
+ await shelter.locator('#skipWarning').click()
+ assert.equal(await shelter.evaluate(()=>mode),'live')
+ await shelter.evaluate(()=>showWarning(anomalies.still.call,'still'))
+ await shelter.keyboard.press('Space')
+ assert.equal(await shelter.evaluate(()=>mode),'live')
+ await shelter.evaluate(()=>{
+  if(!hint().includes('TAPE'))throw Error('Tape clue missing')
+  if(!sampleBuffer('bolt').duration||!sampleBuffer('forest').duration||!sampleBuffer('rain').duration)throw Error('Sound')
+  lock()
+  if(![...playing].some(n=>n.buffer===decoded.get('bolt')))throw Error('Bolt missing')
+ })
+ await shelter.close()
+
  const page=watch(await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'}));
  await ready(page,'/#quick-5792-v2');
  // Actual entry point and mobile menu.

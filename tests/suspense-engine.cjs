@@ -92,7 +92,7 @@ assert.equal(JSON.parse(e.storage.get('wrongNumber.caseRun.v1')).complete,true);
 // Animated facial overlays must never replace the original torso/limb pixels.
 const pixels=(look,frame,smile,fixed)=>run(`g.resetTransform();g.clearRect(0,0,w,h);g.save();g.translate(195,650);paintedRunner(${look},${frame},220,350,${fixed},${smile});g.restore();g.getImageData(0,300,390,350).data`)
 const difference=(a,b,start=0,end=a.length)=>{let n=0;for(let i=start;i<end;i+=4){if(a[i]!==b[i]||a[i+1]!==b[i+1]||a[i+2]!==b[i+2]||a[i+3]!==b[i+3])n++}return n}
-for(let look=0;look<6;look++){
+for(let look=0;look<11;look++){
  let previous=null
  for(let frame=0;frame<4;frame++){
   const normal=pixels(look,frame,0,false),smile=pixels(look,frame,1,false),still=pixels(look,frame,0,true)
@@ -115,11 +115,19 @@ for(let body=0;body<6;body++){
   if(prev)assert.ok(difference(prev,curr)>1200,'monster rig frozen '+body)
   prev=curr
  }
+}
+for(let body=0;body<11;body++){
  let victim=null
  for(const t of [.02,.15,.29,.43]){
   const curr=renderPixels(`victimPose(${body},-1,0,0,300,${t})`)
   if(victim)assert.ok(difference(victim,curr)>1200,'victim run frozen '+body)
   victim=curr
+ }
+ let stumble=null
+ for(const at of [.04,.16,.26,.36,.48,.62,.75,.88,.97]){
+  const curr=renderPixels('tripPose('+body+','+at+',300,1)')
+  if(stumble)assert.ok(difference(stumble,curr)>700,'solo stumble froze '+body+'/'+at)
+  stumble=curr
  }
  let fallen=null
  for(let pose=0;pose<6;pose++){
@@ -141,6 +149,10 @@ const sightlineAudit=run(`(()=>{
   seed=k;kindNight='full';total=50;hardMode=hard;suspenseVersion=3;buildNight()
   for(let i=1;i<=total;i++){
    setEncounter(i,-1)
+   if(new Set(actors.map(a=>a.look)).size!==actors.length)throw Error('Duplicate runner '+seed+'/'+i)
+   const monsters=actors.filter(a=>a.monster)
+   if(new Set(monsters.map(a=>a.body)).size!==monsters.length)throw Error('Duplicate body')
+   if(actors.some(a=>a.copyLook!==undefined))throw Error('Voice clue copied appearance')
    const threats=actors.filter(isAnomaly)
    for(const m of threats){
     encounters++
@@ -248,5 +260,5 @@ live.run('finish(false)');live.advanceTime(5000);display(17000);
 assert.match(ui('round').textContent,/NIGHT 02/);
 assert.equal(live.storage.has('wrongNumber.caseFiles.v1'),false);
 assert.equal(live.storage.has('wrongNumber.caseRun.v1'),false);
-console.log('PASS: 800 v2 schedules; legacy v1/v2 and existing v3 parity; 24 animated smile/fixed-gaze poses; six monster rigs and victim reactions; 12 rescue frames; all eight v3 clues rendered; last-second reveal proof and freeze-frame replay; warnings, lock and breach; persistent archive; independent three-night campaign; livestream voting, goals and automatic restart.');
+console.log('PASS: 800 v2 schedules; legacy v1/v2 and existing v3 parity; 44 animated smile/fixed-gaze poses; six monster rigs and eleven victim reactions; 12 rescue frames; all eight v3 clues rendered; last-second reveal proof and freeze-frame replay; warnings, lock and breach; persistent archive; independent three-night campaign; livestream voting, goals and automatic restart.');
 })().catch(e=>{console.error(e);process.exitCode=1});

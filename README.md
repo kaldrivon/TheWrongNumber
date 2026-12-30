@@ -18,11 +18,24 @@ A capture only starts after the door shuts with a runner and a monster outside. 
 
 | Mode | Approaches | What to expect |
 | --- | ---: | --- |
-| Quick | 12 | A short run with an early chase |
-| Full | 50 | The complete opening call and a longer night |
+| Single Night | 12 | A short run with a fresh seed |
+| Single Night · Switch to 50 | 50 | The complete opening call and a longer night |
+| Case Run | 3 × 12 | Survive and meet rising rescue targets |
 | Daily | 12 | The same sequence for everyone on the same difficulty, refreshed at midnight UTC |
 
 **Normal** lets you keep playing after leaving people behind. **Hard** speeds up the chase and gives you less time to react. The run ends when you leave three or more people behind. In either difficulty, a single monster entering ends your run.
+
+## Shelter upgrades and calls
+
+Completed nights bank your rescues locally, including rescues before a breach. Equip one tool from **Upgrades** for Single Night or Case Run. Daily and the livestream always use standard equipment.
+
+- **Porch light** unlocks at 5 rescues. The true face appears 240 ms earlier on a charged approach. The light then recharges for two approaches.
+- **Tape deck** unlocks at 12. Replay a warning before the approach starts and keep its clue on screen through the following three approaches.
+- **Rain hood** unlocks at 20. Clear animated rain and mist, cut glare and emphasize abnormal shadows.
+
+**Skip call**, Space or Enter dismisses an interim warning. This starts the approach from zero. Case Files keeps the recording for later. The archive has 25 entries across five sections.
+
+Rain is selected from the night seed. The outdoor sound mix drops during calls. The abandoned New Year street uses `new-year-2027.webp` from December 30, 2026 through January 7, 2027 on the browser's clock. The original street returns on January 8, even in an open stream.
 
 ## Results and replays
 
@@ -48,10 +61,10 @@ Open [localhost:8000](http://localhost:8000/). The game is a single HTML file wi
 
 ## Suspense encounters and case files
 
-New v3 nights use a seeded, weighted suspense director instead of a fixed encounter schedule. Harmless groups, empty streets, hidden impostors and visible chases can occur throughout a night. Eight learnable clue families include abnormal shadows, silent/gliding runners, a missing second, distorted headlights, mismatched reflections, a fixed gaze, a borrowed voice/face and an impossible smile. Watch the street and listen for the intermittent calls. The lock is still the only gameplay control. The telephone sometimes offers a warning about a later approach, including otherwise harmless groups. Captions remain visible for the entire spoken recording. Find the clue before the final moment: disguised monsters reveal just 0.13–0.23 seconds before the threshold in Normal and 0.09–0.17 seconds in Hard. The door remains instant; an exterior-camera reveal confirms successful clue-based locks, and death replays freeze briefly on missed clues. Fatal encounters explain the clue afterward in the night report.
+New v3 nights use a seeded, weighted suspense director instead of a fixed encounter schedule. Harmless groups, empty streets, hidden impostors and visible chases can occur throughout a night. Eight learnable clue families include abnormal shadows, silent/gliding runners, a missing second, distorted headlights, mismatched reflections, a fixed gaze, a borrowed voice and an impossible smile. Watch the street and listen for the intermittent calls. The lock is still the only gameplay control. The telephone sometimes offers a warning about a later approach, including otherwise harmless groups. Captions remain visible for the entire spoken recording. The face begins to break disguise with 490 ms left on Normal and 380 ms on Hard. The full body changes just 0.13–0.23 seconds before the threshold in Normal and 0.09–0.17 seconds in Hard. The door remains instant; an exterior-camera reveal confirms successful clue-based locks, and death replays freeze briefly on missed clues. Fatal encounters explain the clue afterward in the night report.
 
 - **Case files** collects individually illustrated monster specimens, distinct observed anomalies, playable intercepted call recordings, secret endings and three campaign notes. Discoveries are stored locally and never revealed by watching the livestream.
-- **Case Run** sits alongside Quick, Full and Daily in the mode selector and is an optional three-night challenge. Each night has a rescue target; survive and reach the target to advance. The target rises across the three nights, and reached checkpoints persist separately for Normal and Hard. Quick, Full and Daily remain playable independently.
+- **Case Run** sits alongside Single Night and Daily in the mode selector and is an optional three-night challenge. Each night has a rescue target; survive and reach the target to advance. The target rises across the three nights, and reached checkpoints persist separately for Normal and Hard. Quick, Full and Daily remain playable independently.
 - New shared night/replay links use `-v3`. Previous `-v2` links and original unsuffixed links retain their exact seeded encounter schedules. Daily challenges still use the same seed for every player. Quick and Full offer both New Night and Retry Same Night.
 
 ## Endless livestream
@@ -68,6 +81,6 @@ For the full 32,000-night comparative simulation, risk windows, illustrative pla
 
 ### Character animation and portrait sightlines
 
-All six painted humans retain their four running stride cells while facial clues are composited only over the registered face. The incorrect-stride anomaly now continues to animate (its gait cycles backward), genuine pauses plant the feet, and the gait follows path progress instead of a free-running zoom. Staggered stable lanes and soft perspective framing keep the face and lower-body clue zones visible in portrait crowds; the last visitor naturally grows closer after the others have crossed. The rescue pair retains its articulated lift while reserving room for the pursuer. The same renderer is used in the livestream and replays.
+All eleven painted humans retain their four running stride cells while facial clues are composited only over the registered face. The incorrect-stride anomaly now continues to animate (its gait cycles backward), genuine pauses plant the feet, and the gait follows path progress instead of a free-running zoom. Staggered stable lanes and soft perspective framing keep the face and lower-body clue zones visible in portrait crowds; the last visitor naturally grows closer after the others have crossed. The rescue pair retains its articulated lift while reserving room for the pursuer. The same renderer is used in the livestream and replays.
 
-The canvas regression test verifies the 24 smile/fixed-gaze poses, six monster rigs and six victim response sequences, 12 cooperative rescue poses, and 48,696 conservative portrait sightline comparisons across 9,397 clue encounters at two phone-style viewport sizes. It also checks previous seeded night schedules when the archived releases are supplied.
+The canvas regression test verifies the 44 smile/fixed-gaze poses, six monster rigs and eleven victim response sequences, 12 cooperative rescue poses, and 48,696 conservative portrait sightline comparisons across 9,397 clue encounters at two phone-style viewport sizes. It also checks previous seeded night schedules when the archived releases are supplied.
