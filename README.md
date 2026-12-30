@@ -47,7 +47,7 @@ The end screen shows your rescue count, monsters stopped, people left behind and
 - **Play again** retries the same sequence. Use **Menu** to choose another night.
 - **Last results** opens your most recent completed report on this browser. Local storage keeps the report and personal bests by mode and difficulty. Clearing site data removes them.
 
-The game uses synthesized dialogue, sudden sounds and horror imagery. Use **Sound** to mute or unmute. The opening tap enables audio on mobile Safari. Reduced motion skips the opening flicker and lightning.
+The game uses synthesized dialogue, sudden sounds and horror imagery. Use **Sound** to mute everything or **Music** to mute only the score. The game and broadcast remember separate music settings. The score follows scene changes and elapsed time, independent of who is approaching. The opening tap enables audio on mobile Safari. Reduced motion skips the opening flicker and lightning.
 
 ## Run locally
 
@@ -57,7 +57,7 @@ Open `index.html` in a modern browser, or serve this directory with Python 3.
 python3 -m http.server 8000
 ```
 
-Open [localhost:8000](http://localhost:8000/). The game is a single HTML file with embedded graphics, audio, CSS and JavaScript. No build, server database or account is required. Use the public HTTPS site for shareable links. Replay links recreate the encounter from its game settings and timing.
+Open [localhost:8000](http://localhost:8000/). Serve the repository root so the game can load night.mp3 and the companion art files. No build, server database or account is required. Use the public HTTPS site for shareable links. Replay links recreate the encounter from its game settings and timing.
 
 ## Suspense encounters and case files
 

@@ -16,7 +16,7 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;tou
 header,footer,#score,#outcome{position:absolute;text-align:center;left:5%;right:9%;text-shadow:0 2px 6px #000}
 header{top:5%;display:flex;align-items:center;justify-content:space-between;letter-spacing:.22cqw;font:bold 2.85cqw monospace}
 #badge{color:#ff746e}#badge:before{content:'';display:inline-block;width:1.8cqw;height:1.8cqw;background:currentColor;border-radius:50%;margin-right:1.1cqw;box-shadow:0 0 9px #fd3426}
-#mute{font:bold 2.85cqw monospace;letter-spacing:.12cqw;padding:1.8cqw 0}
+#music,#mute{font:bold 2.85cqw monospace;letter-spacing:.12cqw;padding:1.8cqw 0}
 #score{top:10%;display:flex;gap:3.5cqw;justify-content:center;align-items:center;font:bold 3cqw monospace}
 #round{color:#f3dfcb}#safe{color:#9bffdf}#dead{color:#ff8e83}
 #goal{position:absolute;top:13%;width:100%;font:bold 3cqw monospace;color:#ffd9a5;text-align:center;text-shadow:0 2px 6px #000}
@@ -46,7 +46,7 @@ footer{bottom:11%;display:grid;gap:1.8cqw;justify-items:center}
 <div id="stage">
 <iframe id="game" title="The Wrong Number autoplay" tabindex="-1" allow="autoplay" inert></iframe>
 <div id="shade"></div>
-<header><span id="badge">AUTO PLAY</span><span id="clock">03:00 AM</span><button id="mute">SOUND…</button></header>
+<header><span id="badge">AUTO PLAY</span><span id="clock">03:00 AM</span><button id="music" disabled>MUSIC…</button><button id="mute">SOUND…</button></header>
 <h1 id="hook"></h1>
 <div id="goal" aria-live="off"></div>
 <div id="score"><span id="round"></span><span id="safe">0 SAVED</span><span id="dead">0 LEFT</span><span id="wins">0 WINS</span></div>
@@ -90,7 +90,7 @@ function toggleSound(){
 }
 soundButton.onclick=toggleSound
 function unlock(e){
- if(e.target===soundButton||e.key?.toLowerCase()==='m'||output?.state==='running')return
+ if(e.target===document.getElementById('music')||e.target===soundButton||e.key?.toLowerCase()==='m'||output?.state==='running')return
  startSound()
 }
 for(const type of ['pointerdown','pointerup','touchend','click','keydown'])
@@ -157,7 +157,7 @@ function broadcast(){
   const result=count&&remote&&socket?.readyState===1?Math.sign(locks-waits):0
   untilVote=0;remote=false;prev=performance.now();voters.clear()
   if(mode!=='live')return
-  if(result>0)resolve(true)
+  if(result>0)lock()
   else if(result<0){hold=elapsed+.65;note('CHAT · WAIT')}
  }
  connect()
@@ -330,6 +330,16 @@ frame.onload=()=>{
  try{
   const doc=frame.contentDocument
   if(!doc?.getElementById('wake'))throw Error('Missing game')
+  const music=document.getElementById('music'),control=doc.getElementById('music')
+  if(control){
+   const sync=()=>{
+    music.textContent=control.textContent
+    music.setAttribute('aria-pressed',control.getAttribute('aria-pressed'))
+   }
+   music.disabled=false
+   music.onclick=()=>{control.click();sync()}
+   sync()
+  }
   const script=doc.createElement('script')
   script.textContent='('+broadcast.toString()+')()'
   doc.body.append(script)
