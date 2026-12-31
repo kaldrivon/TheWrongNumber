@@ -314,7 +314,13 @@ function broadcast(){
   else if(now<flashUntil)detail=feedback
   else if(active&&elapsed<until)detail=notice
   else if(active)detail=hint()
-  if(!untilVote&&mode==='gap'&&!closed)detail=$('msg').textContent
+  if(!untilVote&&mode==='gap'&&(!closed||eventName==='pair'&&stageTime<lockCut+.18))detail=$('msg').textContent
+  if(!untilVote&&mode==='gap'&&proof&&stageTime>=lockCut){
+   const bodies=actors.filter(a=>a.monster).map(a=>specimens[a.body][0])
+   detail=bodies.join('  /  ')
+  }
+  if(untilVote&&eventName==='pair'&&rescueTime()>=aidStart&&rescueTime()<aidEnd)
+   title=actors[0].support?'FATHER & SON':'RUNNER DOWN'
   label('hook',title)
   label('detail',detail);label('action',action)
   requestAnimationFrame(display)

@@ -137,11 +137,25 @@ for(let body=0;body<11;body++){
   fallen=curr
  }
 }
+for(const support of [false,true]){
 let lift=null;for(let i=0;i<12;i++){
- const pix=renderPixels(`g.scale(.82,.82);drawAidFrame(${i})`)
+ const pix=renderPixels(`g.scale(.82,.82);drawAidFrame(${i},${support})`)
  if(lift)assert.ok(difference(lift,pix)>600,'cooperative rescue frame frozen '+i)
  lift=pix
 }
+}
+const poses=new Set()
+for(let k=0;k<6;k++){
+ const pose=run('emergence('+k+',.4)')
+ poses.add(JSON.stringify(pose))
+ let last=null
+ for(const t of [.12,.27,.43,.62,.87]){
+  const now=renderPixels('emergeBody({body:'+k+',id:8,look:2,reveal:2,monster:true,anomaly:"shadow",clueTime:1},'+t+',260,650,0,'+t+',ease('+t+'/.55),260,1,0,true)')
+  if(last)assert.ok(difference(last,now)>550,'Frozen transformation '+k+' at '+t)
+  last=now
+ }
+}
+assert.equal(poses.size,6)
 // Conservative projected face-vs-body checks in two portrait viewports, on
 // every generated clue approach. This checks visibility, not only solvable timing.
 const sightlineAudit=run(`(()=>{
@@ -273,6 +287,22 @@ console.log('Story audit',season.run(`(()=>{
  }
  return {count,min}
 })()`))
+// Preserve both identities through a split rescue and the exterior attack cut.
+season.run(`seed=1000;hardMode=false;series=false;selectNight('quick',true);locker.slot=''
+ sequence=[{event:'pair',duration:4.7,items:[
+  {look:0,lane:.38,start:.06,eta:3.42,pair:true,fall:0},
+  {look:1,lane:-.39,start:0,eta:3.63,pair:true,fall:0},
+  {look:2,monster:true,body:4,id:10,start:1,eta:4.7,reveal:4.3,lane:.86,fall:0}
+ ]}]
+ round=0;next();elapsed=2.05;street();resolve(true);attackFrame(grab,.16)`)
+assert.equal(season.run('grab.support'),true)
+assert.equal(season.run('new Set(actors.map(a=>a.look)).size'),3)
+assert.equal(season.run('grab.runners.map(a=>a.look).join()'),'2,3')
+for(const [time,count] of [[3.5,1],[3.8,2]]){
+ season.run('round=0;next();advance('+time+');resolve(true)')
+ assert.equal(season.run('entries.at(-1).safe'),count)
+ assert.match(season.run('entries.at(-1).rescueStory'),count===2?/Both made it/:/separated/)
+}
 // Broadcast executes the actual wrapper on the same engine in a separate iframe context.
 const live=environment('');await live.run('Promise.all(pics.map(i=>i.decode()))');
 const parentEls=new Map(),ui=(id)=>{if(!parentEls.has(id))parentEls.set(id,new Element());return parentEls.get(id)};
@@ -294,11 +324,14 @@ assert.ok(display);display(1000);
 assert.equal(ui('hook').textContent,'UNKNOWN NUMBER');
 assert.match(ui('detail').textContent,/“/);
 assert.match(ui('goal').textContent,/TONIGHT:/);
-live.run('finishWarning()');
+live.run("finishWarning();seed=1000;sequence[0]={event:'pair',duration:4.38,items:[{look:0,lane:.38,start:.06,eta:3.42,pair:true,fall:0},{look:1,lane:-.39,start:0,eta:3.63,pair:true,fall:0},{look:4,monster:true,body:4,id:10,start:1,eta:4.38,reveal:3.98,lane:.86,fall:0}]};round=0;next();elapsed=2.02");
 socket.message({type:'tiktok',chatmessage:'hello',userid:'user0'});display(1000);ui('vote').click();
 socket.message({type:'tiktok',chatmessage:'1',userid:'a'});socket.message({type:'tiktok',chatmessage:'1',userid:'a'});socket.message({type:'tiktok',chatmessage:'1',userid:'b'});
 display(1000);assert.match(ui('detail').textContent,/2 VOTES/);
 assert.equal(ui('badge').textContent,'CHAT VOTE');
+assert.equal(ui('hook').textContent,'FATHER & SON')
+live.run('advance(.1);street()')
+assert.equal(live.run('elapsed'),2.02)
 live.advanceTime(10500);display(12000);
 assert.equal(ui('badge').textContent,'AUTO PLAY');
 assert.equal(live.run('mode'),'gap');
@@ -306,5 +339,5 @@ live.run('finish(false)');live.advanceTime(5000);display(17000);
 assert.match(ui('round').textContent,/NIGHT 02/);
 assert.equal(live.storage.has('wrongNumber.caseFiles.v1'),false);
 assert.equal(live.storage.has('wrongNumber.caseRun.v1'),false);
-console.log('PASS: 800 v2 schedules; legacy v1/v2 and existing v3 parity; 44 animated smile/fixed-gaze poses; six monster rigs and eleven victim reactions; 12 rescue frames; all eight v3 clues rendered; last-second reveal proof and freeze-frame replay; warnings, lock and breach; persistent archive; independent seven-night campaign; livestream voting, goals and automatic restart.');
+console.log('PASS: 800 v2 schedules; legacy v1/v2 and existing v3 parity; 44 animated smile/fixed-gaze poses; six monster rigs and eleven victim reactions; 24 rescue frames, six transformations and mid-rescue voting; all eight v3 clues rendered; last-second reveal proof and freeze-frame replay; warnings, lock and breach; persistent archive; independent seven-night campaign; livestream voting, goals and automatic restart.');
 })().catch(e=>{console.error(e);process.exitCode=1});
