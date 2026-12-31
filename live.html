@@ -161,7 +161,9 @@ function broadcast(){
   else if(result<0){hold=elapsed+.65;note('CHAT · WAIT')}
  }
  connect()
- const originalAdvance=advance,originalNext=next,originalStory=story
+ const originalAdvance=advance,originalNext=next
+ let chapterNumber=1,spent=0,missing=0
+ const installed=new Set()
  function reset(){
   night++;lastSeed=seed
   previous=-2
@@ -169,12 +171,19 @@ function broadcast(){
   slots=[[2,4],[6,8]]
   if(Math.random()<.4)slots.push([10,12])
   hardMode=night%3===0
-  do{selectNight('quick')}while(seed===lastSeed)
+  do{seed=random()}while(seed===lastSeed)
+  series=true;caseOwned=false;storyLosses=missing;caseNight=chapterNumber;suspenseVersion=3
+  selectNight('campaign',true)
+  const availableGear=equipment.filter(([id,,cost])=>cost<=bank&&(installed.has(id)||purchaseCost(cost)<=bank-spent))
+  const selection=availableGear.find(([id])=>!installed.has(id))||availableGear[(night-1)%availableGear.length]
+  streamTool=selection?.[0]||''
+  if(selection&&!installed.has(streamTool)){
+   spent+=purchaseCost(selection[2]);installed.add(streamTool)
+  }
   ui('outcome').hidden=true
   document.body.className='active'
   begin()
-  const available=sequence.reduce((n,info)=>n+info.items.filter(a=>!a.monster).length,0)
-  goal=Math.max(1,Math.ceil(available*[.65,.75,.85][(night-1)%3]))
+  goal=caseTarget
  }
  function note(text,seconds=.65){feedback=text;flashUntil=performance.now()+seconds*1000}
  next=function(){
@@ -217,19 +226,12 @@ function broadcast(){
   if(mode==='end')return
   mode='end';stopSamples();silence();untilVote=0
   bank+=saved;missed+=lost
-  if(won){wins++;if(saved>=goal)targetsMet++}else failures++
+  if(won){wins++;if(saved>=goal){targetsMet++;missing=caseNight===7?0:missing+lost;chapterNumber=chapterNumber%7+1}}else failures++
   lastReport={won};result=death?'It got in':''
   again=performance.now()+4600
   ui('outcome').hidden=false
   label('big',won?'YOU SURVIVED':death?'IT GOT IN':'RESCUE FAILED')
-  label('summary',saved+' SAVED  /  '+lost+' LEFT OUTSIDE  ·  '+(won&&saved>=goal?'TARGET MET':'TARGET '+goal))
- }
- story=function(finale){
-  if(!finale)return originalStory(false)
-  originalStory(true)
-  if(!secret){finish(true);return}
-  scriptLines=scriptLines.slice(6,-2)
-  part=0;lineNow()
+  label('summary',won&&saved>=goal?chapterEnding(lost):saved+' SAVED  /  '+lost+' LEFT OUTSIDE  ·  '+(won&&saved>=goal?'TARGET MET':'TARGET '+goal))
  }
  function decide(key){
   if(mode!=='live')return
@@ -273,7 +275,7 @@ function broadcast(){
   label('round','NIGHT '+String(night).padStart(2,'0')+(hardMode?' HARD':'')+' · '+round+'/'+total)
   label('safe',(bank+(counting?saved:0))+' SAVED')
   label('dead',(missed+(counting?lost:0))+' LEFT')
-  label('goal','TONIGHT: '+saved+' / '+goal+' RESCUES  ·  '+targetsMet+' TARGETS MET')
+  label('goal','TONIGHT: '+saved+' / '+goal+'  ·  CASE '+caseNight+'/7  ·  '+(streamTool?equipment.find(row=>row[0]===streamTool)[1].toUpperCase():chapter()[0].toUpperCase()))
   ui('wins').hidden=counting
   label('wins',wins+(wins===1?' WIN':' WINS'))
   const status=ready()?'ready':socket?.readyState===1?'idle':'off'
@@ -305,12 +307,14 @@ function broadcast(){
    else if(proof&&stageTime>=lockCut){title='EXTERIOR CAMERA';detail='It was not human.'}
   }else if(mode==='breach'){action='TOO LATE';detail=entries.at(-1)?.clue||'A monster reached the door.'}
   else if(mode==='callback'){const scene=$('call').className
-   title=scene==='ring'||scene==='upRing'?'INCOMING CALL':scene==='speaking'||scene==='inside'?'ON THE PHONE':'06:00 AM'
+   title=scene==='ring'||scene==='upRing'?'INCOMING CALL':scene==='speaking'||scene==='inside'?'ON THE PHONE':scene==='pair'||scene==='double'?'UPSTAIRS':'06:00 AM'
    action=$('caller').textContent;detail=$('words').textContent
    if(scene==='reflection'||scene==='steps'||scene==='black'){action=detail;detail=''}}
   else if(mode==='end'){action='NEXT NIGHT IN '+Math.max(1,Math.ceil((again-now)/1000));detail=wins+' nights survived • '+failures+' failed'+(entries.at(-1)?.status==='breach'&&entries.at(-1)?.clue?' · '+entries.at(-1).clue:'')}
   else if(now<flashUntil)detail=feedback
   else if(active&&elapsed<until)detail=notice
+  else if(active)detail=hint()
+  if(!untilVote&&mode==='gap'&&!closed)detail=$('msg').textContent
   label('hook',title)
   label('detail',detail);label('action',action)
   requestAnimationFrame(display)

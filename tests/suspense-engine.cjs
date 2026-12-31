@@ -84,9 +84,10 @@ assert.equal(run('lastReport.casePassed'),false);
 run('saved=caseTarget;finish(true);continueCase()');assert.equal(run('caseNight'),2);
 assert.equal(JSON.parse(e.storage.get('wrongNumber.caseRun.v1')).night,2);
 run('saved=caseTarget;finish(true);continueCase()');assert.equal(run('caseNight'),3);
+for(let n=4;n<=7;n++){run('saved=caseTarget;finish(true);continueCase()');assert.equal(run('caseNight'),n)}
 run('saved=caseTarget;finish(true)');assert.equal(JSON.parse(e.storage.get('wrongNumber.caseRun.v1')).complete,true);
 // A hard run uses independent progress; a stored normal run remains intact.
-run("home();hardMode=true;selectNight('campaign')");
+run("home();hardMode=true;selectNight('campaign');begin()");
 assert.equal(JSON.parse(e.storage.get('wrongNumber.caseRun.v1.hard')).night,1);
 assert.equal(JSON.parse(e.storage.get('wrongNumber.caseRun.v1')).complete,true);
 // Animated facial overlays must never replace the original torso/limb pixels.
@@ -210,7 +211,7 @@ for(const name of ['shadow','still','vanish','headlights','reflection','headstil
  if(process.env.TWR_PREVIEW_DIR)fs.writeFileSync(path.join(process.env.TWR_PREVIEW_DIR,'v3-'+name+'.png'),element('art').toBuffer('image/png'));
  const cue=run('clueAt(mtest)'),deadline=run('Math.min(...actors.filter(a=>a.monster).map(a=>a.eta))');
  assert.ok(cue<deadline);
- assert.ok(run('mtest.eta-mtest.reveal')<=.25);
+ assert.ok(Math.abs(run('mtest.eta-mtest.reveal')-.40)<.001);
  const frames=run(`(()=>{let seen=new Set();const start=clueAt(mtest)+.18,end=Math.min(mtest.reveal-.025,start+1.0);for(let t=start;t<end;t+=.085){elapsed=t;approach(mtest);seen.add(mtest.visualFrame)}return seen.size})()`);
  assert.ok(frames>=3,'frozen limb animation in '+name);
  run('elapsed=Math.min(...actors.filter(a=>a.monster).map(a=>a.eta))-.26;advance(.01);lock()');
@@ -231,6 +232,47 @@ assert.equal(element('msg').textContent,run('death.clue'));
 run('afterClip()');
 // The same-night retry remains seeded; fresh nights obtain a different seed.
 const oldSeed=run('seed');run("newNight()");assert.notEqual(run('seed'),oldSeed);assert.equal(run('suspenseVersion'),3);
+// Exercise the real story director, including all seven chapter rules and gear.
+const season=environment('#campaign-5151-c1-v3-week')
+await season.run('Promise.all(pics.map(i=>i.decode()))')
+console.log('Story audit',season.run(`(()=>{
+ let count=0,min=[99,99]
+ for(hardMode of [false,true])for(caseNight=1;caseNight<=7;caseNight++)for(seed=1010;seed<1110;seed++){
+  buildNight()
+  const waves=sequence.flatMap(x=>x.items)
+  if(!chapter()[3].every(key=>waves.some(a=>a.anomaly===key)))throw Error('Missing lesson '+caseNight+'/'+seed)
+  if(caseTarget<1||caseTarget>waves.filter(a=>!a.monster).length)throw Error('Unreachable target')
+  for(let n=1;n<=total;n++){
+   setEncounter(n,-1)
+   if(new Set(actors.map(a=>a.look)).size!==actors.length)throw Error('Duplicate look')
+   for(const a of actors.filter(a=>a.monster)){
+    const margin=a.eta-Math.max(0,...actors.filter(h=>!h.monster).map(h=>h.eta))
+    min[+hardMode]=Math.min(min[+hardMode],margin)
+    if(margin<(hardMode?.479:.759))throw Error('Late survivor')
+    if(isAnomaly(a)&&disguiseBreak(a,a.eta-(hardMode?.59:.76))<.99)throw Error('Late face')
+   }
+  }
+  count++
+ }
+ caseNight=1;hardMode=false
+ for(const [id] of equipment){
+  locker.slot=id;begin()
+  round=sequence.findIndex(x=>x.items.some(isAnomaly));next()
+  if(mode==='warning')finishWarning()
+  elapsed=limit-.48;advance(.04);street()
+  if(!toolActive(id))throw Error('Gear '+id)
+  if(id==='bolt'&&elapsed>=limit-.45)throw Error('No extra time')
+  if(id==='barrier'){
+   advance(1)
+   if(mode!=='gap'||barrierReady||!closed)throw Error('Barrier failure')
+   const other=sequence.findIndex((x,i)=>i!==round-1&&x.items.some(isAnomaly))
+   round=other;next();if(mode==='warning')finishWarning()
+   advance(limit+.02)
+   if(mode!=='breach')throw Error('Barrier charged twice')
+  }
+ }
+ return {count,min}
+})()`))
 // Broadcast executes the actual wrapper on the same engine in a separate iframe context.
 const live=environment('');await live.run('Promise.all(pics.map(i=>i.decode()))');
 const parentEls=new Map(),ui=(id)=>{if(!parentEls.has(id))parentEls.set(id,new Element());return parentEls.get(id)};
@@ -242,7 +284,7 @@ const liveCode=script(fs.readFileSync(path.join(root,'live.html'),'utf8'));
 live.run(liveCode.slice(liveCode.indexOf('function broadcast(){'),liveCode.indexOf('function showFailure(){'))+'\nbroadcast()');
 await new Promise(resolve=>setImmediate(resolve));
 assert.equal(live.run('broadcastMode'),true);
-assert.equal(live.run('kindNight'), 'quick');
+assert.equal(live.run('kindNight'), 'campaign');
 assert.equal(live.run('suspenseVersion'),3);
 assert.equal(live.run('round'),1);
 live.run("if(!sequence.some(x=>x.warning))sequence[2].warning=anomalies.shadow.call,sequence[2].warningKey='shadow';round=sequence.findIndex(x=>x.warning);next()");
@@ -264,5 +306,5 @@ live.run('finish(false)');live.advanceTime(5000);display(17000);
 assert.match(ui('round').textContent,/NIGHT 02/);
 assert.equal(live.storage.has('wrongNumber.caseFiles.v1'),false);
 assert.equal(live.storage.has('wrongNumber.caseRun.v1'),false);
-console.log('PASS: 800 v2 schedules; legacy v1/v2 and existing v3 parity; 44 animated smile/fixed-gaze poses; six monster rigs and eleven victim reactions; 12 rescue frames; all eight v3 clues rendered; last-second reveal proof and freeze-frame replay; warnings, lock and breach; persistent archive; independent three-night campaign; livestream voting, goals and automatic restart.');
+console.log('PASS: 800 v2 schedules; legacy v1/v2 and existing v3 parity; 44 animated smile/fixed-gaze poses; six monster rigs and eleven victim reactions; 12 rescue frames; all eight v3 clues rendered; last-second reveal proof and freeze-frame replay; warnings, lock and breach; persistent archive; independent seven-night campaign; livestream voting, goals and automatic restart.');
 })().catch(e=>{console.error(e);process.exitCode=1});

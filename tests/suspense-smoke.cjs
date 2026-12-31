@@ -23,6 +23,9 @@ const server=http.createServer((req,res)=>{
  // Mobile shelter, case files, equipment, calendar boundaries and warning input.
  const shelter=watch(await browser.newPage({viewport:{width:375,height:812}}))
  await ready(shelter,'/')
+ assert.equal(await shelter.evaluate(()=>kindNight),'campaign')
+ await shelter.locator('#moreModes').click()
+ await shelter.locator('#quick').click()
  await shelter.locator('#full').click()
  assert.equal(await shelter.evaluate(()=>total),50)
  await shelter.locator('#full').click()
@@ -31,13 +34,13 @@ const server=http.createServer((req,res)=>{
   streetArt(partyStart);await partyStreet.decode()
   if(streetArt(partyEnd-1)!==partyStreet||streetArt(partyEnd)!==pics[1]||streetArt(partyStart-1)!==pics[1])throw Error('Season cutoff')
   for(const [, ,items] of archiveGroups)for(const [key] of items)discover(key)
-  if(Object.keys(archiveEntries).length!==25)throw Error('Archive count')
+  if(Object.keys(archiveEntries).length!==29)throw Error('Archive count')
   locker.rescues=20;storeLocker()
  })
  await shelter.reload()
  await shelter.locator('#wake').click()
  await shelter.locator('#caseFiles').click()
- assert.equal(await shelter.locator('#files article').count(),25)
+ assert.equal(await shelter.locator('#files article').count(),29)
  assert.equal(await shelter.locator('#files .locked').count(),0)
  assert.equal(await shelter.locator('#files canvas').count(),6)
  assert.equal(await shelter.locator('#files article button').count(),5)
@@ -60,7 +63,7 @@ const server=http.createServer((req,res)=>{
    if(!m)continue
    if(m.lit!==(i>=nextReady))throw Error('Recharge')
    if(m.lit)nextReady=i+3
-   if(disguiseBreak(m,m.eta-.61)!==Number(m.lit))throw Error('Reveal timing')
+   if((disguiseBreak(m,m.eta-1.02)>.9)!==m.lit)throw Error('Reveal timing')
   }
   selectNight('daily');begin()
   if(nightTool)throw Error('Daily gear')
@@ -159,8 +162,31 @@ const server=http.createServer((req,res)=>{
  await page.evaluate(()=>{saved=caseTarget;finish(true)});
  await page.getByRole('button',{name:'Continue case'}).click();
  assert.equal(await page.evaluate(()=>caseNight),3);
+ for(let n=4;n<=7;n++){
+  await page.evaluate(()=>{saved=caseTarget;finish(true)})
+  await page.getByRole('button',{name:'Continue case'}).click()
+  assert.equal(await page.evaluate(()=>caseNight),n)
+ }
  await page.evaluate(()=>{saved=caseTarget;finish(true)});
  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('wrongNumber.caseRun.v1')).complete),true);
+ await page.evaluate(()=>{home()})
+ await page.locator('#endless').click()
+ await page.evaluate(()=>{
+  if(endless!==1)throw Error('Endless locked')
+  round=total;stageTime=5;closed=false;proof=false;grab=null;mode='gap'
+ })
+ await page.waitForFunction(()=>endless===2&&round===1)
+ await page.evaluate(()=>{
+  localStorage.setItem('wrongNumber.caseRun.v1',JSON.stringify({night:3,complete:true,seed:21457,hard:false}))
+  localStorage.setItem('wrongNumber.shelter.v1',JSON.stringify({rescues:100,slot:'hood'}))
+ })
+ await ready(page,'/')
+ assert.equal(await page.evaluate(()=>caseNight),4)
+ await page.locator('#gear').click()
+ await page.locator('#tools button').last().click()
+ await page.locator('#closeLocker').click()
+ await page.evaluate(()=>begin())
+ assert.deepEqual(await page.evaluate(()=>[caseNight,nightTool,locker.spent,readCaseProgress(false).night]),[4,'barrier',19,4])
  // Versioned legacy challenge parity compared with the actual previous release.
  if(orig){
   const legacy=watch(await browser.newPage());
@@ -205,8 +231,13 @@ const server=http.createServer((req,res)=>{
  await stream.waitForFunction(()=>document.querySelector('#round').textContent.includes('NIGHT 02'),null,{timeout:10000});
  assert.equal(await frame.evaluate(()=>Object.keys(archiveEntries).length),0);
  assert.equal(await frame.evaluate(()=>localStorage.getItem('wrongNumber.caseFiles.v1')),null);
+ assert.equal(await frame.evaluate(()=>caseNight),1)
+ await frame.evaluate(()=>{saved=Math.max(caseTarget,5);finish(true)})
+ await frame.waitForFunction(()=>caseNight===2&&mode!=='end',null,{timeout:12000})
+ assert.equal(await frame.evaluate(()=>nightTool),'lamp')
+ assert.equal(await frame.evaluate(()=>localStorage.getItem(lockerKey)),null)
  await stream.close();
  assert.deepEqual(errors,[]);
- console.log('PASS: 800 deterministic plans, legacy replay parity, alert/lock/breach, archive, three-night progression, livestream warning/voting/restart and no persisted live state.');
+ console.log('PASS: 800 deterministic plans, legacy replay parity, alert/lock/breach, archive, seven-night progression, livestream warning/voting/restart and no persisted live state.');
  }finally{await browser.close();server.close()}
 })().catch(e=>{console.error(e);server.close();process.exitCode=1});
