@@ -306,11 +306,11 @@ function mixScore(){
  }
  // Never consult actors, clues, deadlines, or votes. Every approach swells alike.
  const level=!musicOn||!on||paused||mode==='breach'?0:
-  mode==='live'?(elapsed<1.5?.17:.28):
-  mode==='home'?.16:mode==='gap'?.12:mode==='end'?.09:.055
+  mode==='live'?(elapsed<1.5?.60:1):
+  mode==='home'?.56:mode==='gap'?.42:mode==='end'?.32:.16
  if(level===scoreLevel)return
  scoreLevel=level
- scoreBus.gain.setTargetAtTime(level,audio.currentTime,level===0?.025:level<.1?.12:.7)
+ scoreBus.gain.setTargetAtTime(level,audio.currentTime,level===0?.025:level<=.16?.12:.7)
 }
 function soundLabel(){
 $('sound').textContent=on?'▂▄▆ SOUND ON':'× SOUND OFF'
