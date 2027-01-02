@@ -393,6 +393,9 @@ body.broadcast-portrait #game[data-view=map] .dialogue .map-key{width:100%;justi
 body.broadcast-portrait #game.live-voting[data-view=map] .dialogue>.heading{display:none}
 #game[data-view=battle] .combat-display,#game[data-view=battle] .battle-center{z-index:5}
 #game[data-view=battle] .battle-canvas{z-index:3;left:0;right:0;top:var(--combat-bottom,42%);bottom:auto;width:100%;height:max(0px,calc(100% - var(--combat-bottom,42%) - var(--footer-h) - var(--dialogue-h) - .6cqw));aspect-ratio:auto;background:none;pointer-events:none}
+/* Noble seals hang above the throne, not across the seated lord's face. */
+#game[data-view=court] .envoys{top:25%;bottom:auto}
+body.broadcast-portrait #game[data-view=court] .envoys{top:26%;bottom:auto}
 </style>
 </head>
 <body>
