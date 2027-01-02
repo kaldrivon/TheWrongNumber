@@ -1,0 +1,34 @@
+const vm=require('vm'),fs=require('fs');
+const code=fs.readFileSync(require('path').join(__dirname,'..','live-crown.html'),'utf8').match(/<script>([\s\S]+)<\/script>/)[1];
+let now=0;let map=new Map(),uid=0,timers=[],intervalFn;const errors=[];
+class Element{
+ constructor(id=''){this.id=id;this.dataset={};this.style={setProperty(){}};this.values=new Set();this.classList={add:(...x)=>x.forEach(a=>this.values.add(a)),remove:(...x)=>x.forEach(a=>this.values.delete(a)),toggle:(x,b)=>b?this.values.add(x):this.values.delete(x),contains:x=>this.values.has(x)};this.children=[];this.disabled=false;this.paused=true;this._html='';this.textContent='';}
+ set innerHTML(s){this._html=s;for(const m of s.matchAll(/id="([^"]+)"/g))if(!map.has(m[1]))map.set(m[1],new Element(m[1]));}
+ get innerHTML(){return this._html}
+ append(e){this.children.push(e);if(e.id)map.set(e.id,e)}
+ remove(){map.delete(this.id)}
+ addEventListener(){}setAttribute(){}getContext(){return null}
+ play(){this.paused=false;return Promise.resolve()} pause(){this.paused=true}
+ querySelectorAll(sel){if(sel.includes('data-choice'))return [];if(sel.includes('data-act')){return [...this._html.matchAll(/<button([^>]*data-act="(\d+)"[^>]*)>([\s\S]*?)<\/button>/g)].map(m=>{let e=new Element();e.dataset={act:m[2]}; e.disabled=/\bdisabled\b/.test(m[1]);e.textContent=m[3].replace(/<[^>]*>/g,'');return e}).filter(e=>!sel.includes(':not(:disabled)')||!e.disabled)}return []}
+}
+for(const id of ['game','scene','hud','dialogue','art','notification'])map.set(id,new Element(id));
+const doc={documentElement:new Element(),body:new Element(),getElementById:id=>map.get(id)||null,createElement:()=>new Element(),querySelectorAll:()=>[],addEventListener(){}};
+const ctx={document:doc,window:{addEventListener(){}},location:{search:'?test=1&speed=8&vote=8',hash:'',hostname:'localhost'},performance:{now:()=>now},URLSearchParams,Image:class{decode(){return Promise.resolve()}},console:{error:(...x)=>errors.push(x.join(' ')),log:console.log},setTimeout:(fn,t)=>{timers.push({fn,at:now+t,id:++uid});return uid},clearTimeout:id=>{timers=timers.filter(x=>x.id!==id)},setInterval:fn=>{intervalFn=fn},requestAnimationFrame:()=>++uid,cancelAnimationFrame:()=>{},localStorage:{getItem:()=>null,setItem(){},removeItem(){}},Date,Math};
+vm.createContext(ctx);vm.runInContext(code,ctx);
+function advanceTime(){now+=1500;const due=timers.filter(t=>t.at<=now);timers=timers.filter(t=>t.at>now);due.forEach(x=>x.fn());}
+(async()=>{
+ await Promise.resolve();await Promise.resolve();await Promise.resolve();await Promise.resolve();
+ const test=ctx.window.crownTest;
+ let counts={},labels=new Set(),record=[],voted=false,previous=0,events=0,winner=null,confirmed=false;
+ for(let i=0;i<40000;i++){
+  advanceTime();let d=test.inspect();
+  if(d.poll&&!voted){const r=test.receive;r({data:{type:'tiktok',userid:'a',chatmessage:'2'}});r({data:{type:'tiktok',userid:'a',chatmessage:'1'}});r({content:{type:'tiktok',userid:'b',chatmessage:'2'}});r({type:'youtube',userid:'c',chatmessage:'1'});let v=test.inspect().poll;if(v.counts[1]!==2||v.counts[0]!==0)throw Error(JSON.stringify(v));console.log('vote fixture',v);winner=v.labels[1];voted=true}
+  if(d.poll&&voted&&process.argv.includes('--random-votes')&&!winner){test.receive({type:'tiktok',userid:'RandomChat',chatmessage:String(1+Math.floor(Math.random()*d.poll.counts.length))})} if(d.poll){labels.add(d.poll.labels.join(' / '));if(d.view==='event')events++}
+  test.fast();d=test.inspect();if(winner&&d.caption.includes('The people decree: '+winner)){confirmed=true;winner=null}counts[d.view]=(counts[d.view]||0)+1;
+  if(d.finished>previous){record.push({reign:d.reign,profile:d.state.profile,won:d.wins>(record.at(-1)?.total||0),total:d.wins,lands:Object.values(d.state.owners).filter(x=>x==='you').length,claim:d.state.legit,battles:d.state.won,oaths:d.state.oaths.filter(x=>x.status==='honored').length});previous=d.finished}
+  if(d.finished>=60)break;
+ }
+ console.log('scenes',counts,'poll types',labels.size,'event polls',events,'errors',errors.slice(0,8));
+ console.log('result',record.length,'reigns',record.at(-1)?.total,'crowns',record.slice(0,12));
+ if(errors.length||record.length<60||events===0||!voted||!confirmed)process.exit(1);
+})();

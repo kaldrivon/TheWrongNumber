@@ -1,0 +1,623 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c0d12">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex"><title>The Crown You Owe | Live Reign</title>
+<style>
+:root{--gold:#e9c377;--light:#fff0c5;--ink:#261911;--dark:#0a0b0c;--blue:#172a44;--paper:#cdb176;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box}body{margin:0;background:#08090b;color:var(--light);font:clamp(13px,1.35vw,18px)/1.4 var(--serif);min-height:100dvh;display:flex;align-items:center;justify-content:center;overflow:hidden;overscroll-behavior:none}button{font:inherit;cursor:pointer}button:disabled{opacity:.38;cursor:not-allowed}button:focus-visible{outline:2px solid #ffeaad;outline-offset:3px}button{touch-action:manipulation}h1,h2,h3,p{margin:0}button:active:not(:disabled){filter:brightness(1.15)}.game{width:min(100vw,177.778dvh);height:min(100dvh,56.25vw);position:relative;isolation:isolate;overflow:hidden;background:#131616;box-shadow:0 0 70px #000;user-select:none;container-type:inline-size}
+.art{position:absolute;inset:0;z-index:-2;background-position:center;background-repeat:no-repeat;background-size:cover;image-rendering:auto;transition:filter .5s,opacity .2s;filter:saturate(.93)}.art.title{background-image:var(--art-title)}.art.court{background-image:var(--art-court)}.art.varen{background-image:var(--art-varen)}.art.morveth{background-image:var(--art-morveth)}.art.selwyn{background-image:var(--art-selwyn)}.art.battle{background-image:var(--art-battle)}.art.rookmere{background-image:var(--art-rookmere)}.art.tournament{background-image:var(--art-tournament)}.art.village{background-image:var(--art-village)}.art.coronation{background-image:var(--art-coronation)}.art.map{background-image:var(--art-map);filter:brightness(.75) saturate(.9)}.veil{position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(0deg,#07080ad9 0%,#0b0b0966 23%,transparent 47%,#05060a22 78%,#080a0d77 100%)}.game[data-view=title] .veil{background:linear-gradient(90deg,#080a10ba 0%,#080a1040 54%,transparent 75%),linear-gradient(0deg,#06080ab8,transparent 45%)}.game[data-view=parley] .veil{background:linear-gradient(90deg,#080909d9 0%,#0809099c 30%,transparent 68%),linear-gradient(0deg,#06070ac9,transparent 39%)}.game[data-view=map] .veil{background:linear-gradient(0deg,#080b0ecb 0%,transparent 29%,transparent 90%,#07090b99);z-index:1}.fade{animation:appear .32s ease both}@keyframes appear{from{opacity:.05}to{opacity:1}}
+.hud{position:absolute;z-index:8;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:.55em 1.2em;background:linear-gradient(180deg,#141414ef,#141616af 75%,#12161800);text-shadow:0 1px 3px #000;border-top:2px solid #ad8b48;gap:1em;font-size:clamp(11px,1.28vw,18px)}.hud .month{color:#eac883;white-space:nowrap;font-variant:small-caps;font-weight:bold}.resources{display:flex;gap:1.2em;align-items:center;justify-content:center;flex:1}.resource{white-space:nowrap;color:#e9d6a5}.resource b{color:#fff0cb;font-size:1.15em;font-weight:normal;margin-left:4px}.orders{white-space:nowrap;color:#e9c377;letter-spacing:.11em}.hud .util{display:flex;gap:.65em;align-items:center}.utility{background:none;border:0;color:#ddbc74;line-height:1;padding:5px 3px;font-family:var(--serif);font-size:1em;text-shadow:0 1px 3px #000}.utility:hover{color:white}
+.title-screen{position:absolute;inset:0;padding:8% 8% 6%;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;z-index:3;max-width:70%}.title-screen .brand{font-size:clamp(10px,1.2vw,17px);letter-spacing:.28em;text-transform:uppercase;color:#eac078;text-shadow:2px 2px 1px #231810;margin-bottom:1.2em}.title-screen h1{font:normal clamp(42px,6.6cqw,104px)/.88 var(--serif);letter-spacing:-.045em;color:#f5cb77;text-shadow:0 2px 0 #4b3015,0 4px 0 #100e0a,0 8px 20px #000;max-width:96%;margin-bottom:.23em}.title-screen h1 small{display:block;font-size:.44em;letter-spacing:.24em;line-height:1; margin-bottom:.25em;text-transform:uppercase}.title-screen h1 em{font-style:normal;display:block;color:#fff1bf;font-size:.58em;letter-spacing:.01em;line-height:1.2}.title-screen .subtitle{font-style:italic;color:#f1dfb7;font-size:clamp(15px,2cqw,26px);text-shadow:1px 2px 4px #000;margin:.4em 0 1.4em}.title-buttons{display:flex;flex-direction:column;align-items:flex-start;gap:.45em}.start{font-size:clamp(15px,1.8cqw,23px);min-width:9em;padding:.52em 1.4em;background:linear-gradient(#5c4421,#2f220e);border:1px solid #d8b468;box-shadow:inset 0 0 0 2px #45341a,0 2px 7px #0009;color:#ffedb9;font-variant:small-caps;letter-spacing:.025em;text-shadow:1px 2px #1f1308}.start:hover:not(:disabled){background:#866032;color:#fff8dc}.bare{background:none;color:#f5daad;text-shadow:1px 2px 4px black;border:0;border-bottom:1px solid #b69150;padding:4px 3px}.bare:hover{color:#fff6d8}
+.map-frame{position:absolute;inset:0;z-index:0;background:var(--art-map) center/100% 100% no-repeat;overflow:hidden}.map-frame:after{position:absolute;content:"";inset:0;pointer-events:none;box-shadow:inset 0 0 55px 4px #081a2677}.map-mark{position:absolute;z-index:3;transform:translate(-50%,-44%);min-height:clamp(40px,8cqw,102px);min-width:clamp(72px,11cqw,145px);border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 0 .3em;color:#fff6d3;filter:drop-shadow(0 2px 1px #0c1108);text-shadow:0 2px #171319,1px 0 #171319,-1px 0 #171319,0 -1px #171319;outline:none;-webkit-tap-highlight-color:transparent}.map-mark:focus-visible{outline:2px solid #ffeead}.map-mark .flag{display:grid;place-items:center;width:1.55em;height:1.68em;color:#fff3c3;font:bold .85em/1 var(--serif);border:1px solid #d7b675;clip-path:polygon(0 0,100% 0,100% 72%,50% 100%,0 72%);background:var(--owner);position:absolute;left:50%;top:.2em;transform:translateX(-50%);box-shadow:0 2px 8px black;text-shadow:1px 1px #151414}.map-mark.village{min-width:clamp(54px,8cqw,98px);min-height:clamp(30px,5cqw,66px)}.map-mark.village .flag{width:1.25em;height:1.3em;font-size:.7em;top:.12em}.map-mark.village .place{font-size:clamp(9px,1.12cqw,15px)}.map-mark.threatened .flag{outline:2px solid #d95735;filter:brightness(1.3);animation:ring 1s infinite}.map-mark .place{display:inline-block;font-size:clamp(12px,1.42cqw,19px);line-height:1.05;font-weight:700;padding:2px 5px;border-bottom:2px solid transparent;white-space:nowrap}.map-mark.selected .place,.map-mark:hover .place{color:#fff4bb;border-bottom-color:#f8cf6d;background:#1c2017b0}.map-mark.selected .flag{filter:brightness(1.35)}.map-mark.selected:before{position:absolute;content:"";width:67%;height:56%;border:2px solid #ffdf7a;box-shadow:0 0 12px #f5e28b9f;border-radius:50%;top:28%;left:16%;pointer-events:none;animation:ring 2s infinite}@keyframes ring{0%,100%{opacity:.45}50%{opacity:1}}
+.map-caption{position:absolute;top:8%;left:2.2%;z-index:3;text-shadow:1px 2px 2px #0e141a,0 0 8px #0a1421;color:#fff1c2;font-size:clamp(13px,2cqw,24px);letter-spacing:.08em;font-variant:small-caps}.map-key{position:absolute;top:8%;right:2%;z-index:3;display:flex;gap:.65em;font-size:clamp(9px,1.05cqw,14px);color:#efe0af;text-shadow:1px 2px #172119;flex-wrap:wrap;justify-content:flex-end}.map-key span{white-space:nowrap}.map-key i{display:inline-block;width:9px;height:9px;background:var(--owner);border:1px solid #d9c385;margin-right:2px}
+.dialogue{position:absolute;z-index:6;left:0;right:0;bottom:0;background:linear-gradient(180deg,#21190ce9,#1a150e 50%,#0a0908 100%);border-top:2px solid #c6a060;box-shadow:inset 0 1px #5e481e,0 -5px 12px #0005;padding:.75em 2.1% max(.65em,env(safe-area-inset-bottom));color:#f5e8c5;min-height:19%;max-height:44%;display:flex;flex-direction:column;justify-content:center;gap:.35em}.dialogue .heading{color:#e8c276;font-size:clamp(16px,2.35cqw,30px);font-weight:normal;line-height:1.05;letter-spacing:.02em;text-shadow:1px 2px #110e09}.dialogue .line{font-size:clamp(12px,1.37cqw,18px);line-height:1.34;min-height:1.25em}.dialogue .line strong{color:#ffdc8e;font-weight:normal}.dialogue .line em{color:#f2daaa}.dialogue .note{font-size:clamp(10px,1.11cqw,15px);color:#d4be8c;line-height:1.25}.actions{display:flex;gap:.7em;align-items:center;flex-wrap:wrap;margin-top:.3em}.command{font-size:clamp(11px,1.35cqw,17px);background:linear-gradient(#443419,#241b0e);color:#ffebbb;border:1px solid #927144;border-radius:0;box-shadow:inset 0 0 0 1px #211d11;padding:.38em .85em;min-height:32px;text-shadow:0 1px #171009;white-space:nowrap}.command:hover:not(:disabled){color:#fff;background:linear-gradient(#80602b,#4e381b);border-color:#e1b96a}.command.primary{background:linear-gradient(#a57a35,#65491f);border-color:#d8b264;color:#fff2c5}.command.back{background:transparent;color:#dbbd83;border-color:#675534}.command.danger{color:#f3b295;border-color:#a96648;background:#482317}.command .key{font-size:.8em;color:#dcc38d;margin-right:.4em}.actions .spacer{flex:1}.notification{position:absolute;z-index:9;top:9%;left:50%;transform:translateX(-50%);background:#261b0df5;border:1px solid #c9a361;color:#fbe6ab;padding:.5em 1.1em;text-align:center;max-width:85%;box-shadow:0 3px 12px #000a;pointer-events:none;font-size:clamp(12px,1.35cqw,17px);transition:opacity .24s;opacity:0}.notification.show{opacity:1}
+.negotiation{position:absolute;top:22%;left:4%;width:42%;z-index:3;text-shadow:0 2px 3px #0b0806;display:flex;flex-direction:column;gap:.65em}.negotiation .house-name{font-variant:small-caps;letter-spacing:.09em;color:#edc882;font-size:1.05em}.negotiation blockquote{font-size:clamp(17px,2.15cqw,31px);line-height:1.32;border-left:2px solid #e1b466;margin:0;padding-left:.6em;color:#fff0d1;font-style:italic}.negotiation .trust{font-size:.85em;color:#e9d3a3}.envoys{position:absolute;z-index:3;bottom:25%;left:6%;right:6%;display:flex;align-items:end;justify-content:center;gap:clamp(10px,4.4cqw,55px)}.envoy{background:none;border:0;color:#ffe7ba;display:flex;flex-direction:column;align-items:center;gap:.25em;text-shadow:0 2px 2px #000,1px 0 #000,-1px 0 #000;font-size:clamp(12px,1.42cqw,19px);padding:3px;cursor:pointer}.envoy .wax{display:grid;place-items:center;width:2.5em;height:2.5em;border-radius:50%;color:#f7e1ad;background:radial-gradient(circle at 38% 35%,var(--seal) 0%,var(--seal) 43%,#2c1f18 84%);border:3px double #cda96e;box-shadow:0 3px 5px #0009,inset 0 2px 2px #ffe0a260;font-weight:bold;font-size:1.05em;transition:transform .15s}.envoy:hover .wax,.envoy:focus-visible .wax{transform:translateY(-3px);box-shadow:0 4px 12px #000,inset 0 1px 2px #ffe0a2a0}.court-caption{position:absolute;left:3%;top:13%;z-index:2;font-variant:small-caps;letter-spacing:.09em;color:#f8e0a8;text-shadow:0 2px 2px black;font-size:clamp(17px,2.4cqw,32px)}.paper{position:absolute;left:8%;right:8%;top:12%;bottom:24%;z-index:4;padding:2% 3.5%;overflow:auto;scrollbar-color:#8e6942 #ceb483;box-shadow:0 8px 30px #000e,inset 0 0 25px #6e482782;border:3px double #6f4a25;color:#382615;background:radial-gradient(ellipse at 50% 50%,#efdaa4,#cfb27a 75%,#b7985f);font-size:clamp(13px,1.45cqw,18px);user-select:text}.paper h2{font:normal clamp(22px,3.1cqw,41px)/1.1 var(--serif);color:#4e3117;border-bottom:1px solid #987748;padding-bottom:.28em;margin:0 0 .3em}.paper h3{font-size:1.13em;color:#51341c;margin:.4em 0 .15em}.paper p{margin:.35em 0}.paper ul{margin:.4em 0;padding-left:1.4em}.paper li{margin:.22em 0}.paper .entry{border-bottom:1px solid #ac8b50;padding:.55em 0;display:flex;gap:1em;justify-content:space-between;align-items:center}.paper .entry:last-child{border:0}.paper .entry .command{font-size:.85em;white-space:nowrap}.paper .seal{font-variant:small-caps;color:#6b3429}.paper .chronicle-line{font-size:.95em;border-bottom:1px solid #b79a62;padding:.35em 0}.paper .chronicle-line small{color:#795030}.paper .good{color:#31532f}.paper .bad{color:#963630}.paper .muted{color:#755c3a}.paper .end-title{font-size:clamp(27px,4.2cqw,54px);text-align:center;margin-bottom:.28em}.paper .result-summary{text-align:center;font-size:1.16em;line-height:1.6}.paper .end-quote{text-align:center;font-style:italic;margin:.7em 0}.paper .paper-actions{display:flex;gap:.6em;flex-wrap:wrap;align-items:center;margin:.7em 0}.paper .paper-actions .command{font-size:.9em}
+.tournament-aim{position:absolute;left:32%;right:32%;top:55%;z-index:4;padding:.5em 1em;background:#17120cc8;border-top:1px solid #cba860;border-bottom:1px solid #cba860;text-align:center;text-shadow:0 2px #000}.aim-track{position:relative;height:15px;background:linear-gradient(90deg,#5a3328 0% 20%,#967244 20% 37%,#c3a66c 37% 45%,#e5ca7b 45% 55%,#c3a66c 55% 63%,#967244 63% 80%,#5a3328 80%);border:1px solid #d5bf8d;margin:.5em 0;overflow:visible}.aim-marker{position:absolute;top:-5px;bottom:-5px;width:3px;left:50%;background:#fff8e2;box-shadow:0 0 5px #fff;transform:translateX(-50%)}.aim-caption{font-size:.83em;color:#ffe6b8}.combat-display{position:absolute;left:4%;right:4%;top:13%;z-index:4;display:flex;justify-content:space-between;gap:40%;text-shadow:0 2px 3px #000;color:#f6e6ba;font-size:clamp(13px,1.5cqw,21px)}.formation{flex:1;min-width:0}.formation:last-child{text-align:right}.formation strong{font-size:1.45em;font-weight:normal;color:#ffebbb}.meter{height:.52em;background:#0f1013b0;border:1px solid #d5c395;box-shadow:0 1px 3px #000;margin:.2em 0}.meter span{height:100%;display:block;background:linear-gradient(#99b0d9,#3c6491);transition:width .4s}.formation:last-child .meter span{margin-left:auto;background:linear-gradient(#db9a81,#a24634)}.battle-center{position:absolute;z-index:3;top:22%;left:23%;right:23%;text-align:center;font-size:clamp(13px,1.6cqw,23px);text-shadow:1px 2px 4px #0b0b0d;color:#fff0c9}.battle-center .round{font-variant:small-caps;letter-spacing:.14em;color:#f4d89e}.battle-center .telegraph{font-style:italic;text-shadow:0 2px 2px black;line-height:1.3;font-size:1.1em;margin-top:.45em}.battle-canvas{position:absolute;z-index:2;left:0;right:0;bottom:20%;width:100%;height:19%;pointer-events:none;image-rendering:pixelated;opacity:.97}.game[data-view=battle] .art{background-position:center 50%;filter:brightness(.8) saturate(.85)}.screen-hint{position:absolute;right:2%;bottom:1%;color:#dcc69f;text-shadow:1px 1px #000;font-size:10px;z-index:7}.game[data-view=title] .screen-hint{display:block}.game:not([data-view=title]) .screen-hint{display:none}.loading{position:absolute;inset:0;background:#08090b;color:#dec58c;display:grid;place-items:center;z-index:99;font-size:24px}.hide{display:none!important}.mobile-only{display:none}
+@media(max-aspect-ratio:1/1){.game{width:100vw;height:100dvh}.art{background-position:65% 50%}.game[data-view=title] .art{background-position:55% center}.game[data-view=title] .veil{background:linear-gradient(90deg,#080a10a0,#080a1010),linear-gradient(0deg,#070910bc,transparent 70%)}.title-screen{max-width:100%;padding:10% 8%;justify-content:flex-end;padding-bottom:16%}.title-screen h1{font-size:clamp(46px,13cqw,78px)}.title-screen .subtitle{font-size:clamp(16px,4cqw,23px)}.title-screen .brand{font-size:12px}.title-buttons{gap:.7em}.start{font-size:19px}.hud{padding:9px 10px 10px;gap:5px;flex-wrap:wrap;justify-content:space-between;background:#151616e8}.hud .month,.orders{font-size:14px}.resources{flex:1 1 100%;order:3;justify-content:space-between;gap:6px;font-size:12px}.hud .util{gap:8px}.hud .resource b{font-size:15px}.map-frame{top:18%;height:auto;aspect-ratio:1672/941;bottom:auto}.game[data-view=map] .art{background-size:cover;filter:blur(7px) brightness(.29)}.game[data-view=map] .veil{background:linear-gradient(0deg,#07080abf,transparent 55%)}.map-mark{min-height:40px;min-width:62px}.map-mark .place{font-size:11px;padding:1px 2px}.map-mark .flag{font-size:10px;height:17px;width:15px}.map-mark.selected:before{width:60%;left:20%}.map-caption{top:12%;font-size:20px;left:4%}.map-key{top:47%;left:4%;right:4%;font-size:11px;justify-content:center}.dialogue{min-height:26%;max-height:53%;padding:14px 13px max(12px,env(safe-area-inset-bottom));gap:6px}.dialogue .heading{font-size:24px}.dialogue .line{font-size:16px;line-height:1.35}.dialogue .note{font-size:12px}.actions{gap:7px;margin-top:7px}.command{font-size:15px;min-height:42px;padding:8px 11px;white-space:normal}.actions .spacer{display:none}.negotiation{width:84%;top:17%;left:5%;gap:.45em}.negotiation blockquote{max-width:65%;font-size:20px}.negotiation .house-name{font-size:16px}.game[data-view=parley] .art{background-position:78% 45%}.game[data-view=parley] .veil{background:linear-gradient(90deg,#080909ab,transparent 70%),linear-gradient(0deg,#080909df,transparent 70%)}.paper{top:13%;left:4%;right:4%;bottom:30%;padding:15px;font-size:15px}.paper h2{font-size:27px}.paper .entry{display:block;font-size:14px}.paper .entry .command{margin:5px 5px 0 0;font-size:13px}.combat-display{top:15%;gap:20%}.battle-center{left:8%;right:8%;top:25%;font-size:18px}.battle-canvas{bottom:32%;height:20%}.court-caption{top:15%;font-size:24px}.tournament-aim{left:9%;right:9%;top:48%}.envoys{bottom:39%;left:2%;right:2%;gap:10px}.envoy{font-size:13px}.envoy .wax{font-size:17px}.mobile-only{display:inline}}
+@media(max-width:500px) and (max-aspect-ratio:1/1){.map-frame{top:20%}.map-key{top:49%}.command{font-size:14px}.negotiation blockquote{max-width:74%;font-size:18px}.dialogue .heading{font-size:22px}.paper{bottom:32%}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Diegetic command objects: these are game props, not dashboard controls. */
+.command{background:none;border:0;box-shadow:none;border-radius:0;color:#ffe6b5;padding:.2em .25em;text-shadow:0 2px 2px #100902;white-space:normal;min-height:28px;line-height:1.12;font-size:clamp(12px,1.4cqw,18px);font-family:var(--serif);font-weight:normal}
+.command:hover:not(:disabled),.command.primary,.command.back,.command.danger{background:none;border:0;box-shadow:none}
+.command.primary{color:#ffdb86}.command.back{color:#d9c497}.command.danger{color:#f0ab89}
+.command:hover:not(:disabled){color:#fff9d5;text-shadow:0 0 8px #f5c36e,0 2px #100b06}
+.command.speech-command{padding:.45em .45em .25em;border-bottom:1px solid #a68a4c60;font-style:italic}
+.command.speech-command:before{content:'› ';font-style:normal;color:#d4b06f}.command.speech-command:hover:not(:disabled){border-bottom-color:#f2d08a}
+.command.prop-command{display:inline-flex;align-items:center;flex-direction:column;gap:.14em;min-width:clamp(50px,6.6cqw,85px);max-width:140px;padding:0 .18em .13em;justify-content:flex-end;vertical-align:bottom}
+.prop-icon{display:block;width:clamp(37px,4.6cqw,65px);height:clamp(37px,4.6cqw,65px);background-image:var(--art-props);background-size:400% 400%;background-position:var(--px) var(--py);background-repeat:no-repeat;filter:drop-shadow(0 3px 3px #000c);transition:transform .13s,filter .13s;pointer-events:none;flex:none}
+.prop-label{display:block;text-align:center;font-size:clamp(10px,1.12cqw,15px);line-height:1.12;min-height:1.1em;white-space:normal;color:inherit}
+.prop-command:hover:not(:disabled) .prop-icon,.prop-command:focus-visible:not(:disabled) .prop-icon{transform:translateY(-5px) scale(1.06);filter:drop-shadow(0 0 7px #e0b466) drop-shadow(0 3px 3px #000)}
+.prop-command:disabled .prop-icon{filter:grayscale(.6) brightness(.65) drop-shadow(0 2px 2px #000)}
+.dialogue{background:linear-gradient(0deg,#100b07 0%,#23170adc 62%,#19140bca 100%);border-top:3px double #a67d42;box-shadow:0 -4px 18px #0706035e,inset 0 1px #dac28a33;padding:.55em 2.1% max(.5em,env(safe-area-inset-bottom));gap:.16em}
+.dialogue .heading{font-variant:small-caps;letter-spacing:.02em}
+.dialogue .actions{gap:clamp(5px,1.15cqw,18px);align-items:flex-end;margin-top:.12em;min-height:25px}
+.dialogue .note{color:#d9c291}
+.court-table{position:absolute;z-index:4;left:11%;right:11%;bottom:23%;display:flex;justify-content:center;align-items:flex-end;gap:clamp(8px,2.1cqw,28px);padding:.5em .2em .15em;filter:drop-shadow(0 4px 2px #1a0e07);background:linear-gradient(0deg,#26160855,transparent 50%);text-shadow:0 2px 2px #000}
+.court-table .prop-icon{width:clamp(48px,6.2cqw,86px);height:clamp(48px,6.2cqw,86px)}
+.court-table .prop-label{font-size:clamp(11px,1.35cqw,17px)}
+.envoys{bottom:43%;left:12%;right:12%;gap:clamp(10px,3.2cqw,50px)}
+.envoy .wax{width:2.8em;height:2.8em;display:grid;place-items:center;border:none;box-shadow:none;border-radius:0;background:var(--art-props) 66.6667% 0%/400% 400% no-repeat;position:relative;color:transparent;filter:drop-shadow(0 2px 4px var(--seal))}
+.envoy .wax:after{position:absolute;content:attr(data-letter);right:11%;bottom:18%;font:bold .7em Georgia;color:#f8e7ad;background:var(--seal);border-radius:50%;width:1.15em;height:1.15em;display:grid;place-items:center;text-shadow:0 1px #180d09;border:1px solid #bd9866}
+.envoy:hover .wax,.envoy:focus-visible .wax{box-shadow:none;filter:drop-shadow(0 0 6px #e6c783)}
+.paper .speech-command{color:#6a341e;text-shadow:none;border-bottom-color:#98734d}
+.paper .speech-command:hover:not(:disabled){color:#271808;text-shadow:none}
+.start{background:none;box-shadow:none;border:0;border-bottom:1px solid #e3be7a;min-width:0;text-align:left;padding:.4em .05em;color:#ffdda0;text-shadow:1px 3px 3px #080504;font-variant:small-caps;letter-spacing:.025em}
+.start:hover:not(:disabled){background:none;text-shadow:0 0 9px #f6c972;color:#fff2b9}.start:before{content:'◆ ';font-size:.68em;vertical-align:middle;color:#e1b767}
+.aim-track{border:3px double #b68b46;height:17px;box-shadow:0 0 0 2px #452d17,0 4px 9px #100b07}
+@media(max-aspect-ratio:1/1){.dialogue{min-height:22%;max-height:51%;overflow:auto;padding:10px 12px max(10px,env(safe-area-inset-bottom))}.dialogue .line{font-size:14px}.dialogue .note{font-size:11px}.dialogue .heading{font-size:21px}.command.prop-command{min-width:48px;max-width:76px}.prop-icon{width:42px;height:42px}.prop-label{font-size:11px}.dialogue .actions{gap:8px}.court-table{left:3%;right:3%;bottom:35%;gap:8px;flex-wrap:wrap}.court-table .prop-icon{width:47px;height:47px}.court-table .prop-label{font-size:11px}.envoys{left:2%;right:2%;bottom:54%;gap:5px}.envoy{font-size:11px}.envoy .wax{width:2.9em;height:2.9em}.map-mark{min-width:50px}.map-mark.village{min-height:29px;min-width:39px;z-index:4}.map-mark.village .flag{font-size:8px;height:12px;width:12px}.map-mark.village .place{font-size:8.5px}.map-mark .place{font-size:10px}.map-key{gap:5px;font-size:10px}.paper{bottom:27%}.game[data-view=parley] .negotiation blockquote{font-size:18px}}
+@media(max-height:540px) and (min-aspect-ratio:1/1){.dialogue{padding:.35em 2%;max-height:42%;overflow:auto}.prop-icon{width:32px;height:32px}.prop-label{font-size:10px}.court-table{bottom:31%}.court-table .prop-icon{width:39px;height:39px}.envoys{bottom:49%}.envoy .wax{width:2em;height:2em}.title-screen h1{font-size:clamp(35px,6.5cqw,65px)}}
+
+.hud-icon{display:inline-block;vertical-align:middle;width:1.3em;height:1.3em;margin-right:.3em;background:var(--art-props) var(--px) var(--py)/400% 400% no-repeat;filter:drop-shadow(0 1px 1px #000)}@media(max-aspect-ratio:1/1){.hud-icon{display:none}}.banner-table{position:absolute;z-index:4;left:18%;right:18%;bottom:27%;display:flex;justify-content:space-around;align-items:flex-end;gap:30px}.banner-table .prop-command{max-width:160px;min-width:30%}.banner-table .prop-icon{width:clamp(80px,10cqw,140px);height:clamp(80px,10cqw,140px)}.banner-table .prop-label{font-size:clamp(13px,1.7cqw,23px);text-shadow:0 2px 4px #000}.month-report{left:6%;right:34%;top:15%;bottom:23%}.game[data-view=choose] .veil{background:linear-gradient(0deg,#070709d0,transparent 65%)}@media(max-aspect-ratio:1/1){.banner-table{left:3%;right:3%;bottom:35%;gap:4px}.banner-table .prop-icon{width:77px;height:77px}.banner-table .prop-label{font-size:13px}.month-report{left:4%;right:4%;top:18%;bottom:30%}}
+/* Broadcast typography and the royal vote are part of the original scene, not a second dashboard. */
+#live-head{position:absolute;z-index:12;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:.7cqw 2.2cqw;background:linear-gradient(#0b0c10f5,#14130eed);border-bottom:1px solid #af864b77;color:#e3c391;font:600 1.12cqw/1.2 Georgia;letter-spacing:.12em;text-shadow:0 2px 4px #000}
+.live-brand span,.live-brand small{display:block}.live-brand small{font-size:.64em;font-weight:400;letter-spacing:.19em;color:#ba9c65;margin-top:.23em}
+.live-meta{display:flex;gap:1.4cqw;align-items:center;white-space:nowrap;font-size:.86em}#chat-status:before{content:"";display:inline-block;background:#bcb291;width:.55em;height:.55em;margin-right:.5em;border-radius:50%;box-shadow:0 0 7px currentColor}#chat-status[data-state=ready]{color:#a0d2a0}#chat-status[data-state=vote]{color:#f9d987}#chat-status[data-state=offline]{color:#e1ac7d}
+.hud{top:3.7cqw;z-index:8}.hud .util{display:none}
+#live-footer{position:absolute;z-index:12;bottom:0;left:0;right:0;min-height:4.7cqw;padding:.65cqw 2.4cqw .5cqw;background:linear-gradient(#15110bf5,#0a0907);border-top:1px solid #98713b;color:#ebd3a4;text-align:center;text-shadow:0 2px 3px #000}
+#live-caption{font:italic 1.45cqw/1.25 Georgia;color:#f8e5b9;min-height:1.3em}
+.live-footline{display:flex;align-items:center;justify-content:space-between;font-size:.82cqw;letter-spacing:.12em;color:#b99b67;margin-top:.25cqw}.live-footline button{color:#d9be82;border:0;background:none;padding:0 .7cqw;font-size:1.15cqw;font-family:Georgia;line-height:1;cursor:pointer}.live-footline button.blocked{color:#f9b76d}.live-footline button.muted{opacity:.45}
+#game .dialogue{bottom:5.1cqw;min-height:15%;max-height:47%;padding:.6em 3.7% .7em;overflow:auto}
+#game .dialogue .actions{display:none!important}.hud .orders{margin-right:.2em}.game .title-buttons{display:none}.game .title-screen .subtitle{margin-bottom:0}
+.game .court-table{bottom:31%}.game .envoys{bottom:48%}.game .court-table button:disabled,.game .envoy:disabled,.game .map-mark:disabled{opacity:1;cursor:default}.game .court-table .prop-command:disabled .prop-icon{filter:drop-shadow(0 3px 3px #000c)}.game .map-mark:disabled{pointer-events:none}
+.game .paper{bottom:30%}.game .month-report{bottom:32%}.game .battle-canvas{bottom:29%}.game .notification{top:14%;font-size:1.25cqw}.game .map-caption,.game .map-key{top:15%}.game .combat-display{top:19%}.game .battle-center{top:31%}.game .court-caption{top:19%}
+#royal-poll{border-top:1px solid #b9975f88;margin-top:.35em;padding-top:.38em;text-shadow:0 1px 2px #150c07;min-width:0}
+.poll-heading{display:flex;justify-content:space-between;align-items:center;color:#e2ba74;font-size:.82em;font-weight:bold;letter-spacing:.13em}
+#royal-poll h3{font:normal 1.15em/1.15 Georgia;margin:.23em 0 .38em;color:#ffe8b6}
+#poll-options{display:flex;gap:.65em}
+.poll-choice{position:relative;flex:1;min-width:0;display:flex;align-items:center;text-align:left;gap:.5em;border:0;border-top:1px solid #916d36;border-bottom:1px solid #916d3666;color:#fff0c9;background:linear-gradient(90deg,#5b371d99,#271b1388);padding:.38em .45em;cursor:pointer;box-shadow:inset 0 0 9px #160e09a0}
+.poll-choice:hover{background:#795330aa}.poll-seal{flex:none;width:1.85em;height:1.85em;display:grid;place-items:center;border:1px solid #d4aa66;border-radius:50%;box-shadow:0 2px 5px #0008,inset 0 0 6px #260b06;background:radial-gradient(circle at 40% 28%,#a85238,#54261c);font-size:1.03em;color:#ffe3ae;font-weight:bold}
+.choice-text{flex:1;min-width:0}.choice-text strong{display:block;font:normal 1em/1.2 Georgia}.choice-text small{display:block;color:#d3b788;font-size:.72em;line-height:1.2}.vote-pct{flex:none;color:#f8d58d;font-size:.9em;font-variant-numeric:tabular-nums}.vote-track,.poll-clock{display:block;height:2px;background:#5c4b353d;margin-top:.27em}.vote-track i,.poll-clock i{display:block;height:100%;background:linear-gradient(90deg,#825024,#f1ca7c);width:0;transition:width .18s linear}.poll-clock{height:3px;margin-top:.3em;background:#4b3b27}
+#vote-instruction{font:italic .78em/1.3 Georgia;color:#d4c3a0;margin-top:.35em;text-align:center}
+.game.live-paused #live-caption:before{content:'PAUSED · ';color:#ffbf72}.game.live-voting .dialogue{max-height:52%}.game.live-voting .dialogue .note{display:none}.game.live-voting .court-table,.game.live-voting .envoys{opacity:.55}
+@media(max-aspect-ratio:1/1){
+ .game{width:min(100vw,56.25dvh);height:min(100dvh,177.7778vw);font-size:3cqw}
+ #live-head{padding:2.2cqw 4cqw;font-size:2.7cqw}.live-meta{flex-direction:column;align-items:flex-end;gap:.7cqw;font-size:2.05cqw}.live-brand small{font-size:.65em}
+ .hud{top:10cqw;padding:1.65cqw 3.6cqw 1.9cqw;gap:1cqw;background:linear-gradient(#151616f5,#141511d7);border-top:1px solid #aa8553}.hud .month,.orders{font-size:2.9cqw}.resources{font-size:2.5cqw;gap:1cqw}.hud .resource b{font-size:3.5cqw}.hud .resource{white-space:nowrap}
+ #live-footer{min-height:13.8cqw;padding:1.7cqw 4.4cqw 1.2cqw}#live-caption{font-size:3.4cqw;min-height:2.4em;display:grid;place-items:center}.live-footline{font-size:2.15cqw;margin-top:.5cqw}.live-footline button{font-size:3.7cqw;padding:0 1.6cqw}
+ #game .dialogue{bottom:14.5cqw;padding:2.4cqw 4.5cqw;min-height:21%;max-height:39%;gap:1cqw}.dialogue .heading{font-size:5.15cqw;line-height:1.07}.dialogue .line{font-size:3.45cqw;line-height:1.33}.dialogue .note{font-size:2.7cqw;line-height:1.28}
+ .game .title-screen{padding:12% 8% 18%}.game .title-screen h1{font-size:15.2cqw}.game .title-screen .subtitle{font-size:4.5cqw}.game .title-screen .brand{font-size:3.2cqw}
+ .game .map-frame{top:24%;height:auto;aspect-ratio:1672/941}.game .map-caption{top:19.5%;left:4.5%;font-size:4.35cqw}.game .map-key{top:57.8%;left:4%;right:4%;font-size:2.62cqw;gap:1.4cqw}.map-key i{height:1.6cqw;width:1.6cqw}
+ .map-mark{min-height:8cqw;min-width:11cqw}.map-mark.village{min-height:6.2cqw;min-width:8cqw}.map-mark .flag{font-size:2.2cqw;width:3.3cqw;height:3.7cqw}.map-mark.village .flag{font-size:1.8cqw;height:3cqw;width:2.7cqw}.map-mark .place{font-size:2.5cqw;padding:0 .2cqw}.map-mark.village .place{font-size:2.15cqw}
+ .game .court-caption{top:19%;font-size:4.4cqw;left:4.5%}.game .envoys{bottom:44%;left:3%;right:3%;gap:1.9cqw}.envoy{font-size:2.65cqw}.envoy .wax{width:10cqw;height:10cqw}.game .court-table{bottom:31%;left:4%;right:4%;gap:1.6cqw}.court-table .prop-command{min-width:11cqw;max-width:18cqw}.court-table .prop-icon{width:12.5cqw;height:12.5cqw}.court-table .prop-label{font-size:2.45cqw}
+ .game .negotiation{top:21%;left:5%;width:88%}.negotiation .house-name{font-size:3.5cqw}.negotiation blockquote{font-size:4.25cqw;max-width:83%;line-height:1.27}.negotiation .trust{font-size:3cqw}.game .paper,.game .month-report{left:5%;right:5%;top:21%;bottom:33%;padding:3.8cqw;font-size:3.45cqw}.paper h2{font-size:5.4cqw}.paper .end-title{font-size:7cqw}.paper .result-summary{font-size:3.8cqw}.game .notification{top:15.8%;font-size:2.8cqw;max-width:91%}
+ .game .combat-display{top:21%;left:5%;right:5%;gap:25%;font-size:3.5cqw}.combat-display .formation strong{font-size:5.7cqw}.game .battle-center{top:31.5%;left:12%;right:12%;font-size:3.8cqw}.game .battle-canvas{bottom:31%;height:15%}.game .tournament-aim{top:48%;left:10%;right:10%;font-size:3.6cqw}.aim-track{height:4cqw}.aim-marker{width:.7cqw}
+ .game.live-voting .dialogue{max-height:52%;min-height:0;background:linear-gradient(#261b10f5,#130e08);gap:.5cqw}.game.live-voting .dialogue .line{font-size:3.1cqw}.game.live-voting .dialogue .heading{font-size:4.1cqw}.game.live-voting[data-view=map] .map-key{display:none}.game.live-voting[data-view=map] .map-frame{top:17.5%}.game.live-voting[data-view=map] .map-caption{display:none}
+ #royal-poll{margin-top:1cqw;padding-top:1.3cqw;font-size:3.4cqw}.poll-heading{font-size:2.55cqw;letter-spacing:.09em}#royal-poll h3{font-size:4.15cqw;margin:.8cqw 0 1.2cqw}#poll-options{flex-direction:column;gap:.85cqw}.poll-choice{padding:.8cqw 1.4cqw;gap:1.5cqw;min-height:8cqw}.poll-seal{width:6.3cqw;height:6.3cqw;font-size:3.5cqw}.choice-text strong{font-size:3.5cqw}.choice-text small{font-size:2.6cqw}.vote-pct{font-size:3cqw}.vote-track{height:.35cqw;margin-top:.6cqw}#vote-instruction{font-size:2.55cqw;margin-top:.9cqw}.poll-clock{height:.5cqw;margin-top:.8cqw}
+}
+
+
+@media(max-aspect-ratio:1/1){
+#live-footer{bottom:0;padding-right:10cqw;padding-bottom:6.9cqw;background:linear-gradient(#15110bf5,#0a0907 75%)}#game .dialogue{bottom:21cqw;padding-right:10cqw}
+.game.live-voting[data-view=map] .dialogue>.heading,.game.live-voting[data-view=map] .dialogue>.line{display:none}
+.game.live-voting[data-view=map] .map-frame{top:19.5%}.game.live-voting .dialogue{max-height:50%}
+.game .battle-canvas{bottom:34%}.game .court-table{bottom:35%}.game .envoys{bottom:48%}
+.game .paper,.game .month-report{bottom:37%}
+}
+</style>
+</head>
+<body>
+<main id="game" class="game" data-view="title" aria-label="The Crown You Owe game">
+ <div id="art" class="art title"></div><div class="veil"></div>
+ <div id="hud" class="hud hide"></div>
+ <div id="scene"></div>
+ <div id="dialogue" class="dialogue hide" aria-live="polite"></div>
+ <div id="notification" class="notification" role="status"></div>
+
+</main>
+<script>
+// Original artwork is stored alongside the broadcast page in crown-live-assets.
+const ART={"battle": "./crown-live-assets/battle.webp", "coronation": "./crown-live-assets/coronation.webp", "court": "./crown-live-assets/court.webp", "map": "./crown-live-assets/map.webp", "morveth": "./crown-live-assets/morveth.webp", "props": "./crown-live-assets/props.webp", "rookmere": "./crown-live-assets/rookmere.webp", "selwyn": "./crown-live-assets/selwyn.webp", "title": "./crown-live-assets/title.webp", "tournament": "./crown-live-assets/tournament.webp", "varen": "./crown-live-assets/varen.webp", "village": "./crown-live-assets/village.webp"};
+Object.entries(ART).forEach(([key,value])=>document.documentElement.style.setProperty('--art-'+key,'url("'+value+'")'));
+const $=id=>document.getElementById(id);
+const OWNERS={
+ you:{name:'Your banner',short:'You',color:'#284e80',flag:'Y'},neutral:{name:'Independent',short:'Free',color:'#8c805e',flag:'–'},
+ morveth:{name:'House Morveth',short:'Morveth',color:'#823d2a',flag:'M'},varen:{name:'House Varen',short:'Varen',color:'#573567',flag:'V'},selwyn:{name:'House Selwyn',short:'Selwyn',color:'#1e6a6a',flag:'S'},rookmere:{name:'House Rookmere',short:'Rookmere',color:'#3c6c3f',flag:'R'}
+};
+const HOUSES={
+ varen:{leader:'Lady Elara Varen',title:'Mistress of the highlands',start:48,home:'highvale',quote:'My banners are yours if you secure the Riverford crossing for my house.',
+ terms:[{gain:{army:25},kind:'land',region:'riverford',desc:'Transfer Riverford to House Varen',label:'25 soldiers'},{gain:{army:16,gold:8},kind:'gold',amount:40,desc:'Pay 40 gold',label:'16 soldiers and 8 gold'}]},
+ morveth:{leader:'Lord Osric Morveth',title:'Warden of the mountains',start:42,home:'ironpass',quote:'I will lend you my soldiers, but Ironpass and my lands must remain untouched.',
+ terms:[{gain:{army:24},kind:'truce',desc:'Do not attack Morveth territory',label:'24 soldiers'},{gain:{army:20},kind:'food',amount:36,desc:'Deliver 36 supplies',label:'20 soldiers'}]},
+ selwyn:{leader:'Lady Ysara Selwyn',title:'Keeper of the sea trade',start:55,home:'dunmarsh',quote:'A throne is bought as often as it is won. My merchants can fill your treasury, for a price.',
+ terms:[{gain:{gold:30,food:20},kind:'gold',amount:40,desc:'Pay 40 gold',label:'30 gold and 20 supplies'},{gain:{gold:24,food:25},kind:'food',amount:36,desc:'Deliver 36 supplies',label:'24 gold and 25 supplies'}]},
+ rookmere:{leader:'Lady Ilyra Rookmere',title:'Huntress of the eastern frontier',start:50,home:'eastwatch',quote:'The eastern villages need a monarch they can believe in. Show us that you deserve the crown.',terms:[{gain:{army:14,gold:8},kind:'claim',amount:60,desc:'Reach 60% legitimacy',label:'14 soldiers and 8 gold'},{gain:{army:22,food:10},kind:'land',region:'brinefield',desc:'Transfer Brinefield to House Rookmere',label:'22 soldiers and 10 supplies'}]}
+};
+const REGIONS=[
+ {id:'ironpass',name:'Ironpass',owner:'morveth',type:'Mountain fortress',garrison:50,gold:9,food:3,terrain:'mountain',desc:'The northern road and iron mines lie beneath its walls.',neighbors:['greywatch','oakcross','highvale'],pos:[23.4,19.7]},
+ {id:'highvale',name:'Highvale',owner:'varen',type:'Highland manor',garrison:43,gold:9,food:7,terrain:'hill',desc:'House Varen watches over the eastern highlands.',neighbors:['ironpass','oakcross','crownspire','eastwatch'],pos:[70.4,18.3]},
+ {id:'greywatch',name:'Greywatch',owner:'you',type:'Ancestral keep',garrison:30,gold:11,food:12,terrain:'hill',desc:'Your family’s last loyal fortress. From here, you will claim the realm.',neighbors:['ironpass','oakcross','alderbrook','riverford'],pos:[16.8,43.8]},
+ {id:'crownspire',name:'Crownspire',owner:'neutral',type:'Royal capital',garrison:70,gold:17,food:7,terrain:'castle',desc:'The vacant capital. Whoever holds it may claim the crown.',neighbors:['oakcross','alderbrook','highvale','brinefield','dunmarsh'],pos:[49.7,42.7]},
+ {id:'eastwatch',name:'Eastwatch',owner:'rookmere',type:'Frontier keep',garrison:39,gold:7,food:8,terrain:'hill',desc:'House Rookmere guards the eastern farms and frontier.',neighbors:['highvale','brinefield','dunmarsh'],pos:[82.1,43.8]},
+ {id:'riverford',name:'Riverford',owner:'neutral',type:'River crossing',garrison:24,gold:6,food:14,terrain:'river',desc:'Fertile lands and vital bridges. House Varen covets this crossing.',neighbors:['greywatch','alderbrook','dunmarsh'],pos:[29.0,67.3]},
+ {id:'dunmarsh',name:'Dunmarsh',owner:'selwyn',type:'Merchant port',garrison:44,gold:14,food:9,terrain:'coast',desc:'The harbor enriches House Selwyn through maritime trade.',neighbors:['riverford','brinefield','crownspire','eastwatch'],pos:[68.8,71.5]},
+ {id:'oakcross',name:'Oakcross',owner:'neutral',type:'Woodland village',garrison:17,gold:4,food:9,terrain:'hill',village:true,desc:'Woodcutters shelter a guarded crossing through the northern forest.',neighbors:['ironpass','highvale','greywatch','crownspire'],pos:[40.3,34.8]},
+ {id:'alderbrook',name:'Alderbrook',owner:'neutral',type:'Farming hamlet',garrison:14,gold:4,food:11,terrain:'river',village:true,desc:'A tiny farming village. Its harvest sustains a campaigning army.',neighbors:['greywatch','riverford','crownspire'],pos:[23.7,56.6]},
+ {id:'brinefield',name:'Brinefield',owner:'neutral',type:'Market village',garrison:18,gold:5,food:9,terrain:'coast',village:true,desc:'A market village linking the east road to the port.',neighbors:['crownspire','eastwatch','dunmarsh'],pos:[60.8,56.8]}
+];
+const regionBy=id=>REGIONS.find(r=>r.id===id);
+const TOTAL=12, SAVE_KEY='kaldrivon.crown.reign.v3';
+const seasons=['First thaw','Spring','Planting','Late spring','Early summer','High summer','Harvest','Late summer','Early autumn','Autumn','Frost','Deep winter'];
+const DIFFICULTY={story:{name:'Story',army:0.88,rival:0.82,aim:0.078,lands:4,claim:65,coalition:70,coalLands:1,trust:65,jealousy:5,drift:1},classic:{name:'Classic',army:1,rival:1,aim:0.060,lands:5,claim:72,coalition:79,coalLands:2,trust:74,jealousy:10,drift:2},veteran:{name:'Veteran',army:1.12,rival:1.17,aim:0.046,lands:6,claim:80,coalition:84,coalLands:3,trust:80,jealousy:13,drift:3}};
+const RIVAL_PAIRS={varen:'rookmere',rookmere:'varen',morveth:'selwyn',selwyn:'morveth'};
+const PROFILES={warrior:{name:'The Warrior',gold:44,food:48,army:54,legit:26,trust:0},diplomat:{name:'The Diplomat',gold:56,food:48,army:42,legit:30,trust:6},steward:{name:'The Steward',gold:50,food:68,army:44,legit:26,trust:1}};
+let state=null,view='title',selected='greywatch',viewData={},handlers=[],toastTimer,aimRAF=0,aimEpoch=0;
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+function rnd(){state.rng=(Math.imul(state.rng,1664525)+1013904223)>>>0;return state.rng/4294967296}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+const owner=id=>state.owners[id];
+const active=o=>o.status==='active';
+const owned=()=>REGIONS.filter(r=>owner(r.id)==='you');
+const allies=id=>state.oaths.some(o=>o.house===id&&(o.status==='active'||o.status==='honored'));
+const endorse=()=>Object.keys(HOUSES).filter(id=>state.oaths.some(o=>o.house===id&&o.status==='honored')&&state.relations[id]>=difficulty().trust&&REGIONS.some(r=>owner(r.id)===id));
+const difficulty=()=>DIFFICULTY[state?.difficulty||'classic'];
+const armyLimit=()=>60+owned().length*14;
+const goals=()=>({military:owner('crownspire')==='you'&&state.legit>=difficulty().claim&&owned().length>=difficulty().lands&&!(state.occupation.crownspire>0)&&!state.oaths.some(active),diplomatic:endorse().length>=3&&state.legit>=difficulty().coalition&&owned().length>=difficulty().coalLands&&!state.oaths.some(active)});
+const goalText=()=> 'Conquest: Crownspire pacified, '+difficulty().lands+' territories, '+difficulty().claim+'% claim. Coalition: 3 endorsements, '+difficulty().coalLands+' territories, '+difficulty().coalition+'% claim. Resolve all standing oaths before coronation.';
+const winter=()=>state.month>=11;
+const trustLabel=n=>n>=75?'Loyal':n>=58?'Friendly':n>=40?'Wary':n>=20?'Hostile':'Vengeful';
+function adjust(k,n){state[k]=Math.max(0,state[k]+n);if(k==='legit')state.legit=clamp(state.legit,0,100)}
+function relation(id,n){state.relations[id]=clamp(state.relations[id]+n,0,100)}
+function income(){let inc=owned().reduce((a,r)=>{let factor=state.occupation[r.id]>0?.5:1;return{gold:a.gold+Math.floor(r.gold*factor),food:a.food+Math.floor(r.food*factor)}},{gold:0,food:0});if(winter())inc.food=Math.floor(inc.food*.72);return inc}
+function upkeep(){return 4+Math.ceil(state.army/9)+owned().length*2+owned().filter(r=>state.occupation[r.id]>0).length+(winter()?5:0)}
+function goldUpkeep(){return Math.ceil(state.army/19)+owned().reduce((n,r)=>n+(r.village?2:3),0)+owned().filter(r=>state.occupation[r.id]>0).length}
+function defend(id){let r=regionBy(id),o=owner(id),reserve=HOUSES[o]?Math.round(state.rivals[o].army*(r.village?.12:.23)):0;return Math.max(6,Math.round(r.garrison*difficulty().army)+(state.forts[id]||0)-(state.damage[id]||0)+reserve)}
+function adjacent(id){return regionBy(id).neighbors.some(n=>owner(n)==='you')}
+function allowed(){return state&&!state.ended&&state.orders>0}
+function log(text,type='neutral'){state.log.push({month:state.month,text,type})}
+function newGame(seed=20270101,profile='warrior',diff='classic'){let p=PROFILES[profile]||PROFILES.warrior;state={version:3,month:1,orders:3,gold:p.gold,food:p.food,army:p.army,legit:p.legit,profile,difficulty:diff,owners:Object.fromEntries(REGIONS.map(r=>[r.id,r.owner])),relations:Object.fromEntries(Object.entries(HOUSES).map(([id,h])=>[id,clamp(h.start+p.trust,0,100)])),rivals:Object.fromEntries(Object.keys(HOUSES).map((id,i)=>[id,{army:[48,56,45,44][i],gold:32,won:0}])),oaths:[],forts:{},damage:{},occupation:{},threat:null,log:[],won:0,lost:0,archeryWins:0,lastTournament:-4,monthActions:{},pendingEvent:null,tournament:null,seed,rng:seed>>>0,ended:false,battle:null};selected='greywatch';log('The old king is dead. '+p.name+' inherits Greywatch and a contested claim.');go('intro')}
+function saveGame(){if(!state||state.ended||view==='title'||view==='choose'||state.battle?.busy||view==='help'||view==='restart')return;try{let saveView=state.battle?'battle':state.tournament?'tournament':view==='month'?'month':state.pendingEvent?'event':['intro','ending'].includes(view)?view:'map';localStorage.setItem(SAVE_KEY,JSON.stringify({state,selected,view:saveView,data:saveView===view?viewData:{}}))}catch{}}
+function readSave(){try{let x=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');return x?.state?.version===3&&!x.state.ended?x:null}catch{return null}}
+function continueGame(){let x=readSave();if(!x)return;state=x.state;selected=x.selected||'greywatch';if(state.battle)state.battle.busy=false;go(x.view||'map',x.data||{})}
+function finishSave(){try{localStorage.removeItem(SAVE_KEY)}catch{}}
+function campaignSetup(){go('choose',{diff:'classic'})}
+function chooseScene(){let d=viewData.diff||'classic',keys=Object.keys(DIFFICULTY),difficultyIndex=keys.indexOf(d);
+ let choices=[cmd('Warrior · strength',()=>newGame(Date.now()>>>0,'warrior',d),{icon:4,cls:'primary',title:'54 soldiers, 44 gold, 48 supplies, 26 claim'}),cmd('Diplomat · persuasion',()=>newGame(Date.now()>>>0,'diplomat',d),{icon:6,title:'42 soldiers, 56 gold, 48 supplies, 30 claim and higher trust'}),cmd('Steward · provisions',()=>newGame(Date.now()>>>0,'steward',d),{icon:5,title:'44 soldiers, 50 gold, 68 supplies, 26 claim'})];
+ $('scene').innerHTML='<div class="court-caption">Choose the legacy of your house</div><div class="banner-table">'+buttons(choices)+'</div>';
+ setDialog('The realm calls for a ruler','Choose the helmet of the <strong>Warrior</strong>, the royal seal of the <strong>Diplomat</strong>, or the grain sack of the <strong>Steward</strong>.','Challenge: '+DIFFICULTY[d].name+' · '+(d==='story'?'Gentler opponents and combat hints.':d==='veteran'?'Stronger opponents and stricter claims.':'Balanced warfare and diplomacy.'),[cmd('Change challenge',()=>go('choose',{diff:keys[(difficultyIndex+1)%keys.length]}),{icon:false}),cmd('Return to title',()=>go('title'),{icon:false,cls:'back'})])
+}
+function toast(s){let t=$('notification');t.textContent=s;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2800)}
+function go(v,data={}){view=v;viewData=data;render(true)}
+function cmd(label,fn,opts={}){return{label,fn,...opts}}
+function itemFor(label){let l=label.toLowerCase();if(/advance time|pass the month/.test(l))return 3;if(/coronation|claim crown|accept the crown/.test(l))return 15;if(/march|siege|advance|sound the advance/.test(l))return 0;if(/enter castle|return to court|^court$/.test(l))return 1;if(/oaths|oath ledger|consult oaths|read chronicle|close book/.test(l))return 2;if(/pass the month|advance time|stay this month/.test(l))return 3;if(/recruit/.test(l))return 4;if(/supplies|buy |stockpile|welcome/.test(l))return 5;if(/seal the oath|hold council|council|restore order/.test(l))return 6;if(/levy|sell|arbitrate/.test(l))return 7;if(/tournament|loose arrow/.test(l))return 8;if(/map|return to the realm|ride to greywatch|withdraw|retreat/.test(l))return 9;if(/send gift|gift/.test(l))return 10;if(/seek audience|counteroffer|original terms|extend/.test(l))return 11;if(/fortif|shield wall/.test(l))return 12;if(/flank/.test(l))return 13;if(/^advance$|begin your reign/.test(l))return 14;if(/claim crown|coronation|accept the crown|face the coronation/.test(l))return 15;return -1}
+function propIcon(index){return '<span aria-hidden="true" class="prop-icon" style="--px:'+((index%4)/3*100)+'%;--py:'+(Math.floor(index/4)/3*100)+'%"></span>'}
+function buttons(list){return list.map((x,i)=>{if(x.spacer)return'<span class="spacer"></span>';let id=handlers.length;handlers.push(x.fn);let idx=x.icon===false?-1:Number.isInteger(x.icon)?x.icon:itemFor(x.label),prop=idx>=0&&!['ledger','help','restart','break','ending'].includes(view);return '<button class="command '+(prop?'prop-command':'speech-command')+' '+(x.cls||'')+'" data-act="'+id+'" '+(x.disabled?'disabled':'')+(x.title?' title="'+esc(x.title)+'"':'')+'>'+ (prop?propIcon(idx)+'<span class="prop-label">'+esc(x.label)+'</span>':esc(x.label))+'</button>'}).join('')}
+function wire(){document.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{if(!b.disabled){let fn=handlers[Number(b.dataset.act)];if(fn)fn()}})}
+function setDialog(heading,line,note,actions){let d=$('dialogue');d.classList.remove('hide');d.innerHTML='<h2 class="heading">'+esc(heading)+'</h2><div class="line">'+line+'</div>'+(note?'<div class="note">'+note+'</div>':'')+'<div class="actions">'+buttons(actions)+'</div>'}
+function paper(title,content){return '<div class="paper"><h2>'+esc(title)+'</h2>'+content+'</div>'}
+function showHud(){if(!state||view==='title'||view==='intro'||view==='choose'){ $('hud').classList.add('hide');return }$('hud').classList.remove('hide');$('hud').innerHTML='<div class="month">'+seasons[state.month-1]+' · '+state.month+'/'+TOTAL+'</div><div class="resources"><span class="resource"><span aria-hidden="true" class="hud-icon" style="--px:100%;--py:33.3333%"></span>Gold <b>'+state.gold+'</b></span><span class="resource"><span aria-hidden="true" class="hud-icon" style="--px:0%;--py:33.3333%"></span>Army <b>'+(state.battle?state.battle.ours:state.army)+'</b></span><span class="resource"><span aria-hidden="true" class="hud-icon" style="--px:33.3333%;--py:33.3333%"></span>Supplies <b>'+state.food+'</b></span><span class="resource"><span aria-hidden="true" class="hud-icon" style="--px:100%;--py:100%"></span>Claim <b>'+state.legit+'%</b></span></div><div class="orders" title="Royal orders remaining">'+('◆'.repeat(state.orders)+'◇'.repeat(3-state.orders))+'</div><div class="util"><button class="utility" data-act="'+handlers.length+'" title="Help" '+((view==='battle'||view==='tournament'||view==='event')?'disabled':'')+'>?</button><button class="utility" data-act="'+(handlers.length+1)+'" title="Full screen">⛶</button></div>';handlers.push(()=>go('help',{back:view,data:viewData}),toggleFull)}
+async function toggleFull(){try{if(document.fullscreenElement){await document.exitFullscreen()}else if($('game').requestFullscreen){await $('game').requestFullscreen()}else toast('Use your browser’s full-screen or landscape mode.')}catch{toast('Full-screen mode unavailable in this browser.')}}
+function render(fade=false){handlers=[];$('game').dataset.view=view;$('scene').innerHTML='';$('dialogue').classList.add('hide');let art='court';
+ if(view==='title'||view==='intro' )art='title';else if(view==='choose')art='court';else if(view==='map')art='map';else if(view==='parley')art=viewData.house;else if(view==='battle'||view==='battleResult')art='battle';else if(view==='help'&&!state)art='title';else if(view==='tournament')art='tournament';else if(view==='event')art='village';else if(view==='ending'||view==='crownConfirm')art='coronation';
+ $('art').className='art '+art+(fade?' fade':'');showHud();
+ if(view==='title'){showTitle()}
+ else if(view==='choose')chooseScene()
+ else if(view==='event')eventScene()
+ else if(view==='tournament')tournamentScene()
+ else if(view==='intro')intro()
+ else if(view==='map')mapScene()
+ else if(view==='court')courtScene()
+ else if(view==='parley')parleyScene()
+ else if(view==='ledger')ledgerScene()
+ else if(view==='break')breakScene()
+ else if(view==='battlePrep')battlePrep()
+ else if(view==='battle')battleScene()
+ else if(view==='battleResult')battleResult()
+ else if(view==='endConfirm')endConfirm()
+ else if(view==='crownConfirm')crownConfirm()
+ else if(view==='month')monthScene()
+ else if(view==='ending')endingScene()
+ else if(view==='help')helpScene()
+ else if(view==='restart')restartScene()
+ wire();
+ if(view==='battle')drawUnits();
+ if(view==='tournament')animateAim();
+ else cancelAnimationFrame(aimRAF);
+ saveGame();
+}
+function showTitle(){let startId=handlers.length;handlers.push(campaignSetup);let helpId=handlers.length;handlers.push(()=>go('help',{back:'title'}));let continueId=handlers.length;handlers.push(continueGame);$('scene').innerHTML='<div class="title-screen fade"><div class="brand">Kaldrivon presents</div><h1><small>The</small>CROWN<em>YOU OWE</em></h1><div class="subtitle">Every promise is a weapon.</div><div class="title-buttons">'+(readSave()?'<button class="start" data-act="'+continueId+'">Continue your reign</button>':'')+'<button class="start" data-act="'+startId+'">Begin your reign</button><button class="bare" data-act="'+helpId+'">How to play</button></div></div>'}
+function intro(){setDialog('The throne stands empty','The old king has fallen. Your banner flies over Greywatch, but four noble houses seek the throne. Before a year ends, win their allegiance or seize the capital by force.',goalText(),[cmd('Ride to Greywatch',()=>go('map'),{cls:'primary'})])}
+function mapScene(){
+ let html='<div class="map-frame" aria-label="Realm of Veyrath">';
+ REGIONS.forEach(r=>{const o=owner(r.id),i=handlers.length;handlers.push(()=>{selected=r.id;render()});html+='<button class="map-mark '+(selected===r.id?'selected ':'')+(r.village?'village ':'')+(state.threat?.target===r.id?'threatened':'')+'" style="left:'+r.pos[0]+'%;top:'+r.pos[1]+'%;--owner:'+OWNERS[o].color+'" data-act="'+i+'" aria-label="'+r.name+', '+OWNERS[o].name+'" aria-pressed="'+(selected===r.id)+'"><span class="flag">'+OWNERS[o].flag+'</span><span class="place">'+r.name+'</span></button>'});
+ html+='</div><div class="map-caption">The realm of Veyrath</div><div class="map-key">'+Object.entries(OWNERS).map(([id,x])=>'<span style="--owner:'+x.color+'"><i></i>'+x.short+'</span>').join('')+'</div>';$('scene').innerHTML=html;
+ const r=regionBy(selected),o=owner(r.id),isYou=o==='you',adj=adjacent(r.id),actions=[];
+ if(isYou){actions.push(cmd('Enter castle',()=>go('court'),{cls:'primary'}),cmd(state.forts[r.id]?'Fortified':'Fortify · 15 gold',()=>fortify(r.id),{disabled:!allowed()||state.gold<15||!!state.forts[r.id]}));if(state.occupation[r.id]>0)actions.push(cmd('Restore order · 12g',()=>pacify(r.id),{disabled:!allowed()||state.gold<12,cls:'primary'}))}
+ else{actions.push(cmd('Lay siege',()=>go('battlePrep',{region:r.id}),{cls:'primary',disabled:!allowed()||!adj||state.army<1||state.food<siegeCost(r.id),title:!adj?'Conquer adjacent land first':''}));if(HOUSES[o])actions.push(cmd('Seek audience',()=>go('parley',{house:o,alt:false}),{disabled:state.ended}))}
+ if(!isYou)actions.push(cmd('Return to court',()=>go('court'),{cls:'back'}));
+ actions.push(cmd('Oaths',()=>go('ledger',{back:'map'})));if(state.month>=9&&(goals().military||goals().diplomatic)&&state.month<TOTAL)actions.push(cmd('Claim crown',()=>go('crownConfirm'),{cls:'primary'}));actions.push({spacer:true},cmd(state.month===TOTAL?'Coronation':'Pass the month',()=>go('endConfirm'),{cls:'primary',disabled:state.ended}));
+ const note=(isYou?'<strong>Your territory</strong> · ':esc(OWNERS[o].name)+' · ')+esc(r.type)+' · '+(isYou?'Garrison ':'Defenders ')+defend(r.id)+' · +'+(state.occupation[r.id]>0&&isYou?Math.floor(r.gold*.5):r.gold)+' gold / +'+(state.occupation[r.id]>0&&isYou?Math.floor(r.food*.5):r.food)+' supplies each month'+(state.occupation[r.id]>0&&isYou?' · Occupied (half income)':'')+(!isYou&&!adj?' · <strong>Not adjacent</strong>':'');
+ setDialog(r.name,esc(r.desc),note+' · '+owned().length+'/'+difficulty().lands+' lands · '+endorse().length+'/3 supporters'+(state.threat?' · <strong>Threat: '+esc(OWNERS[state.threat.house].short)+' marches on '+esc(regionBy(state.threat.target).name)+'</strong>':''),actions)
+}
+function pacify(id){if(!allowed()||state.gold<12||owner(id)!=='you'||!(state.occupation[id]>0))return;state.orders--;adjust('gold',-12);state.occupation[id]=0;adjust('legit',3);log('Order is restored at '+regionBy(id).name+'. Full income resumes.','good');render();toast('Local order restored. +3 claim.')}
+function fortify(id){if(!allowed()||state.gold<15||owner(id)!=='you'||state.forts[id])return;state.orders--;adjust('gold',-15);adjust('legit',2);state.forts[id]=18;log(regionBy(id).name+' is reinforced. +2 claim.','good');render();toast('Fortifications complete. Garrison +18.')}
+function courtScene(){
+ let activeN=state.oaths.filter(active).length,props=[
+ cmd('Recruit · 20g',()=>courtOrder('recruit'),{icon:4,disabled:!allowed()||state.gold<20||state.food<4||state.army>=armyLimit(),title:'20 gold and 4 supplies for up to 16 soldiers'}),
+ cmd('Provisions · 15g',()=>courtOrder('supply'),{icon:5,disabled:!allowed()||state.gold<15,title:'Purchase 28 supplies'}),
+ cmd('Council · 14g',()=>courtOrder('council'),{icon:6,disabled:!allowed()||state.gold<14||state.monthActions.council,title:'Gain 5 claim'}),
+ cmd('Levy · +16g',()=>courtOrder('tax'),{icon:7,disabled:!allowed()||state.monthActions.tax,title:'Lose 6 claim'}),
+ cmd('Tournament',()=>startTournament(),{icon:8,disabled:!allowed()||state.gold<8||state.month-state.lastTournament<3,title:'8 gold; compete with three arrows'})];
+ let html='<div class="court-caption">Greywatch · Great hall</div><div class="envoys" aria-label="Summon a noble envoy">';
+ Object.entries(HOUSES).forEach(([id,h])=>{const i=handlers.length;handlers.push(()=>go('parley',{house:id,alt:false}));html+='<button class="envoy" style="--seal:'+OWNERS[id].color+'" data-act="'+i+'" aria-label="Summon '+esc(OWNERS[id].name)+'"><span class="wax" data-letter="'+OWNERS[id].flag+'"></span><span>'+esc(OWNERS[id].name)+'</span></button>'});
+ $('scene').innerHTML=html+'</div><div class="court-table" aria-label="Objects on the war table">'+buttons(props)+'</div>';
+ setDialog('The great hall','Your steward awaits your orders. Select an object on the war table, or summon a noble with their sealed writ.','Recruit up to 16; provisions +28; council +5 claim; levy −6 claim. An archery tournament can be entered every third month.',[cmd('Oaths'+(activeN?' ('+activeN+')':''),()=>go('ledger',{back:'court'}),{icon:2}),{spacer:true},cmd('Return to the map',()=>go('map'),{icon:9,cls:'primary'})])
+}
+function courtOrder(k){if(!allowed())return;let text='';
+ if(k==='recruit'&&state.gold>=20&&state.food>=4&&state.army<armyLimit()){let n=Math.min(16,armyLimit()-state.army);adjust('gold',-20);adjust('food',-4);adjust('army',n);text=n+' soldiers swear service to your banner.'}
+ else if(k==='supply'&&state.gold>=15){adjust('gold',-15);adjust('food',28);text='Merchants deliver 28 supplies.'}
+ else if(k==='council'&&state.gold>=14&&!state.monthActions.council){state.monthActions.council=true;adjust('gold',-14);adjust('legit',5);text='Your council affirms the claim. +5 legitimacy.'}
+ else if(k==='tax'&&!state.monthActions.tax){state.monthActions.tax=true;adjust('gold',16);adjust('legit',-6);text='The levy fills your purse; the people resent it. −6 legitimacy.'}
+ else return;state.orders--;log(text,k==='tax'?'bad':'good');render();toast(text)
+}
+function parleyScene(){let id=viewData.house,h=HOUSES[id],o=state.oaths.find(o=>o.house===id),alt=!!viewData.alt,offer=h.terms[alt?1:0],due=Math.min(TOTAL,state.month+3),hasLand=REGIONS.some(r=>owner(r.id)===id);
+ let q=o?o.status==='honored'?'Your word was true. My house remembers.':o.status==='broken'?'You have broken faith. Do not ask me to trust you again.':'We have an agreement, my lord. I expect you to honor it.':h.quote;
+ $('scene').innerHTML='<div class="negotiation"><div class="house-name">'+esc(OWNERS[id].name)+'</div><blockquote>“'+esc(q)+'”</blockquote><div class="trust">'+esc(trustLabel(state.relations[id]))+' · '+state.relations[id]+' trust · '+state.rivals[id].army+' troops · Needs '+difficulty().trust+' trust for endorsement'+(endorse().includes(id)?' · Endorses your claim':'')+'</div></div>';
+ let acts=[cmd('Send gift · 12g',()=>sendGift(id),{disabled:!allowed()||state.gold<12||state.monthActions['gift_'+id]||!hasLand}),cmd('Return to map',()=>go('map'),{cls:'back'}),cmd('Court',()=>go('court'),{cls:'back'})],line,note;
+ if(o){line=esc(o.desc)+'. <strong>'+ (o.status==='active'?'Due by end of month '+o.due:o.status==='honored'?'Oath fulfilled':'Oath broken')+'</strong>';note=o.status==='active'?'You may honor the promise in your oath ledger.':o.status==='honored'?'A fulfilled oath and sufficient trust may win a noble endorsement.':'A broken oath destroys trust and damages your claim.';acts.unshift(cmd('Oath ledger',()=>go('ledger',{back:'parley',house:id})))}
+ else if(!hasLand){line='This house has lost its estates and cannot support your claim.';note='No further offers are available.'}
+ else{line='<strong>Offer:</strong> '+esc(offer.label)+' now. <strong>Your oath:</strong> '+esc(offer.desc)+' by the end of month '+due+'.';note='One royal order to seal the oath. Honor brings +9 claim; betrayal costs −19. Rivals resent your new alliances.';acts.unshift(cmd('Seal the oath',()=>signOath(id,alt),{icon:6,cls:'primary',disabled:!allowed()||state.relations[id]<25}),cmd(alt?'Original terms':'Counteroffer',()=>go('parley',{house:id,alt:!alt})));}
+ setDialog(h.leader,line,note,acts)
+}
+function signOath(id,alt){if(!allowed()||state.relations[id]<25||state.oaths.some(o=>o.house===id)||!REGIONS.some(r=>owner(r.id)===id))return;let offer=HOUSES[id].terms[alt?1:0],due=Math.min(TOTAL,state.month+3);state.orders--;Object.entries(offer.gain).forEach(([k,v])=>adjust(k,v));state.oaths.push({...offer,house:id,due,status:'active'});relation(id,10);relation(RIVAL_PAIRS[id],-difficulty().jealousy);log('Oath sworn to '+OWNERS[id].name+'. Received '+offer.label+'. '+offer.desc+' by month '+due+'.','good');render();toast('The wax seal is set. Your oath binds you.')}
+function canFulfill(o){return o.kind==='gold'||o.kind==='food'?state[o.kind]>=o.amount:o.kind==='land'?owner(o.region)==='you':o.kind==='claim'?state.legit>=o.amount:false}
+function sendGift(id){if(!allowed()||state.gold<12||state.monthActions['gift_'+id])return;state.orders--;state.monthActions['gift_'+id]=true;adjust('gold',-12);relation(id,12);let o=state.oaths.find(x=>x.house===id);if(o)o.lastAudience=state.month;log('Your gift improves relations with '+OWNERS[id].name+'.','good');render();toast('Trust +12.')}
+function extendOath(i){let o=state.oaths[i];if(!allowed()||state.gold<12||!active(o)||o.extended||o.due>=TOTAL||state.relations[o.house]<35)return;state.orders--;adjust('gold',-12);o.extended=true;o.due=Math.min(TOTAL,o.due+2);relation(o.house,-3);log(OWNERS[o.house].name+' grants an extension to month '+o.due+'.');render();toast('Deadline extended; trust −3.')}
+function honor(o){o.status='honored';o.honoredMonth=state.month;o.lastAudience=state.month;relation(o.house,24);relation(RIVAL_PAIRS[o.house],-Math.ceil(difficulty().jealousy/2));adjust('legit',9);log(OWNERS[o.house].name+' witnesses your fulfilled oath. +9 legitimacy.','good')}
+function fulfill(i){let o=state.oaths[i];if(!o||!active(o)||!canFulfill(o)||state.ended)return;if(o.kind==='land'){state.owners[o.region]=o.house;log(regionBy(o.region).name+' is transferred to '+OWNERS[o.house].name+'.')}else if(o.kind==='gold'||o.kind==='food')adjust(o.kind,-o.amount);honor(o);render();toast('You kept your word. +9 claim.')}
+function breach(o,why){if(!active(o))return;o.status='broken';relation(o.house,-45);adjust('legit',-19);let loss=Math.min(state.army,Math.ceil((o.gain.army||0)*.55));adjust('army',-loss);Object.keys(HOUSES).filter(id=>id!==o.house).forEach(id=>relation(id,-8));log(OWNERS[o.house].name+' condemns your broken oath: '+why+'. −19 legitimacy'+(loss?', '+loss+' soldiers leave':'')+'.','bad')}
+function ledgerScene(){let b=viewData.back||'map',id=viewData.house,content='';
+ if(!state.oaths.length)content='<p>No seals adorn these pages. Seek an audience with a noble to make your first oath.</p>';
+ state.oaths.forEach((o,i)=>{content+='<div class="entry"><div><strong>'+esc(OWNERS[o.house].name)+'</strong><br>'+esc(o.desc)+'. <span class="seal">'+(active(o)?'Due M'+o.due:o.status)+'</span></div><div>';
+ if(active(o)&&!state.ended){if(o.kind!=='truce')content+=buttons([cmd('Fulfill',()=>fulfill(i),{disabled:!canFulfill(o),cls:'primary'})]);else content+='<span class="muted">Truce resolves at deadline</span> ';if(o.due<TOTAL&&!o.extended)content+=buttons([cmd('Extend · 12g',()=>extendOath(i),{disabled:!allowed()||state.gold<12||state.relations[o.house]<35})]);content+=buttons([cmd('Break',()=>go('break',{idx:i,back:b,house:id}),{cls:'danger'})])}content+='</div></div>'});
+ content+='<h3>Claim to the crown</h3><p>'+esc(goalText())+' Endorsements require a fulfilled oath, '+difficulty().trust+' trust, and surviving lands. Competing houses resent new alliances; neglected alliances lose trust.</p><p><strong>Current:</strong> '+state.legit+'% legitimacy · '+endorse().length+'/3 endorsements · '+owned().length+'/'+difficulty().lands+' territories · '+(owner('crownspire')==='you'?'Crownspire held':'Crownspire not held')+'.</p><h3>Chronicle</h3>'+state.log.slice().reverse().map(l=>'<div class="chronicle-line '+(l.type==='good'?'good':l.type==='bad'?'bad':'')+'"><small>Month '+l.month+'</small> · '+esc(l.text)+'</div>').join('');
+ $('scene').innerHTML=paper('The book of oaths',content);setDialog('Your word is your bond','An oath kept is remembered. An oath broken may bring war to your doorstep.','Promises must be fulfilled before passing their final month.',[cmd('Close book',()=>go(b,b==='parley'?{house:id,alt:false}:{}),{cls:'primary'}),cmd('New reign',()=>go('restart'),{cls:'back'})])
+}
+function breakScene(){let o=state.oaths[viewData.idx],opts={back:viewData.back,house:viewData.house};$('scene').innerHTML=paper('Break the seal?','<p>'+esc(o.desc)+'.</p><p class="bad">You will lose 19 legitimacy. The betrayed house may recall soldiers, expose your dishonor and raid your lands.</p>');setDialog('Betray '+OWNERS[o.house].name+'?','Your steward places the oath upon the table.','This cannot be undone.',[cmd('Keep your promise',()=>go('ledger',opts),{cls:'primary'}),cmd('Break the seal',()=>{breach(o,'you renounced the agreement');go('ledger',opts)},{cls:'danger'})])}
+function battlePrep(){let r=regionBy(viewData.region),o=owner(r.id),tr=state.oaths.find(x=>x.house===o&&active(x)&&x.kind==='truce');$('scene').innerHTML='<div class="court-caption">War council · '+esc(r.name)+'</div>';setDialog('March against '+r.name,'Your army numbers <strong>'+state.army+'</strong> against '+defend(r.id)+' defenders. The advance requires '+siegeCost(r.id)+' supplies and one royal order.',tr?'This attack will break your non-aggression oath. Some soldiers will withdraw before battle.':allies(o)?'Attacking an ally damages trust and may cost its endorsement.':'Read the enemy formation and issue four decisive battlefield commands.',[cmd('Sound the advance',()=>startBattle(r.id),{cls:'primary',disabled:!allowed()||!adjacent(r.id)||o==='you'||state.food<siegeCost(r.id)||state.army<1}),cmd('Withdraw',()=>go('map'),{cls:'back'})])}
+const ENEMY_STANCES=[
+ {id:'charge',text:'Enemy cavalry levels its lances.',hint:'A shield wall can stop a charge.',counter:'hold'},
+ {id:'walls',text:'The enemy braces behind a shield wall.',hint:'A flank can break a rigid formation.',counter:'flank'},
+ {id:'archers',text:'Enemy archers draw back their bows.',hint:'A swift advance can close the gap.',counter:'advance'}
+];
+function siegeCost(id){return (regionBy(id).terrain==='castle'?17:regionBy(id).terrain==='mountain'?13:10)+(state.monthActions.assaults||0)*4}
+function startBattle(id){if(!allowed()||!adjacent(id)||owner(id)==='you'||state.food<siegeCost(id)||state.army<1)return;
+ let o=owner(id);state.orders--;adjust('food',-siegeCost(id));state.monthActions.assaults=(state.monthActions.assaults||0)+1;
+ if(HOUSES[o]){let tr=state.oaths.find(x=>x.house===o&&active(x)&&x.kind==='truce');if(tr)breach(tr,'you attacked protected territory');else{let a=allies(o);relation(o,a?-45:-25);if(a){adjust('legit',-9);state.oaths.filter(x=>x.house===o&&x.status==='honored').forEach(x=>x.status='broken');log('Your assault severs diplomatic ties with '+OWNERS[o].name+'.','bad')}}}
+ if(state.army===0){resolveBattle(false,id,0,0,'No soldiers remained after the oath was broken.');return}
+ // Three playable clashes. Soldier losses and morale reflect command matchups, terrain, and army strength.
+ let enemy=defend(id);state.battle={id,round:1,maxRounds:4,ours:state.army,startOurs:state.army,enemy,startEnemy:enemy,morale:50,enemyMorale:50,stance:ENEMY_STANCES[Math.floor(rnd()*3)].id,report:'Your banners move into position.',busy:false,history:[]};go('battle')
+}
+let battleAnim=0,unitRAF=0;
+function doClash(action){let b=state.battle;if(view!=='battle'||!b||b.busy||!['hold','flank','advance'].includes(action))return;
+ let s=ENEMY_STANCES.find(s=>s.id===b.stance),good=action===s.counter;
+ // Each clash is meaningful: correct command makes a weaker army competitive.
+ let neutral=(s.id==='charge'&&action==='flank')||(s.id==='walls'&&action==='hold')||(s.id==='archers'&&action==='flank');
+ let efficiency=good?1.13:neutral?.83:.55,enemyEfficiency=good?.71:neutral?.95:1.23;
+ let terrain=regionBy(b.id).terrain;if(action==='flank'&&(terrain==='mountain'||terrain==='castle'))efficiency*=.88;
+ let hit=Math.min(b.enemy,Math.max(1,Math.round(b.ours*.145*efficiency+(rnd()-.5)*2)));
+ let loss=Math.min(b.ours,Math.max(1,Math.round(b.enemy*.15*enemyEfficiency*(terrain==='castle'||terrain==='mountain'?1.08:1)+(rnd()-.5)*2)));
+ b.enemy-=hit;b.ours-=loss;b.morale=clamp(b.morale+(good?9:neutral?1:-11),0,100);b.enemyMorale=clamp(b.enemyMorale+(good?-9:neutral?-1:10),0,100);
+ b.report=(good?'Your maneuver works!':neutral?'The lines grind against one another.':'The enemy counters your order.')+' '+hit+' defenders fall; '+loss+' of your soldiers are lost.';b.history.push({action,good,hit,loss});
+ b.busy=true;battleAnim=performance.now();render();battleAnim=performance.now();drawUnits();
+ setTimeout(()=>{if(view!=='battle'||state.battle!==b)return;b.busy=false;
+ if(b.ours<=0||b.enemy<=0||b.round>=b.maxRounds){let win=b.ours>0&&(b.enemy<=0||(b.ours*(.82+b.morale/100)>b.enemy*(1.03+b.enemyMorale/100)));resolveBattle(win,b.id,b.startOurs,b.ours,b.report);return}
+ b.round++;let list=ENEMY_STANCES.filter(x=>x.id!==b.stance);b.stance=list[Math.floor(rnd()*list.length)].id;render();
+ },680)
+}
+function retreat(){let b=state.battle;if(!b||b.busy)return;let remaining=Math.max(0,b.ours-3);resolveBattle(false,b.id,b.startOurs,remaining,'Your forces withdraw before the walls.')}
+function battleScene(){let b=state.battle;if(!b)return go('map');let s=ENEMY_STANCES.find(x=>x.id===b.stance);
+ $('scene').innerHTML='<div class="combat-display"><div class="formation">Your host<br><strong>'+b.ours+'</strong><div class="meter"><span style="width:'+(b.ours/b.startOurs*100)+'%"></span></div></div><div class="formation">The defenders<br><strong>'+b.enemy+'</strong><div class="meter"><span style="width:'+(b.enemy/b.startEnemy*100)+'%"></span></div></div></div><div class="battle-center"><div class="round">Clash '+b.round+' of '+b.maxRounds+'</div><div class="telegraph">'+esc(s.text)+'</div></div><canvas id="units" class="battle-canvas" width="640" height="115" aria-hidden="true"></canvas>';
+ setDialog('Battle for '+regionBy(b.id).name,esc(b.report),b.busy?'The formations clash…':state.difficulty==='story'?esc(s.hint):'Choose the formation that best counters the enemy.',[
+ cmd('Shield wall',()=>doClash('hold'),{icon:12,disabled:b.busy}),cmd('Flank',()=>doClash('flank'),{icon:13,disabled:b.busy}),cmd('Advance',()=>doClash('advance'),{icon:0,disabled:b.busy,cls:'primary'}),{spacer:true},cmd('Retreat',retreat,{disabled:b.busy,cls:'back'})])
+}
+// Small hand-drawn pixel unit silhouettes animated over the cinematic background.
+function drawUnits(){cancelAnimationFrame(unitRAF);let cv=$('units');if(!cv||view!=='battle')return;let c=cv.getContext('2d'),b=state.battle;if(!c||!b)return;
+ function unit(x,y,col,dir,phase){let step=Math.round(Math.sin(phase)*1.5);c.fillStyle='#0b1319a0';c.fillRect(x-5,y+2,13,3);c.fillStyle='#24211b';c.fillRect(x+1,y-7,3,9+step);c.fillRect(x+6,y-7,3,9-step);c.fillStyle=col;c.fillRect(x,y-17,10,11);c.fillStyle='#bfc4b7';c.fillRect(x+2,y-22,7,6);c.fillStyle='#444d50';c.fillRect(x+2,y-22,7,2);c.fillStyle='#d7b878';c.fillRect(x+3,y-16,4,6);c.fillStyle='#b8b6a1';let sx=x+(dir===1?11:-4);c.fillRect(sx,y-25,1,19);c.fillStyle=col;c.fillRect(sx+dir,y-24,4,6)}
+ function frame(t){if(view!=='battle'||$('units')!==cv)return;c.clearRect(0,0,640,115);let anim=b.busy?Math.min(1,(t-battleAnim)/650):0,phase=b.busy?Math.sin(anim*Math.PI):0,dy=b.busy?-4*Math.sin(anim*Math.PI):0;let n1=Math.max(1,Math.min(24,Math.ceil(b.ours/4))),n2=Math.max(1,Math.min(24,Math.ceil(b.enemy/4)));
+ for(let i=0;i<n1;i++){let row=Math.floor(i/8),col=i%8;unit(55+col*19+row*4+phase*65,90-row*22+dy,'#405e90',1,t/120+i)}
+ for(let i=0;i<n2;i++){let row=Math.floor(i/8),col=i%8;unit(435+col*19+row*4-phase*65,90-row*22+dy,'#9b4938',-1,t/120+i)}
+ if(b.busy&&anim>.35&&anim<.75){c.fillStyle='#e2bc79';for(let j=0;j<11;j++){c.globalAlpha=(1-Math.abs(.55-anim)*4)*.7;c.fillRect(290+(j*13)%65,54+(j*7)%32,2,2)}c.globalAlpha=1}
+ unitRAF=requestAnimationFrame(frame)}
+ unitRAF=requestAnimationFrame(frame)
+}
+function resolveBattle(win,id,startArmy,remaining,report){let b=state.battle,loss=Math.max(0,startArmy-remaining),enemyLoss=b?b.startEnemy-b.enemy:0,previous=owner(id);state.army=remaining;state.battle=null;cancelAnimationFrame(unitRAF);
+ state.damage[id]=clamp((state.damage[id]||0)+Math.floor(enemyLoss*.8),0,Math.round(regionBy(id).garrison*difficulty().army)-6);
+ if(HOUSES[previous])state.rivals[previous].army=Math.max(12,state.rivals[previous].army-Math.ceil(enemyLoss*.35));
+ if(win){state.owners[id]='you';state.forts[id]=0;state.occupation[id]=2;state.won++;state.monthActions.claimed=true;let det=Math.min(Math.max(0,state.army-8),id==='crownspire'?12:regionBy(id).village?5:8);adjust('army',-det);adjust('legit',id==='crownspire'?13:regionBy(id).village?4:6);adjust('gold',regionBy(id).village?3:6);report+=' '+det+' soldiers remain to garrison the territory.';log(regionBy(id).name+' falls. '+loss+' casualties; '+det+' assigned to the garrison. Occupation halves income for two months.','good')}else{state.lost++;adjust('legit',-4);log('Defeat at '+regionBy(id).name+'. '+loss+' soldiers lost; −4 legitimacy. Defenders remain weakened.','bad')}selected=id;go('battleResult',{id,win,loss,report})}
+function battleResult(){let {id,win,loss,report}=viewData;setDialog(win?'Victory at '+regionBy(id).name:'Defeat at '+regionBy(id).name,win?'Your banner now flies above the battlements. Restore order to collect full income.':'Your host returns battered, but the campaign is not over.',esc(report)+' · '+loss+' soldiers lost · '+state.army+' remain.',[cmd('Return to the realm',()=>go('map'),{cls:'primary'})])}
+function endConfirm(){if(state.ended)return go('ending');let due=state.oaths.filter(o=>active(o)&&o.due===state.month&&o.kind!=='truce'),text='Your steward prepares the accounts. The realm will collect income, feed the army and settle outstanding oaths.';if(due.length)text+=' <strong>Warning: '+due.map(o=>esc(OWNERS[o.house].name)).join(', ')+' will break faith when their unpaid oaths expire.</strong>';setDialog(state.month===TOTAL?'The final winter':'Let the month pass',text,state.orders?state.orders+' unused command'+(state.orders!==1?'s':'')+' will be lost.':'All royal commands have been issued.',[cmd(state.month===TOTAL?'Face the coronation':'Advance time',advance,{cls:'primary'}),cmd('Stay this month',()=>go('map'),{cls:'back'}),cmd('Consult oaths',()=>go('ledger',{back:'endConfirm'}))])}
+function ambitious(id){return !allies(id)&&((owner('crownspire')==='you'&&state.month>=5)||(owned().length>=3&&state.month>=5))&&state.relations[id]<65}
+function rivalMove(messages){
+ // Each realm recruits from its holdings and pursues opportunities based on morale, geography and personality.
+ const ids=Object.keys(HOUSES).filter(id=>REGIONS.some(r=>owner(r.id)===id));
+ for(let id of ids){let rr=state.rivals[id],hold=REGIONS.filter(r=>owner(r.id)===id);rr.gold=Math.min(100,rr.gold+hold.reduce((n,r)=>n+r.gold,0)-3);let recruits=rr.gold>=10?Math.min(8,3+hold.length*2):1;rr.gold=Math.max(0,rr.gold-2*recruits);rr.army=Math.min(65+hold.length*14,rr.army+recruits)}
+ if(!ids.length||state.month===1)return;
+ // First resolve a visible threat from the prior month; diplomacy, conquest or fortification can avert it.
+ if(state.threat){let t=state.threat,r=regionBy(t.target);state.threat=null;
+ if(owner(r.id)==='you'&&(state.relations[t.house]<35||ambitious(t.house))&&!allies(t.house)&&r.neighbors.some(n=>owner(n)===t.house)){
+ let strength=Math.min(t.strength,state.rivals[t.house].army)*difficulty().rival, defense=defend(r.id)+Math.round(state.army*.42)+(owned().length===1&&state.month<7?24:0);
+ let loss=Math.min(state.army,Math.max(2,Math.round(strength*.07)));adjust('army',-loss);
+ if(strength*(.9+rnd()*.22)>defense){state.owners[r.id]=t.house;state.forts[r.id]=0;state.occupation[r.id]=0;state.damage[r.id]=Math.floor(r.garrison*.25);adjust('legit',-9);adjust('gold',-8);adjust('food',-8);state.rivals[t.house].army=Math.max(10,state.rivals[t.house].army-12);messages.push(OWNERS[t.house].name+' storms '+r.name+'. You lose the territory, '+loss+' soldiers and 9 claim.');log(messages.at(-1),'bad')}
+ else{state.rivals[t.house].army=Math.max(9,state.rivals[t.house].army-16);adjust('legit',3);messages.push('Your garrison repels '+OWNERS[t.house].name+' at '+r.name+'. +3 claim; '+loss+' soldiers lost.');log(messages.at(-1),'good')}
+ }else{messages.push('The threatened assault on '+r.name+' is abandoned.');log(messages.at(-1))}
+ }
+ let turns=state.difficulty==='veteran'&&state.month>=5?2:state.difficulty==='classic'&&state.month>=8?2:1;
+ for(let k=0;k<turns;k++){
+ let candidates=[];
+ for(let id of ids){let r=state.rivals[id],lands=REGIONS.filter(x=>owner(x.id)===id);if(!lands.length)continue;
+ for(let target of REGIONS.filter(t=>owner(t.id)!==id&&t.neighbors.some(n=>owner(n)===id))){
+ let o=owner(target.id);if(o==='you'&&state.month<3)continue;if(o==='you'&&(allies(id)||(state.relations[id]>=35&&!ambitious(id))||state.threat))continue;
+ if(target.id==='crownspire'&&state.month<5)continue;
+ if(o!=='neutral'&&o!=='you'&&state.month<5)continue;
+ let power=r.army*difficulty().rival,def=defend(target.id);
+ let score=(o==='neutral'?23:o==='you'?26+(ambitious(id)?17:0):8)+(target.id==='crownspire'?24:0)+(target.village?8:0)+(power-def)*.27+rnd()*15;
+ if(id==='varen'&&target.id==='riverford')score+=10;
+ if(id==='rookmere'&&target.id==='brinefield')score+=10;
+ if(o==='you'&&power<defend(target.id)+state.army*.32)score-=12;if(power<def*.65)score-=35;
+ candidates.push({house:id,target,score});
+ }}
+ candidates.sort((a,b)=>b.score-a.score);let c=candidates[0];if(!c||c.score<9)break;let {house,target}=c,rr=state.rivals[house],o=owner(target.id);
+ if(o==='you'){state.threat={house,target:target.id,strength:rr.army};messages.push('A scout warns that '+OWNERS[house].name+' marches toward '+target.name+' next month ('+rr.army+' soldiers).');log(messages.at(-1),'bad');continue}
+ let strength=rr.army*difficulty().rival,def=defend(target.id),win=strength*(.75+rnd()*.46)>def;
+ let casualties=Math.min(rr.army-8,Math.max(4,Math.round(def*(win?.21:.32))));rr.army=Math.max(8,rr.army-Math.max(0,casualties));state.damage[target.id]=Math.min(Math.floor(target.garrison*.65),(state.damage[target.id]||0)+Math.floor(strength*.13));
+ if(win){state.owners[target.id]=house;state.forts[target.id]=0;rr.won++;if(HOUSES[o])state.rivals[o].army=Math.max(8,state.rivals[o].army-5);messages.push(OWNERS[house].name+' takes '+target.name+(o==='neutral'?' from its independent defenders.':' from '+OWNERS[o].name+'.'));log(messages.at(-1))}
+ else if(target.id==='crownspire'||o!=='neutral'){messages.push(OWNERS[house].name+' fails to seize '+target.name+'.');log(messages.at(-1))}
+ }
+}
+function advance(){if(state.ended)return;let inc=income(),u=upkeep(),g=goldUpkeep(),messages=[];adjust('gold',inc.gold);adjust('food',inc.food);let shortage=Math.max(0,u-state.food),arrears=Math.max(0,g-state.gold);adjust('food',-u);adjust('gold',-g);
+ messages.push('The realm yields '+inc.gold+' gold and '+inc.food+' supplies. Army upkeep costs '+g+' gold and '+u+' supplies.');log(messages[0]);if(shortage||arrears){let lost=Math.min(state.army,Math.ceil(shortage*.8+arrears));adjust('army',-lost);adjust('legit',-4);messages.push(lost+' soldiers desert for want of provisions or wages. −4 claim.');log(messages.at(-1),'bad')}
+ state.oaths.filter(o=>active(o)&&o.due<=state.month).forEach(o=>{if(o.kind==='truce'){honor(o);messages.push(OWNERS[o.house].name+' honors the truce. +9 claim.')}else{breach(o,'the deadline passed without fulfillment');messages.push(OWNERS[o.house].name+' renounces your broken oath. −19 claim.')}});
+ rivalMove(messages);
+ let cooled=[];for(let o of state.oaths.filter(o=>o.status==='honored')){if(state.month-(o.lastAudience||o.honoredMonth||state.month)>=3&&state.month>=5){let was=state.relations[o.house]>=difficulty().trust;relation(o.house,-difficulty().drift);if(was&&state.relations[o.house]<difficulty().trust)cooled.push(OWNERS[o.house].name)}}if(cooled.length){messages.push(cooled.join(', ')+' withholds endorsement as old alliances cool. Visit their envoys to restore trust.');log(messages.at(-1),'bad')}
+ owned().forEach(r=>{if(state.occupation[r.id]>0){state.occupation[r.id]--;if(!state.occupation[r.id]){messages.push(r.name+' is pacified; its full income resumes.');log(messages.at(-1),'good')}}});
+ let claimant=owner('crownspire');if(HOUSES[claimant]&&!allies(claimant)&&state.month>=6&&state.legit>45&&!state.monthActions.claimed&&!state.monthActions.council){adjust('legit',-2);messages.push('The rival court at Crownspire chips away at your claim. −2 legitimacy.');log(messages.at(-1),'bad');for(let id of endorse())if(id!==claimant)relation(id,-2)}
+ // Damaged defenses slowly rebuild, allowing time to matter between sieges.
+ Object.keys(state.damage).forEach(id=>state.damage[id]=Math.max(0,state.damage[id]-3));
+ const events=[['A good harvest fills the storehouses. +8 supplies.',()=>adjust('food',8),'good'],['A wealthy pilgrim donates 7 gold.',()=>adjust('gold',7),'good'],['Storms spoil 6 supplies.',()=>adjust('food',-6),'bad'],['Word of your reign spreads. +2 legitimacy.',()=>adjust('legit',2),'good'],['Heavy rains demand repairs. −5 gold.',()=>adjust('gold',-5),'bad']];
+ let e=events[Math.floor(rnd()*events.length)];e[1]();messages.push(e[0]);log(e[0],e[2]);
+ // Soft storage limits discourage hoarding, while larger kingdoms can sustain bigger armies.
+ const goldCap=130+owned().length*16,foodCap=90+owned().length*18;
+ if(state.gold>goldCap){state.gold=goldCap;messages.push('Your treasury is full; extra income is spent on the realm.')}
+ if(state.food>foodCap){state.food=foodCap;messages.push('Storehouses are full; surplus supplies are distributed to the villages.')}
+ let last=state.month===TOTAL||owned().length===0;
+ if(last){state.ended=true;state.orders=0;finishSave()}else{state.month++;state.orders=3;state.monthActions={};if([3,5,7,8,9,11].includes(state.month))state.pendingEvent=eventForMonth(state.month);}
+ go('month',{messages,last})}
+function monthScene(){let {messages,last}=viewData;$('scene').innerHTML=paper(last?'The final account':seasons[state.month-1]+' arrives','<ul>'+messages.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>').replace('class="paper"','class="paper month-report"');setDialog(last?'The realm awaits its monarch':'A new month dawns',last?'Your claim will now be judged.':'Your steward awaits new commands. The other houses continue to pursue their own designs.',last?'The chronicle is complete.':'Three new commands are yours.',[cmd(last?'View your reign':'Return to the realm',()=>go(last?'ending':state.pendingEvent?'event':'map'),{cls:'primary'})])}
+function crownConfirm(){let g=goals();setDialog('The coronation awaits','You have secured the necessary support and claim. You may conclude the reign now, without waiting for the end of winter.','Resolve all standing promises before a coronation.',[cmd('Accept the crown',()=>{if(state.month>=9&&(goals().military||goals().diplomatic)){state.ended=true;state.orders=0;log('Your coronation is proclaimed.','good');finishSave();go('ending')}},{cls:'primary',disabled:!(g.military||g.diplomatic)}),cmd('Continue reign',()=>go('map'),{cls:'back'})])}
+function endingScene(){let diplomatic=goals().diplomatic,conquest=goals().military,win=diplomatic||conquest,broken=state.oaths.filter(o=>o.status==='broken').length,fulfilled=state.oaths.filter(o=>o.status==='honored').length,t=win?(diplomatic?'The Oathkeeper':broken?'The Oathbreaker':'The Unifier'):(owned().length>=3?'The Uncrowned':'The Survivor');$('scene').innerHTML='<div class="paper"><h2 class="end-title">'+t+'</h2><div class="end-quote">'+(win?(diplomatic?'The noble houses place the crown upon your brow.':'You hold the royal capital and the realm accepts your claim.'):'Winter comes without a recognized sovereign. The crown remains beyond your reach.')+'</div><div class="result-summary">Territories held: '+owned().length+' / '+REGIONS.length+'<br>Legitimacy: '+state.legit+'%<br>Oaths fulfilled: '+fulfilled+' · Oaths broken: '+broken+'<br>Battles won: '+state.won+' · Noble endorsements: '+endorse().length+'<br>Archery tournaments won: '+state.archeryWins+'</div></div>';setDialog(win?'Your crown is secured':'Your reign ends','Every oath is written in the chronicle. Will you play another reign?', '',[cmd('Begin a new reign',campaignSetup,{cls:'primary'}),cmd('Copy chronicle',copyLog),cmd('Read chronicle',()=>go('ledger',{back:'ending'}))])}
+function helpScene(){let back=viewData.back||(state?'map':'title'),data=viewData.data||{};$('scene').innerHTML=paper('A kingdom divided','<p>Claim the throne in twelve months. '+esc(state?goalText():'Classic: Crownspire pacified, five territories and 72% claim; or three endorsements, two territories, 76% claim and no active oaths.')+'</p><ul><li>Click a castle to see its owners, defenders and income. Lay siege only to adjacent territories.</li><li>Each month you have three royal orders. Recruit, trade, negotiate, fortify or march from the map and your court.</li><li>Call noble envoys, compare terms and seal an oath. Use the oath ledger to fulfill debts before they expire. Truces resolve automatically.</li><li>During four battlefield clashes, read the enemy stance. Shield wall counters cavalry; flank counters a fixed formation; advance counters archers. A failed siege can still weaken its defenders.</li><li>Conquered territories yield half income for two months or until you restore order. Your claim may be judged from month nine if all conditions are met. Each fulfilled oath grants 10 legitimacy. Endorsements require sufficient trust and a house with land. Rival houses resent opposing alliances, and neglected friendships lose trust. Rival armies can claim territories and telegraph attacks against you. Visit court to compete in the archery tournament.</li></ul><p>Use full screen or landscape for the best experience.</p>');setDialog('Your claim to Veyrath','The choices are yours, but every promise comes at a price.','',[cmd('Return',()=>go(back,data),{cls:'primary'})])}
+function restartScene(){$('scene').innerHTML=paper('Begin anew?','<p>Your current reign will be erased. A new chronicle and new events await.</p>');setDialog('Abandon your reign?','All campaign progress will be lost.','',[cmd('Continue this reign',()=>go('map'),{cls:'primary'}),cmd('New reign',()=>newGame(Date.now()>>>0),{cls:'danger'}),cmd('Return to title',()=>{state=null;go('title')})])}
+async function copyLog(){let str='THE CROWN YOU OWE — Chronicle\n'+state.log.map(l=>'Month '+l.month+' — '+l.text).join('\n');try{await navigator.clipboard.writeText(str);toast('Chronicle copied.')}catch{let t=document.createElement('textarea');t.value=str;document.body.append(t);t.select();try{document.execCommand('copy');toast('Chronicle copied.')}catch{toast('Clipboard unavailable.')}t.remove()}}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&state&&!['battle','ending','tournament','event','month'].includes(view)&&!state.ended){go('map')}});
+// Event scenes present political trade-offs rather than passive random notifications.
+function eventForMonth(month){
+ const weak=Object.keys(HOUSES).filter(id=>REGIONS.some(r=>owner(r.id)===id)).sort((a,b)=>state.relations[a]-state.relations[b])[0]||'varen';
+ return ({3:{id:'refugees',title:'At the gates',line:'Refugees from the border plead for a place within your walls. Their families are hungry; some offer to serve in your host.'},
+ 5:{id:'grain',title:'The grain caravan',line:'Merchants arrive with a shipment of grain. They offer either supplies at a discount or gold for your own surplus.'},
+ 7:{id:'dispute',title:'A noble quarrel',line:OWNERS[weak].name+' asks you to settle a bitter dispute. Your judgment will be remembered.',house:weak},
+ 8:{id:'tribute',title:'A noble demand',line:'An envoy requests recognition and a costly gift to reaffirm your friendship. Rival houses are watching your response.',house:(state.oaths.find(o=>o.status==='honored'&&state.relations[o.house]<=difficulty().trust+12)?.house||endorse()[0]||weak)},
+ 9:{id:'flood',title:'The broken bridge',line:'Rains sweep away a bridge on your trade road. Villagers beg for help before the next harvest.'},
+ 11:{id:'winter',title:'Winter approaches',line:'Your steward warns that the harvest will not last forever. The villages seek protection against hunger.'}})[month]||null
+}
+function eventScene(){let e=state.pendingEvent;if(!e)return go('map');let list=[];
+ if(e.id==='refugees')list=[{name:'Welcome · 14 supplies',req:state.food>=14,delta:{food:-14,army:7,legit:6},text:'The refugees find shelter. Seven volunteers join your army.'},{name:'Send them away',req:true,delta:{legit:-4},text:'Word spreads that your gates were closed.'}];
+ else if(e.id==='grain')list=[{name:'Buy · 15g',req:state.gold>=15,delta:{gold:-15,food:32},text:'The caravan delivers thirty-two supplies.'},{name:'Sell · 20 supplies',req:state.food>=20,delta:{food:-20,gold:20},text:'You sell your surplus for twenty gold.'},{name:'Decline',req:true,delta:{},text:'The merchants depart.'}];
+ else if(e.id==='dispute')list=[{name:'Arbitrate · 14g',req:state.gold>=14,delta:{gold:-14,legit:5},trust:10,text:'A fair settlement earns you respect.'},{name:'Favor the house',req:true,delta:{legit:-3},trust:16,text:'The favored house is grateful; other nobles resent your partiality.',other:-6},{name:'Decline',req:true,delta:{legit:-3},text:'The dispute continues without your judgment.'}];
+ else if(e.id==='tribute')list=[{name:'Grant tribute · 20g',req:state.gold>=20,delta:{gold:-20,legit:2},trust:17,text:OWNERS[e.house].name+' praises your generosity.'},{name:'Offer limited gift · 10g',req:state.gold>=10,delta:{gold:-10},trust:6,text:'The envoy accepts a smaller gift.'},{name:'Decline',req:true,delta:{legit:-2},trust:-15,text:'The envoy leaves insulted.'}];
+ else if(e.id==='flood')list=[{name:'Rebuild · 18g',req:state.gold>=18,delta:{gold:-18,legit:7},text:'The bridge is restored; travellers praise your rule.'},{name:'Demand local labor',req:true,delta:{food:-7,legit:-3},text:'The exhausted villagers repair the road at their own expense.'},{name:'Do nothing',req:true,delta:{gold:-8,legit:-4},text:'The broken crossing disrupts trade.'}];
+ else list=[{name:'Stockpile · 20g',req:state.gold>=20,delta:{gold:-20,food:38},text:'Your granaries are prepared for the cold months.'},{name:'Ration supplies',req:true,delta:{food:14,legit:-5},text:'Strict rationing preserves supplies; your popularity suffers.'},{name:'Trust the harvest',req:true,delta:{},text:'The court awaits winter.'}];
+ $('scene').innerHTML='<div class="negotiation"><div class="house-name">The people of Veyrath</div><blockquote>“'+esc(e.line)+'”</blockquote></div>';
+ setDialog(e.title,'Your ruling has consequences for the people and the throne.','This decision does not spend a royal order.',list.map((x,i)=>cmd(x.name,()=>resolveEvent(x),{disabled:!x.req,cls:i===0?'primary':''})))
+}
+function resolveEvent(opt){if(!state.pendingEvent||!opt.req)return;let e=state.pendingEvent;Object.entries(opt.delta).forEach(([k,v])=>adjust(k,v));if(opt.trust&&e.house)relation(e.house,opt.trust);if(opt.other)Object.keys(HOUSES).filter(x=>x!==e.house).forEach(x=>relation(x,opt.other));log(opt.text,(opt.delta.legit||0)<0?'bad':'good');state.pendingEvent=null;go('map');toast(opt.text)}
+// Tournament: timing-based archery. Keyboard Space and the command button both loose arrows.
+function startTournament(){if(!allowed()||state.gold<8||state.month-state.lastTournament<3)return;state.orders--;adjust('gold',-8);state.lastTournament=state.month;state.tournament={shots:[],score:0,phase:-Math.PI/2+rnd()*.35};go('tournament')}
+function aimPos(time){let n=state.tournament?.shots.length||0;let speed=1.64+n*.3+(state.difficulty==='veteran'?.26:state.difficulty==='story'?-.25:0);return .5+.48*Math.sin((time-aimEpoch)*speed/1000+(state.tournament?.phase??-Math.PI/2))}
+function scoreArrow(pos){let x=Math.abs(pos-.5),w=difficulty().aim;return x<=w?3:x<=w*2.4?2:x<=w*4.2?1:0}
+function tournamentScene(){let t=state.tournament;if(!t)return go('court');$('scene').innerHTML='<div class="tournament-aim"><span class="aim-caption">Arrow '+Math.min(3,t.shots.length+1)+' of 3 · Score '+t.score+'/9</span><div class="aim-track"><span id="aimMarker" class="aim-marker"></span></div><span class="aim-caption">'+(t.shots.length?'Last arrow: '+['Miss','Outer ring','Inner ring','Bullseye'][t.shots.at(-1)]:'Loose the arrow in the golden center')+'</span></div>';
+ setDialog('Tournament of the realm','Three shots to prove your skill before the noble houses.','Release when the moving sight crosses the center. Space or tap Loose arrow.',[cmd('Loose arrow',()=>releaseArrow(),{cls:'primary'}),cmd('Leave tournament',()=>finishTournament(true),{cls:'back'})]);aimEpoch=performance.now()}
+function animateAim(){cancelAnimationFrame(aimRAF);function frame(t){if(view!=='tournament'||!state.tournament)return;let el=$('aimMarker');if(el)el.style.left=(aimPos(t)*100)+'%';aimRAF=requestAnimationFrame(frame)}aimRAF=requestAnimationFrame(frame)}
+function releaseArrow(pos=aimPos(performance.now())){let t=state.tournament;if(view!=='tournament'||!t||t.shots.length>=3)return;let points=scoreArrow(pos);t.shots.push(points);t.score+=points;t.phase=(rnd()>.5?1:-1)*Math.PI/2+(rnd()-.5)*.4;if(t.shots.length>=3)finishTournament(false);else{render();toast(['Miss.','Outer ring.','Inner ring.','Bullseye!'][points])}}
+function finishTournament(forfait){let t=state.tournament;if(!t)return;cancelAnimationFrame(aimRAF);let score=t.score,text,claim=0,gold=0;if(forfait)text='You withdraw before the final arrow.';else if(score>=7){state.archeryWins++;claim=7;gold=16;text='Tournament champion! +7 claim; 16 gold prize.';Object.keys(HOUSES).forEach(x=>relation(x,3))}else if(score>=4){claim=4;gold=8;text='A fine performance. +4 claim; 8 gold prize.'}else{claim=1;text='Your participation earns a little respect. +1 claim.'};adjust('legit',claim);adjust('gold',gold);state.tournament=null;log(text,forfait?'neutral':'good');go('court');toast(text)}
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&view==='tournament'&&!e.repeat){e.preventDefault();releaseArrow()}});
+go('title');
+// THE CROWN YOU OWE — broadcast director. Original campaign rules remain authoritative.
+(() => {
+'use strict';
+const params=new URLSearchParams(location.search), room=new URLSearchParams(location.hash.slice(1)).get('ssn')?.trim();
+const speed=clamp(Number(params.get('speed'))||1,.5,8), voteSeconds=clamp(Number(params.get('vote'))||20,8,30);
+const host=document.createElement('div');host.id='live-head';host.innerHTML='<div class="live-brand"><span>THE CROWN YOU OWE</span><small>THE REIGN OF VEYRATH</small></div><div class="live-meta"><span id="live-reign">REIGN I</span><span id="chat-status">AUTO PLAY</span></div>';
+$('game').append(host);
+const footer=document.createElement('div');footer.id='live-footer';footer.innerHTML='<div id="live-caption" aria-live="polite">The realm awaits a sovereign.</div><div class="live-footline"><span id="live-record">0 CROWNS · 0 REIGNS</span><span id="live-control"><button id="live-pause" title="Pause or resume (P)">Ⅱ</button><button id="live-music" title="Enable or mute soundtrack (M)">♫</button></span></div>';
+$('game').append(footer);
+const label=(id,x)=>{const el=$(id);if(el&&el.textContent!==x)el.textContent=x;};
+const audio=document.createElement('audio');audio.src='./crown-live-assets/reign.mp3';audio.loop=true;audio.preload='auto';audio.volume=.7;document.body.append(audio);
+let musicWanted=params.get('music')!=='off',musicPending=false;
+function audioStatus(){const el=$('live-music');el.classList.toggle('muted',!musicWanted);el.classList.toggle('blocked',musicWanted&&audio.paused);el.title=!musicWanted?'Music off (M)':audio.paused?'Click to enable music (M)':'Music on (M)';el.setAttribute('aria-label',el.title)}
+function playMusic(){if(!musicWanted||musicPending||!audio.paused)return;musicPending=true;audio.play().catch(()=>{}).finally(()=>{musicPending=false;audioStatus()})}
+function toggleMusic(){musicWanted=!musicWanted||audio.paused;if(musicWanted)playMusic();else audio.pause();audioStatus()}
+$('live-music').onclick=toggleMusic;audio.addEventListener('playing',audioStatus);audio.addEventListener('pause',audioStatus);audio.addEventListener('error',audioStatus);
+document.addEventListener('pointerdown',e=>{if(e.target!==$('live-music'))playMusic()},{passive:true});for(const event of ['pageshow','focus','obsSourceActiveChanged','obsSourceVisibleChanged'])window.addEventListener(event,playMusic);playMusic();audioStatus();
+let reign=0,wins=0,finished=0,plan=null,poll=null,paused=false,lastTick=performance.now(),nextAt=0,monthlyPoll=-1,battleVote='',accounted=false,priority='warrior',decision='',lastActivity=0,reconnectDelay=1000,socket=null,remoteConnected=false;
+let totalVotes=0;
+function setCaption(s){decision=s;label('live-caption',s)}
+function delay(ms){nextAt=performance.now()+ms/speed}
+function remaining(){return Math.max(0,Math.ceil((poll.until-performance.now())/1000))}
+function chatStatus(){const s=$('chat-status');if(!s)return;let connected=socket?.readyState===1;const value=poll?'ROYAL VOTE':connected?'CHAT CONNECTED':room?'CHAT OFFLINE':'AUTO PLAY';s.textContent=value;s.dataset.state=poll?'vote':connected?'ready':room?'offline':'auto'}
+function newReign(){
+ reign++;accounted=false;monthlyPoll=-1;battleVote='';plan=null;poll=null;priority=['warrior','diplomat','steward'][(reign-1)%3];
+ const seed=(Date.now()^Math.imul(reign,2654435761))>>>0;
+ const diff=['story','classic','veteran'].includes(params.get('difficulty'))?params.get('difficulty'):(reign%3===1?'classic':'veteran');
+ newGame(seed,priority,diff);label('live-reign','REIGN '+String(reign).padStart(2,'0')+' · '+difficulty().name.toUpperCase());setCaption(PROFILES[priority].name+' inherits Greywatch. The throne is unclaimed.');delay(5400);
+}
+function startPoll(question,choices,defaultIndex=0){
+ if(poll||choices.length<2)return false;
+ poll={question,choices,defaultIndex,counts:choices.map(()=>0),voters:new Set(),until:performance.now()+voteSeconds*1000,view,month:state?.month};
+ const section=document.createElement('section');section.id='royal-poll';section.setAttribute('aria-label','Royal vote');
+ section.innerHTML='<div class="poll-heading"><span>THE PEOPLE DECIDE</span><span id="vote-time"></span></div><h3>'+esc(question)+'</h3><div id="poll-options">'+choices.map((c,i)=>'<button type="button" class="poll-choice" data-choice="'+i+'"><span class="poll-seal">'+(i+1)+'</span><span class="choice-text"><strong>'+esc(c.label)+'</strong>'+(c.detail?'<small>'+esc(c.detail)+'</small>':'')+'<span class="vote-track"><i id="vote-bar-'+i+'"></i></span></span><span class="vote-pct" id="vote-count-'+i+'">0</span></button>').join('')+'</div><div id="vote-instruction">Type '+choices.map((_,i)=>i+1).join(' / ')+' in TikTok chat · one vote per viewer</div><div class="poll-clock"><i id="poll-clock-fill"></i></div>';
+ $('dialogue').classList.remove('hide');$('dialogue').append(section);$('game').classList.add('live-voting');
+ section.querySelectorAll('[data-choice]').forEach(el=>el.onclick=()=>finishPoll(Number(el.dataset.choice),'Host'));
+ setCaption(question);chatStatus();updatePoll();return true;
+}
+function updatePoll(){
+ if(!poll)return;let n=poll.counts.reduce((a,b)=>a+b,0);
+ const numbers=poll.choices.map((_,i)=>i+1).join(' / ');label('vote-instruction',!room?'Host: click a choice or press '+numbers+' · autopilot on timeout':socket?.readyState===1?'Type '+numbers+' in TikTok chat · one vote per viewer':'Waiting for chat · the steward will decide if no votes arrive');
+ label('vote-time',remaining()+'s · '+n+' vote'+(n===1?'':'s'));
+ poll.counts.forEach((v,i)=>{label('vote-count-'+i,n?Math.round(v/n*100)+'%':'0');const bar=$('vote-bar-'+i);if(bar)bar.style.width=(n?v/n*100:0)+'%'});
+ if($('poll-clock-fill'))$('poll-clock-fill').style.width=clamp((poll.until-performance.now())/(voteSeconds*1000)*100,0,100)+'%';
+}
+function finishPoll(hostChoice=null,source='Chat'){
+ if(!poll)return;const p=poll;poll=null;$('royal-poll')?.remove();$('game').classList.remove('live-voting');chatStatus();
+ const total=p.counts.reduce((a,b)=>a+b,0),max=Math.max(...p.counts),tied=p.counts.map((x,i)=>x===max?i:-1).filter(x=>x>=0);
+ const winner=hostChoice!==null?hostChoice:!total?p.defaultIndex:tied.includes(p.defaultIndex)?p.defaultIndex:tied[0];
+ totalVotes+=total;const chosen=p.choices[winner];if(!chosen){delay(1000);return}
+ const prefix=hostChoice!==null?'The host decrees: ':!total?'The steward decides: ':tied.length>1?'The council breaks the tie: ':'The people decree: ';
+ setCaption(prefix+chosen.label+(total?' · '+p.counts[winner]+'/'+total+' votes':''));
+ if(state?.month===p.month&&view===p.view){plan={apply:chosen.apply};delay(3000)}else{plan=null;delay(500)}
+}
+function receive(packet){
+ const msg=packet?.data?.type?packet.data:packet?.content?.type?packet.content:packet;
+ if(msg?.type!=='tiktok'||typeof msg.chatmessage!=='string'||(msg.event&&msg.event!=='chat'&&msg.event!=='message'))return;
+ if(!poll||paused||performance.now()>=poll.until)return;
+ const who=String(msg.userid||msg.userId||msg.username||msg.chatname||'').trim().toLowerCase();
+ const val=msg.chatmessage.replace(/<[^>]*>/g,'').trim();
+ if(!who||poll.voters.has(who)||!/^\d$/.test(val))return;
+ const i=Number(val)-1;if(i<0||i>=poll.choices.length)return;
+ poll.voters.add(who);poll.counts[i]++;updatePoll();
+}
+function connect(){
+ if(!room||room.length>256||!/^[-a-zA-Z0-9_]+$/.test(room))return;
+ let ws;try{ws=new WebSocket('wss://io.socialstream.ninja/join/'+encodeURIComponent(room)+'/4')}catch{return}
+ socket=ws;const timeout=setTimeout(()=>{if(ws.readyState===0)ws.close()},12000);
+ ws.onopen=()=>{clearTimeout(timeout);reconnectDelay=1000;chatStatus()};
+ ws.onmessage=e=>{if(ws!==socket||typeof e.data!=='string'||e.data.length>262144)return;try{const p=JSON.parse(e.data);if(Array.isArray(p))p.forEach(receive);else receive(p)}catch{}};
+ ws.onerror=()=>ws.close();ws.onclose=()=>{clearTimeout(timeout);if(socket!==ws)return;chatStatus();setTimeout(connect,reconnectDelay);reconnectDelay=Math.min(30000,reconnectDelay*2)};
+}
+connect();chatStatus();
+function option(label,detail,apply,score=0){return {label,detail,apply,score}}
+function courtChoice(k,label,detail,score){return option(label,detail,()=>{go('court');plan={apply:()=>{courtOrder(k);afterOrder()}};delay(1900)},score)}
+function afterOrder(){plan={apply:()=>go('map')};setCaption(state.log.at(-1)?.text||'The royal order is carried out.');delay(4200)}
+function attackChoice(r,score){return option('March on '+r.name,defend(r.id)+' defenders · '+siegeCost(r.id)+' supplies',()=>{selected=r.id;go('battlePrep',{region:r.id});plan={apply:()=>{startBattle(r.id);setCaption('The host advances on '+r.name+'.');delay(3000)}};delay(3800)},score)}
+function oathChoice(id,alt,score){const offer=HOUSES[id].terms[alt?1:0];return option('Swear to '+OWNERS[id].short,offer.label+' · '+offer.desc,()=>{go('parley',{house:id,alt});plan={apply:()=>{signOath(id,alt);afterOrder()}};delay(4800)},score)}
+function giftChoice(id,score){return option('Court '+OWNERS[id].short,'12 gold · +12 trust',()=>{go('parley',{house:id});plan={apply:()=>{sendGift(id);afterOrder()}};delay(3200)},score)}
+function makeChoices(){
+ const list=[],inc=income(),u=upkeep(),g=goldUpkeep(),lands=owned().length,dip=priority==='diplomat',mil=priority==='warrior';
+ const add=x=>list.push(x);
+ if(state.food<Math.max(u+13,35)&&state.gold>=15)add(courtChoice('supply','Buy provisions','15 gold · +28 supplies',state.food<u+4?150:94));
+ if(state.gold>=20&&state.food>=4&&state.army<armyLimit()-7)add(courtChoice('recruit','Raise soldiers','20 gold · +up to 16 troops',state.army<31?145:state.army<55?90:52));
+ if(!state.monthActions.tax)add(courtChoice('tax','Raise a levy','+16 gold · −6 claim',state.gold<g+10?125:state.gold<22?78:12));
+ if(state.gold>=14&&!state.monthActions.council&&state.legit<96)add(courtChoice('council','Convene the council','14 gold · +5 claim',state.legit<difficulty().claim?67:30));
+ if(state.gold>=8&&state.month-state.lastTournament>=3)add(option('Host a tournament','8 gold · earn claim and prizes',()=>{go('court');plan={apply:()=>{startTournament();delay(2600)}};delay(2100)},state.legit<90?80:38));
+ if(state.threat&&owner(state.threat.target)==='you'&&state.gold>=15&&!state.forts[state.threat.target]){let id=state.threat.target;add(option('Fortify '+regionBy(id).name,'15 gold · stronger defenses',()=>{selected=id;go('map');plan={apply:()=>{fortify(id);afterOrder()}};delay(2100)},145))}
+ for(const r of owned())if(state.occupation[r.id]>0&&state.gold>=12)add(option('Restore '+r.name,'12 gold · +3 claim, full income',()=>{selected=r.id;go('map');plan={apply:()=>{pacify(r.id);afterOrder()}};delay(2100)},r.id==='crownspire'?102:54));
+ for(const r of REGIONS){
+  if(owner(r.id)==='you'||!adjacent(r.id)||state.food<siegeCost(r.id)||state.army<17||allies(owner(r.id)))continue;
+  if(state.army<defend(r.id)*.87)continue;
+  let ratio=state.army/defend(r.id),score=45+Math.min(35,(ratio-1)*22)+(owner(r.id)==='neutral'?15:0)+(lands<2?30:0)+(mil?16:dip?-15:5);
+  if(r.id==='crownspire')score+=mil?34:20;
+  if(state.food<siegeCost(r.id)+u*.7)score-=40;
+  if(lands>=difficulty().lands&&owner('crownspire')==='you')score-=55;
+  add(attackChoice(r,score));
+ }
+ for(const id of Object.keys(HOUSES)){
+  if(!REGIONS.some(r=>owner(r.id)===id))continue;
+  const o=state.oaths.find(o=>o.house===id);
+  if(!o&&state.month<=9&&state.relations[id]>=25){
+   const options=HOUSES[id].terms.map((offer,i)=>{
+    if(offer.kind==='land'&&owner(offer.region)!=='you')return [-100,i];
+    let score=(dip?95:mil?55:70)+(offer.gain.army||0)*.7+(offer.gain.gold||0)*.4;
+    if(offer.kind==='truce')score+=16;
+    if(offer.kind==='claim')score+=state.legit>=49?15:-24;
+    if(offer.kind==='gold')score+=state.gold+(offer.gain.gold||0)>=offer.amount+12?12:state.gold<15?-35:-6;
+    if(offer.kind==='food')score+=state.food+(offer.gain.food||0)>=offer.amount+u?12:-28;
+    if(offer.kind==='land')score-=30;
+    if(state.oaths.filter(active).length>=2)score-=35;
+    if(mil&&id==='morveth'&&owner('crownspire')!=='you')score+=8;
+    return [score,i];
+   }).sort((a,b)=>b[0]-a[0]);
+   if(options[0][0]>20)add(oathChoice(id,!!options[0][1],options[0][0]));
+  }
+  if(o?.status==='honored'&&state.gold>=12&&!state.monthActions['gift_'+id]&&state.relations[id]<difficulty().trust+8)add(giftChoice(id,75+(dip?30:0)+(state.relations[id]<difficulty().trust?18:0)));
+ }
+ return list.sort((a,b)=>b.score-a.score);
+}
+function mapStep(){
+ if(state.ended){go('ending');delay(4500);return}
+ // Fulfill payable promises early; preserve sufficient stores unless the deadline is imminent.
+ const index=state.oaths.findIndex(o=>active(o)&&canFulfill(o)&&o.kind!=='land'&&(o.kind==='claim'||o.due<=state.month||o.kind==='gold'&&state.gold>=o.amount+14||o.kind==='food'&&state.food>=o.amount+upkeep()));
+ if(index>=0){const o=state.oaths[index];go('ledger',{back:'map',house:o.house});setCaption('Honor the promise to '+OWNERS[o.house].short+'.');plan={apply:()=>{fulfill(index);afterOrder()}};delay(3200);return}
+ const land=state.oaths.findIndex(o=>active(o)&&o.kind==='land'&&canFulfill(o));if(land>=0){go('ledger',{back:'map'});plan={apply:()=>{fulfill(land);afterOrder()}};delay(3000);return}
+ if(state.month>=9&&(goals().military||goals().diplomatic)){go('crownConfirm');setCaption('The realm recognizes your claim.');plan={apply:()=>{state.ended=true;state.orders=0;log('Your coronation is proclaimed.','good');go('ending');delay(3500)}};delay(3800);return}
+ if(!allowed()){go('endConfirm');setCaption('The month closes. The other houses make their moves.');plan={apply:()=>{advance();delay(6200)}};delay(2400);return}
+ let choices=makeChoices();
+ if(!choices.length){go('endConfirm');plan={apply:()=>{advance();delay(6200)}};setCaption('The steward saves the remaining resources.');delay(2300);return}
+ // One strategic vote in selected months; other months are governed by story events.
+ if(monthlyPoll!==state.month&&[1,2,4,6,10,12].includes(state.month)&&choices.length>1){
+  monthlyPoll=state.month;
+  const opts=[choices[0]];for(const c of choices.slice(1))if(c.score>=choices[0].score-65&&opts.length<3&&!(opts.some(x=>x.label.split(' ')[0]===c.label.split(' ')[0])))opts.push(c);
+  if(opts.length===1)opts.push(choices[1]);
+  // Display the realm and allow voters to decide the next actual royal order.
+  startPoll('What shall be our next royal order?',opts);return
+ }
+ let chosen=choices[0];setCaption('The steward orders: '+chosen.label+'.');chosen.apply();
+}
+function eventStep(){
+ const buttons=Array.from($('dialogue').querySelectorAll('.actions [data-act]:not(:disabled)'));
+ if(!buttons.length){go('map');delay(1000);return}
+ const choices=buttons.map(b=>option(b.textContent.trim(),'',()=>{let fn=handlers[Number(b.dataset.act)];if(fn)fn();setCaption(state.log.at(-1)?.text||'The people hear your decree.');delay(4300)}));
+ let def=0;if(state.pendingEvent?.id==='grain'&&state.food>upkeep()+35&&state.gold<25)def=Math.min(1,choices.length-1);
+ if(choices.length>1){monthlyPoll=state.month;startPoll(state.pendingEvent.title,choices,def)}else choices[0].apply();
+}
+function battleStep(){
+ const b=state.battle;if(!b){go('map');delay(1500);return}
+ if(b.busy){delay(800);return}
+ const s=ENEMY_STANCES.find(x=>x.id===b.stance);
+ const forms=[['hold','Shield wall','Brace against charging cavalry'],['flank','Flank','Outmaneuver a fixed defense'],['advance','Advance','Close the gap against archers']];
+ const choices=forms.map(([k,label,detail])=>option(label,detail,()=>{doClash(k);setCaption(b.report);delay(2900)}));
+ if(b.round===1&&battleVote!==String(state.month)){battleVote=String(state.month);startPoll('Command the battle for '+regionBy(b.id).name,choices,forms.findIndex(x=>x[0]===s.counter));return}
+ const good=Math.random()>(state.difficulty==='veteran'?.22:.12);let k=good?s.counter:forms[Math.floor(Math.random()*forms.length)][0];choices[forms.findIndex(x=>x[0]===k)].apply();
+}
+function resetAfterEnding(){
+ if(!accounted){accounted=true;finished++;if(goals().military||goals().diplomatic)wins++;label('live-record',wins+' CROWN'+(wins===1?'':'S')+' · '+finished+' REIGN'+(finished===1?'':'S')+(totalVotes?' · '+totalVotes+' VOTES':''));setCaption((goals().military||goals().diplomatic?'A crown has been won.':'The throne remains contested.')+' Another reign will begin shortly.');delay(9500);return}
+ newReign();
+}
+function tick(){
+ const now=performance.now(),dt=now-lastTick;lastTick=now;
+ if(paused){nextAt+=dt;if(poll)poll.until+=dt;return}
+ if(poll){if(now>=poll.until)finishPoll();else updatePoll();return}
+ if(now<nextAt)return;
+ try{
+  if(plan){const p=plan;plan=null;p.apply();if(nextAt<=now)delay(1200);return}
+  switch(view){
+   case 'title':newReign();break;
+   case 'intro':go('map');setCaption('Win the capital and '+difficulty().lands+' lands, or unite three loyal houses.');delay(3500);break;
+   case 'map':mapStep();break;
+   case 'event':eventStep();break;
+   case 'battle':battleStep();break;
+   case 'battleResult':setCaption(viewData.win?'Victory! '+regionBy(viewData.id).name+' is yours.': 'Defeat at '+regionBy(viewData.id).name+'.');go('map');delay(4000);break;
+   case 'tournament':{const t=state.tournament;if(!t){go('map');delay(2000);break}let aim=aimPos(now),intent=t.shots.length===0&&Math.random()<.18?.67:.5;if(Math.abs(aim-intent)<.042||speed>=5){releaseArrow(speed>=5?intent:aim);setCaption(state.tournament?'The arrow strikes the target.':state.log.at(-1)?.text||'The tournament ends.');delay(2100)}else nextAt=now+40;break}
+   case 'month':go(viewData.last?'ending':state.pendingEvent?'event':'map');setCaption(view==='event'?'A petition reaches the court.':'A new month begins.');delay(2400);break;
+   case 'ending':resetAfterEnding();break;
+   default:go('map');delay(1700);break;
+  }
+ }catch(error){console.error('Crown broadcast:',error);plan=null;poll=null;$('royal-poll')?.remove();$('game').classList.remove('live-voting');if(state&&!state.ended){if(state.battle){state.battle.busy=false;go('battle')}else if(state.tournament)go('tournament');else go(state.pendingEvent?'event':'map')}else go('title');delay(2500)}
+}
+function togglePause(){paused=!paused;$('game').classList.toggle('live-paused',paused);label('live-pause',paused?'▶':'Ⅱ');if(!paused)playMusic()}
+$('live-pause').onclick=togglePause;
+document.addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.altKey||e.metaKey)return;const k=e.key.toLowerCase();if(k==='p'){e.preventDefault();togglePause()}else if(k==='m'){e.preventDefault();toggleMusic()}else if(poll&&/^[1-3]$/.test(k)&&Number(k)<=poll.choices.length){e.preventDefault();finishPoll(Number(k)-1,'Host')}});
+ // Keep normal game controls inert; the broadcast director owns all transitions.
+const originalRender=render;
+render=function(fade){originalRender(fade);document.querySelectorAll('#game [data-act]').forEach(el=>{el.tabIndex=-1;el.onclick=null;el.style.pointerEvents='none'});};
+saveGame=()=>{};finishSave=()=>{};readSave=()=>null;
+const images=Object.values(ART).filter(x=>x).map(src=>{let im=new Image();im.src=src;return im.decode().catch(()=>{})});
+setCaption('Preparing the realm…');Promise.race([Promise.all(images),new Promise(resolve=>setTimeout(resolve,15000))]).then(()=>{go('title');setCaption('A year. Four rival houses. One throne.');delay(2400);setInterval(tick,90)});
+ // Test-only preview under explicit local query; no production debug interface.
+if(params.get('test')==='1'&&['localhost','127.0.0.1'].includes(location.hostname))window.crownTest={receive,tick,inspect:()=>({view,month:state?.month,reign,wins,finished,poll:poll?{counts:poll.counts,labels:poll.choices.map(x=>x.label)}:null,orders:state?.orders,caption:decision,totalVotes,state}),fast:()=>{if(poll)poll.until=0;nextAt=0;tick()}};
+})();
+
+</script>
+</body>
+</html>
