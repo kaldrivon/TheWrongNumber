@@ -253,8 +253,11 @@ function runnerSound(a){
   a.nextFalseStep=elapsed+.28;sample('foot'+((a.falseFootIndex=(a.falseFootIndex||0)+1)%3),.055,1,a,pan)
  }
  if(a.plea&&elapsed>=a.callAt){
-  sample(a.plea,.155,a.pleaRate??[1,.97,.98,1.045,.91,.94,.94,.96,.88,.91,1.04][a.look],a,pan)
-  a.spoken=a.plea;a.plea=null
+  const rate=a.pleaRate??[1,.97,.98,1.045,.91,.94,.94,.96,.88,.91,1.04][a.look]
+  sample(a.plea,.155,rate,a,pan)
+  // Match the 16 kHz voice clip even when sound is muted.
+  a.speakingUntil=elapsed+Math.floor(samples[a.plea].length*3/4)/(16000*rate)
+  a.plea=null
  }
  if(!a.breath&&left<1.19){
   a.breath=true
@@ -427,7 +430,7 @@ const equipment=[
  ['generator','Backup generator',44,'Keep the gate lit in a blackout and suppress lightning and thunder.'],
  ['camera','Gate camera',50,'Magnify the face of the nearest approaching visitor on a second monitor.'],
  ['bolt','Reinforced deadbolt',58,'Slow the final rush. Get another 0.28 seconds to lock on every attack.'],
- ['thermal','Thermal scope',66,'Warm bodies glow amber. After a tell, cold impostors turn blue.'],
+ ['thermal','Thermal scope',66,'Amber marks track runners’ feet. Blue marks reveal an impostor after its first tell.'],
  ['barrier','Emergency barrier',76,'Catch one breach per night. The barrier drops automatically.']
 ]
 const lockerKey='wrongNumber.shelter.v1'
@@ -1791,21 +1794,19 @@ function fenceFigure(){
  paintedRunner(9,0,h*.092,h*.123,false,0,0)
  g.restore()
 }
-function voicePrint(a,ht){
- if(!a.spoken||elapsed-a.callAt>1.23)return
- const key=a.spoken,data=samples[key]
- if(!data)return
- const pcm=a.waveform??=atob(data)
- const unit=Math.max(w/460,h/960)
- g.save();g.translate(0,-ht-12*unit);g.scale(unit,unit)
- g.fillStyle='#081419d9';g.fillRect(-42,-19,84,22)
- g.fillStyle='#c9e8e3'
- for(let i=0;i<18;i++){
-  const v=2+Math.min(12,Math.abs(pcm.charCodeAt(Math.floor(pcm.length*(.12+.026*i)))-128)*.42)
-  g.fillRect(-36+2*i,-8-v/2,1.4,v)
+function speakerIcon(a,ht){
+ if(!(elapsed<a.speakingUntil))return
+ const unit=Math.min(w/390,h/690)
+ g.save();g.translate(0,-ht-13*unit);g.scale(unit,unit)
+ g.fillStyle=g.strokeStyle='#f5eddc'
+ g.shadowColor='#020609';g.shadowBlur=3*unit;g.shadowOffsetY=unit
+ g.beginPath();g.moveTo(-8,-2.5);g.lineTo(-5,-2.5);g.lineTo(-1,-6)
+ g.lineTo(-1,6);g.lineTo(-5,2.5);g.lineTo(-8,2.5);g.closePath();g.fill()
+ g.lineWidth=1.6;g.lineCap='round'
+ for(const radius of [4,7.5]){
+  g.beginPath();g.arc(0,0,radius,-.71,.71);g.stroke()
  }
- g.textAlign='left';g.font='bold 12px monospace'
- g.fillText(a.voiceEcho?'↺ '+key.slice(1):'V '+key.slice(1),4,-4);g.restore()
+ g.restore()
 }
 function street(after=-1){
  if(series){
@@ -1857,9 +1858,18 @@ function equipmentView(){
   if(a.in||elapsed<a.start||!a.pos)continue
   const [x,y,size]=a.pos
   const cold=a.monster&&elapsed>=clueAt(a)
-  const heat=g.createRadialGradient(x,y-size*.49,0,x,y-size*.49,size*.30)
-  heat.addColorStop(0,cold?'#44d6ffbd':'#ff982e95');heat.addColorStop(1,'#00000000')
-  g.save();g.globalCompositeOperation='screen';g.fillStyle=heat;g.fillRect(x-size*.31,y-size,size*.62,size);g.restore()
+  // Twin range marks sit outside the stride, leaving the painted figure clear.
+  const unit=Math.min(w/390,h/690)
+  const span=Math.min(w*.105,Math.max(11*unit,size*.22))
+  const tick=Math.min(8*unit,span*.38)
+  g.save();g.translate(x,y-size*.04)
+  g.strokeStyle=cold?'#74dafa':'#ffb668';g.lineWidth=1.8*unit
+  g.shadowColor='#020609';g.shadowBlur=2*unit;g.shadowOffsetY=unit
+  g.beginPath()
+  for(const side of [-1,1]){
+   g.moveTo(side*span,-tick);g.lineTo(side*span,0);g.lineTo(side*(span-tick),0)
+  }
+  g.stroke();g.restore()
  }
  if(toolActive('camera')){
   const a=actors.filter(a=>!a.in&&a.pos&&elapsed>=a.start).sort((a,b)=>a.eta-b.eta)[0]
@@ -2688,7 +2698,7 @@ function approach(a){
   tripPose(a.look,stumble,size,a.lane<0?-1:1)
   g.restore();return
  }
- if(!evil&&suspenseVersion===3)voicePrint(a,ht)
+ if(!evil&&suspenseVersion===3)speakerIcon(a,ht)
  const alpha=g.globalAlpha
  if(suspenseVersion===3&&change<1&&y<h)
   drawRoadReflection(displayLook,frame,footX-x,0,ht,idle,a.anomaly==='reflection'&&cueActive,elapsed,alpha*(1-change))
