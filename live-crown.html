@@ -311,6 +311,19 @@ body.broadcast-portrait .house-ribbon strong{font-size:3.25cqw}
 #royal-poll{display:flex;flex-direction:column}.poll-heading{order:0}#royal-poll h3{order:1}#vote-instruction{order:2;margin:0 0 .65em;text-align:left}#poll-options{order:3}.poll-clock{order:4}
 body.broadcast-portrait #vote-instruction{margin:0 0 1.2cqw;text-align:center;background:#51381c88;padding:1cqw;border-top:1px solid #987342;border-bottom:1px solid #987342}
 .game .map-mark .place{background:#131a16a3;color:#fff5d9;text-shadow:0 2px 3px #000,1px 0 #000,-1px 0 #000;padding:.15em .25em;font-weight:bold}.game .map-mark .flag{border-color:#f3dcaa;box-shadow:0 2px 4px #0005}.game .map-mark.selected .place{background:#443718eb;color:#fff0b6}
+
+/* Keep battle formations and all three choices in the safe portrait area. */
+@media(max-aspect-ratio:1/1){
+ .game .title-screen{padding-bottom:29%}
+ .game.live-voting[data-view=battle] .dialogue>.heading,.game.live-voting[data-view=battle] .dialogue>.line,.game.live-voting[data-view=event] .dialogue>.heading,.game.live-voting[data-view=event] .dialogue>.line{display:none}
+ .game.live-voting[data-view=battle] .battle-canvas{bottom:49%}
+ .game.live-voting[data-view=battle] .battle-center{top:28.5%}
+}
+body.broadcast-portrait .game .title-screen{padding-bottom:29%}
+body.broadcast-portrait .game.live-voting[data-view=battle] .dialogue>.heading,body.broadcast-portrait .game.live-voting[data-view=battle] .dialogue>.line,body.broadcast-portrait .game.live-voting[data-view=event] .dialogue>.heading,body.broadcast-portrait .game.live-voting[data-view=event] .dialogue>.line{display:none}
+body.broadcast-portrait .game.live-voting[data-view=battle] .battle-canvas{bottom:49%}
+body.broadcast-portrait .game.live-voting[data-view=battle] .battle-center{top:28.5%}
+body.broadcast-portrait .game.live-voting .dialogue{scrollbar-width:none}body.broadcast-portrait .game.live-voting .dialogue::-webkit-scrollbar{display:none}
 </style>
 </head>
 <body class="broadcast-portrait">
@@ -545,8 +558,8 @@ function drawUnits(){
  function frame(t){
   if(view!=='battle'||$('units')!==cv)return;
   c.clearRect(0,0,W,H);let progress=b.busy?Math.min(1,(t-battleAnim)/650):0,charge=b.busy?Math.sin(progress*Math.PI):0;
-  const army=(n,max)=>n<=0?0:Math.min(8,Math.max(1,Math.ceil(2+6*n/Math.max(1,max))));
-  const n1=army(b.ours,b.startOurs),n2=army(b.enemy,b.startEnemy),formation=b.history.at(-1)?.action||'hold';
+  const army=n=>n<=0?0:Math.min(8,Math.max(1,Math.ceil(n/8)));
+  const n1=army(b.ours),n2=army(b.enemy),formation=b.history.at(-1)?.action||'hold';
   // Rear ranks first, larger figures in the foreground. Both armies are clearly readable in a 9:16 stream.
   for(const [faction,n] of [[0,n1],[1,n2]]){
    let direction=faction===0?1:-1;
@@ -884,7 +897,7 @@ const originalResolveBattle=resolveBattle;resolveBattle=function(win,...args){or
 const originalFinishTournament=finishTournament;finishTournament=function(forfait){originalFinishTournament(forfait);if(!forfait)cue('decree')};
 saveGame=()=>{};finishSave=()=>{};readSave=()=>null;
 const images=Object.values(ART).filter(x=>x).map(src=>{let im=new Image();im.src=src;return im.decode().catch(()=>{})});
-setCaption('Preparing the realm…');Promise.race([Promise.all(images),new Promise(resolve=>setTimeout(resolve,15000))]).then(()=>{go('title');setCaption('A year. Four rival houses. One throne.');delay(2400);setInterval(tick,90)});
+setCaption('Preparing the realm…');Promise.race([Promise.all([...images,armyAtlas.decode().catch(()=>{})]),new Promise(resolve=>setTimeout(resolve,15000))]).then(()=>{go('title');setCaption('A year. Four rival houses. One throne.');delay(2400);setInterval(tick,90)});
  // Test-only preview under explicit local query; no production debug interface.
 if(params.get('test')==='1'&&['localhost','127.0.0.1'].includes(location.hostname))window.crownTest={receive,tick,inspect:()=>({view,month:state?.month,reign,wins,finished,poll:poll?{counts:poll.counts,labels:poll.choices.map(x=>x.label)}:null,orders:state?.orders,caption:decision,totalVotes,chatActive:chatReady(),state}),fast:()=>{if(poll)poll.until=0;nextAt=0;readUntil=0;tick()}};
 })();
