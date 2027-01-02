@@ -1,5 +1,5 @@
 const vm=require('vm'),fs=require('fs');
-const code=fs.readFileSync(require('path').join(__dirname,'..','live-crown.html'),'utf8').match(/<script>([\s\S]+)<\/script>/)[1];
+const chatMode=process.argv.includes('--chat');const code=fs.readFileSync(require('path').join(__dirname,'..','live-crown.html'),'utf8').match(/<script>([\s\S]+)<\/script>/)[1];
 let now=0;let map=new Map(),uid=0,timers=[],intervalFn;const errors=[];
 class Element{
  constructor(id=''){this.id=id;this.dataset={};this.style={setProperty(){}};this.values=new Set();this.classList={add:(...x)=>x.forEach(a=>this.values.add(a)),remove:(...x)=>x.forEach(a=>this.values.delete(a)),toggle:(x,b)=>b?this.values.add(x):this.values.delete(x),contains:x=>this.values.has(x)};this.children=[];this.disabled=false;this.paused=true;this._html='';this.textContent='';}
@@ -13,15 +13,16 @@ class Element{
 }
 for(const id of ['game','scene','hud','dialogue','art','notification'])map.set(id,new Element(id));
 const doc={documentElement:new Element(),body:new Element(),getElementById:id=>map.get(id)||null,createElement:()=>new Element(),querySelectorAll:()=>[],addEventListener(){}};
-const ctx={document:doc,window:{addEventListener(){}},location:{search:'?test=1&speed=8&vote=8',hash:'',hostname:'localhost'},performance:{now:()=>now},URLSearchParams,Image:class{decode(){return Promise.resolve()}},console:{error:(...x)=>errors.push(x.join(' ')),log:console.log},setTimeout:(fn,t)=>{timers.push({fn,at:now+t,id:++uid});return uid},clearTimeout:id=>{timers=timers.filter(x=>x.id!==id)},setInterval:fn=>{intervalFn=fn},requestAnimationFrame:()=>++uid,cancelAnimationFrame:()=>{},localStorage:{getItem:()=>null,setItem(){},removeItem(){}},Date,Math};
+const ctx={document:doc,window:{addEventListener(){}},location:{search:'?test=1&speed=8&vote=8'+(process.argv.includes('--idle')||chatMode?'':'&demo=1'),hash:chatMode?'#ssn=fixture':'',hostname:'localhost'},performance:{now:()=>now},URLSearchParams,WebSocket:class{constructor(){this.readyState=1}close(){this.readyState=3}},Image:class{decode(){return Promise.resolve()}},console:{error:(...x)=>errors.push(x.join(' ')),log:console.log},setTimeout:(fn,t)=>{timers.push({fn,at:now+t,id:++uid});return uid},clearTimeout:id=>{timers=timers.filter(x=>x.id!==id)},setInterval:fn=>{intervalFn=fn},requestAnimationFrame:()=>++uid,cancelAnimationFrame:()=>{},localStorage:{getItem:()=>null,setItem(){},removeItem(){}},Date,Math};
 vm.createContext(ctx);vm.runInContext(code,ctx);
 function advanceTime(){now+=1500;const due=timers.filter(t=>t.at<=now);timers=timers.filter(t=>t.at>now);due.forEach(x=>x.fn());}
 (async()=>{
  await Promise.resolve();await Promise.resolve();await Promise.resolve();await Promise.resolve();
  const test=ctx.window.crownTest;
+ if(chatMode){if(test.inspect().chatActive)throw Error('Idle chat should not be active');test.receive({type:'tiktok',userid:'reader',chatmessage:'Hello!'});if(!test.inspect().chatActive)throw Error('Chat did not activate');now+=91000;if(test.inspect().chatActive)throw Error('Chat activity failed to expire');test.receive({type:'tiktok',userid:'reader',chatmessage:'Hello again!'});console.log('Chat inactivity, activation and 90-second expiry verified.');}
  let counts={},labels=new Set(),record=[],voted=false,previous=0,events=0,winner=null,confirmed=false;
  for(let i=0;i<40000;i++){
-  advanceTime();let d=test.inspect();
+  advanceTime();if(chatMode&&i%20===0)test.receive({type:'tiktok',userid:'reader',chatmessage:'Hello!'});let d=test.inspect();
   if(d.poll&&!voted){const r=test.receive;r({data:{type:'tiktok',userid:'a',chatmessage:'2'}});r({data:{type:'tiktok',userid:'a',chatmessage:'1'}});r({content:{type:'tiktok',userid:'b',chatmessage:'2'}});r({type:'youtube',userid:'c',chatmessage:'1'});let v=test.inspect().poll;if(v.counts[1]!==2||v.counts[0]!==0)throw Error(JSON.stringify(v));console.log('vote fixture',v);winner=v.labels[1];voted=true}
   if(d.poll&&voted&&process.argv.includes('--random-votes')&&!winner){test.receive({type:'tiktok',userid:'RandomChat',chatmessage:String(1+Math.floor(Math.random()*d.poll.counts.length))})} if(d.poll){labels.add(d.poll.labels.join(' / '));if(d.view==='event')events++}
   test.fast();d=test.inspect();if(winner&&d.caption.includes('The people decree: '+winner)){confirmed=true;winner=null}counts[d.view]=(counts[d.view]||0)+1;
@@ -30,5 +31,5 @@ function advanceTime(){now+=1500;const due=timers.filter(t=>t.at<=now);timers=ti
  }
  console.log('scenes',counts,'poll types',labels.size,'event polls',events,'errors',errors.slice(0,8));
  console.log('result',record.length,'reigns',record.at(-1)?.total,'crowns',record.slice(0,12));
- if(errors.length||record.length<60||events===0||!voted||!confirmed)process.exit(1);
+ if(errors.length||record.length<60||(process.argv.includes('--idle')?(voted||events||labels.size):(events===0||!voted||!confirmed)))process.exit(1);
 })();

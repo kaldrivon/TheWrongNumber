@@ -96,9 +96,224 @@
 .game .battle-canvas{bottom:34%}.game .court-table{bottom:35%}.game .envoys{bottom:48%}
 .game .paper,.game .month-report{bottom:37%}
 }
+
+/* OBS defaults to the same vertical stage as The Wrong Number. */
+body.broadcast-portrait .game{width:100vw;height:100dvh}
+body.broadcast-portrait .art{background-position:65% 50%}
+body.broadcast-portrait .game[data-view=title] .art{background-position:55% center}
+body.broadcast-portrait .game[data-view=title] .veil{background:linear-gradient(90deg,#080a10a0,#080a1010),linear-gradient(0deg,#070910bc,transparent 70%)}
+body.broadcast-portrait .title-screen{max-width:100%;padding:10% 8%;justify-content:flex-end;padding-bottom:16%}
+body.broadcast-portrait .title-screen h1{font-size:clamp(46px,13cqw,78px)}
+body.broadcast-portrait .title-screen .subtitle{font-size:clamp(16px,4cqw,23px)}
+body.broadcast-portrait .title-screen .brand{font-size:12px}
+body.broadcast-portrait .title-buttons{gap:.7em}
+body.broadcast-portrait .start{font-size:19px}
+body.broadcast-portrait .hud{padding:9px 10px 10px;gap:5px;flex-wrap:wrap;justify-content:space-between;background:#151616e8}
+body.broadcast-portrait .hud .month,body.broadcast-portrait .orders{font-size:14px}
+body.broadcast-portrait .resources{flex:1 1 100%;order:3;justify-content:space-between;gap:6px;font-size:12px}
+body.broadcast-portrait .hud .util{gap:8px}
+body.broadcast-portrait .hud .resource b{font-size:15px}
+body.broadcast-portrait .map-frame{top:18%;height:auto;aspect-ratio:1672/941;bottom:auto}
+body.broadcast-portrait .game[data-view=map] .art{background-size:cover;filter:blur(7px) brightness(.29)}
+body.broadcast-portrait .game[data-view=map] .veil{background:linear-gradient(0deg,#07080abf,transparent 55%)}
+body.broadcast-portrait .map-mark{min-height:40px;min-width:62px}
+body.broadcast-portrait .map-mark .place{font-size:11px;padding:1px 2px}
+body.broadcast-portrait .map-mark .flag{font-size:10px;height:17px;width:15px}
+body.broadcast-portrait .map-mark.selected:before{width:60%;left:20%}
+body.broadcast-portrait .map-caption{top:12%;font-size:20px;left:4%}
+body.broadcast-portrait .map-key{top:47%;left:4%;right:4%;font-size:11px;justify-content:center}
+body.broadcast-portrait .dialogue{min-height:26%;max-height:53%;padding:14px 13px max(12px,env(safe-area-inset-bottom));gap:6px}
+body.broadcast-portrait .dialogue .heading{font-size:24px}
+body.broadcast-portrait .dialogue .line{font-size:16px;line-height:1.35}
+body.broadcast-portrait .dialogue .note{font-size:12px}
+body.broadcast-portrait .actions{gap:7px;margin-top:7px}
+body.broadcast-portrait .command{font-size:15px;min-height:42px;padding:8px 11px;white-space:normal}
+body.broadcast-portrait .actions .spacer{display:none}
+body.broadcast-portrait .negotiation{width:84%;top:17%;left:5%;gap:.45em}
+body.broadcast-portrait .negotiation blockquote{max-width:65%;font-size:20px}
+body.broadcast-portrait .negotiation .house-name{font-size:16px}
+body.broadcast-portrait .game[data-view=parley] .art{background-position:78% 45%}
+body.broadcast-portrait .game[data-view=parley] .veil{background:linear-gradient(90deg,#080909ab,transparent 70%),linear-gradient(0deg,#080909df,transparent 70%)}
+body.broadcast-portrait .paper{top:13%;left:4%;right:4%;bottom:30%;padding:15px;font-size:15px}
+body.broadcast-portrait .paper h2{font-size:27px}
+body.broadcast-portrait .paper .entry{display:block;font-size:14px}
+body.broadcast-portrait .paper .entry .command{margin:5px 5px 0 0;font-size:13px}
+body.broadcast-portrait .combat-display{top:15%;gap:20%}
+body.broadcast-portrait .battle-center{left:8%;right:8%;top:25%;font-size:18px}
+body.broadcast-portrait .battle-canvas{bottom:32%;height:20%}
+body.broadcast-portrait .court-caption{top:15%;font-size:24px}
+body.broadcast-portrait .tournament-aim{left:9%;right:9%;top:48%}
+body.broadcast-portrait .envoys{bottom:39%;left:2%;right:2%;gap:10px}
+body.broadcast-portrait .envoy{font-size:13px}
+body.broadcast-portrait .envoy .wax{font-size:17px}
+body.broadcast-portrait .mobile-only{display:inline}
+body.broadcast-portrait .dialogue{min-height:22%;max-height:51%;overflow:auto;padding:10px 12px max(10px,env(safe-area-inset-bottom))}
+body.broadcast-portrait .dialogue .line{font-size:14px}
+body.broadcast-portrait .dialogue .note{font-size:11px}
+body.broadcast-portrait .dialogue .heading{font-size:21px}
+body.broadcast-portrait .command.prop-command{min-width:48px;max-width:76px}
+body.broadcast-portrait .prop-icon{width:42px;height:42px}
+body.broadcast-portrait .prop-label{font-size:11px}
+body.broadcast-portrait .dialogue .actions{gap:8px}
+body.broadcast-portrait .court-table{left:3%;right:3%;bottom:35%;gap:8px;flex-wrap:wrap}
+body.broadcast-portrait .court-table .prop-icon{width:47px;height:47px}
+body.broadcast-portrait .court-table .prop-label{font-size:11px}
+body.broadcast-portrait .envoys{left:2%;right:2%;bottom:54%;gap:5px}
+body.broadcast-portrait .envoy{font-size:11px}
+body.broadcast-portrait .envoy .wax{width:2.9em;height:2.9em}
+body.broadcast-portrait .map-mark{min-width:50px}
+body.broadcast-portrait .map-mark.village{min-height:29px;min-width:39px;z-index:4}
+body.broadcast-portrait .map-mark.village .flag{font-size:8px;height:12px;width:12px}
+body.broadcast-portrait .map-mark.village .place{font-size:8.5px}
+body.broadcast-portrait .map-mark .place{font-size:10px}
+body.broadcast-portrait .map-key{gap:5px;font-size:10px}
+body.broadcast-portrait .paper{bottom:27%}
+body.broadcast-portrait .game[data-view=parley] .negotiation blockquote{font-size:18px}
+body.broadcast-portrait .hud-icon{display:none}
+body.broadcast-portrait .banner-table{left:3%;right:3%;bottom:35%;gap:4px}
+body.broadcast-portrait .banner-table .prop-icon{width:77px;height:77px}
+body.broadcast-portrait .banner-table .prop-label{font-size:13px}
+body.broadcast-portrait .month-report{left:4%;right:4%;top:18%;bottom:30%}
+body.broadcast-portrait .game{width:min(100vw,56.25dvh);height:min(100dvh,177.7778vw);font-size:3cqw}
+body.broadcast-portrait #live-head{padding:2.2cqw 4cqw;font-size:2.7cqw}
+body.broadcast-portrait .live-meta{flex-direction:column;align-items:flex-end;gap:.7cqw;font-size:2.05cqw}
+body.broadcast-portrait .live-brand small{font-size:.65em}
+body.broadcast-portrait .hud{top:10cqw;padding:1.65cqw 3.6cqw 1.9cqw;gap:1cqw;background:linear-gradient(#151616f5,#141511d7);border-top:1px solid #aa8553}
+body.broadcast-portrait .hud .month,body.broadcast-portrait .orders{font-size:2.9cqw}
+body.broadcast-portrait .resources{font-size:2.5cqw;gap:1cqw}
+body.broadcast-portrait .hud .resource b{font-size:3.5cqw}
+body.broadcast-portrait .hud .resource{white-space:nowrap}
+body.broadcast-portrait #live-footer{min-height:13.8cqw;padding:1.7cqw 4.4cqw 1.2cqw}
+body.broadcast-portrait #live-caption{font-size:3.4cqw;min-height:2.4em;display:grid;place-items:center}
+body.broadcast-portrait .live-footline{font-size:2.15cqw;margin-top:.5cqw}
+body.broadcast-portrait .live-footline button{font-size:3.7cqw;padding:0 1.6cqw}
+body.broadcast-portrait #game .dialogue{bottom:14.5cqw;padding:2.4cqw 4.5cqw;min-height:21%;max-height:39%;gap:1cqw}
+body.broadcast-portrait .dialogue .heading{font-size:5.15cqw;line-height:1.07}
+body.broadcast-portrait .dialogue .line{font-size:3.45cqw;line-height:1.33}
+body.broadcast-portrait .dialogue .note{font-size:2.7cqw;line-height:1.28}
+body.broadcast-portrait .game .title-screen{padding:12% 8% 18%}
+body.broadcast-portrait .game .title-screen h1{font-size:15.2cqw}
+body.broadcast-portrait .game .title-screen .subtitle{font-size:4.5cqw}
+body.broadcast-portrait .game .title-screen .brand{font-size:3.2cqw}
+body.broadcast-portrait .game .map-frame{top:24%;height:auto;aspect-ratio:1672/941}
+body.broadcast-portrait .game .map-caption{top:19.5%;left:4.5%;font-size:4.35cqw}
+body.broadcast-portrait .game .map-key{top:57.8%;left:4%;right:4%;font-size:2.62cqw;gap:1.4cqw}
+body.broadcast-portrait .map-key i{height:1.6cqw;width:1.6cqw}
+body.broadcast-portrait .map-mark{min-height:8cqw;min-width:11cqw}
+body.broadcast-portrait .map-mark.village{min-height:6.2cqw;min-width:8cqw}
+body.broadcast-portrait .map-mark .flag{font-size:2.2cqw;width:3.3cqw;height:3.7cqw}
+body.broadcast-portrait .map-mark.village .flag{font-size:1.8cqw;height:3cqw;width:2.7cqw}
+body.broadcast-portrait .map-mark .place{font-size:2.5cqw;padding:0 .2cqw}
+body.broadcast-portrait .map-mark.village .place{font-size:2.15cqw}
+body.broadcast-portrait .game .court-caption{top:19%;font-size:4.4cqw;left:4.5%}
+body.broadcast-portrait .game .envoys{bottom:44%;left:3%;right:3%;gap:1.9cqw}
+body.broadcast-portrait .envoy{font-size:2.65cqw}
+body.broadcast-portrait .envoy .wax{width:10cqw;height:10cqw}
+body.broadcast-portrait .game .court-table{bottom:31%;left:4%;right:4%;gap:1.6cqw}
+body.broadcast-portrait .court-table .prop-command{min-width:11cqw;max-width:18cqw}
+body.broadcast-portrait .court-table .prop-icon{width:12.5cqw;height:12.5cqw}
+body.broadcast-portrait .court-table .prop-label{font-size:2.45cqw}
+body.broadcast-portrait .game .negotiation{top:21%;left:5%;width:88%}
+body.broadcast-portrait .negotiation .house-name{font-size:3.5cqw}
+body.broadcast-portrait .negotiation blockquote{font-size:4.25cqw;max-width:83%;line-height:1.27}
+body.broadcast-portrait .negotiation .trust{font-size:3cqw}
+body.broadcast-portrait .game .paper,body.broadcast-portrait .game .month-report{left:5%;right:5%;top:21%;bottom:33%;padding:3.8cqw;font-size:3.45cqw}
+body.broadcast-portrait .paper h2{font-size:5.4cqw}
+body.broadcast-portrait .paper .end-title{font-size:7cqw}
+body.broadcast-portrait .paper .result-summary{font-size:3.8cqw}
+body.broadcast-portrait .game .notification{top:15.8%;font-size:2.8cqw;max-width:91%}
+body.broadcast-portrait .game .combat-display{top:21%;left:5%;right:5%;gap:25%;font-size:3.5cqw}
+body.broadcast-portrait .combat-display .formation strong{font-size:5.7cqw}
+body.broadcast-portrait .game .battle-center{top:31.5%;left:12%;right:12%;font-size:3.8cqw}
+body.broadcast-portrait .game .battle-canvas{bottom:31%;height:15%}
+body.broadcast-portrait .game .tournament-aim{top:48%;left:10%;right:10%;font-size:3.6cqw}
+body.broadcast-portrait .aim-track{height:4cqw}
+body.broadcast-portrait .aim-marker{width:.7cqw}
+body.broadcast-portrait .game.live-voting .dialogue{max-height:52%;min-height:0;background:linear-gradient(#261b10f5,#130e08);gap:.5cqw}
+body.broadcast-portrait .game.live-voting .dialogue .line{font-size:3.1cqw}
+body.broadcast-portrait .game.live-voting .dialogue .heading{font-size:4.1cqw}
+body.broadcast-portrait .game.live-voting[data-view=map] .map-key{display:none}
+body.broadcast-portrait .game.live-voting[data-view=map] .map-frame{top:17.5%}
+body.broadcast-portrait .game.live-voting[data-view=map] .map-caption{display:none}
+body.broadcast-portrait #royal-poll{margin-top:1cqw;padding-top:1.3cqw;font-size:3.4cqw}
+body.broadcast-portrait .poll-heading{font-size:2.55cqw;letter-spacing:.09em}
+body.broadcast-portrait #royal-poll h3{font-size:4.15cqw;margin:.8cqw 0 1.2cqw}
+body.broadcast-portrait #poll-options{flex-direction:column;gap:.85cqw}
+body.broadcast-portrait .poll-choice{padding:.8cqw 1.4cqw;gap:1.5cqw;min-height:8cqw}
+body.broadcast-portrait .poll-seal{width:6.3cqw;height:6.3cqw;font-size:3.5cqw}
+body.broadcast-portrait .choice-text strong{font-size:3.5cqw}
+body.broadcast-portrait .choice-text small{font-size:2.6cqw}
+body.broadcast-portrait .vote-pct{font-size:3cqw}
+body.broadcast-portrait .vote-track{height:.35cqw;margin-top:.6cqw}
+body.broadcast-portrait #vote-instruction{font-size:2.55cqw;margin-top:.9cqw}
+body.broadcast-portrait .poll-clock{height:.5cqw;margin-top:.8cqw}
+body.broadcast-portrait #live-footer{bottom:0;padding-right:10cqw;padding-bottom:6.9cqw;background:linear-gradient(#15110bf5,#0a0907 75%)}
+body.broadcast-portrait #game .dialogue{bottom:21cqw;padding-right:10cqw}
+body.broadcast-portrait .game.live-voting[data-view=map] .dialogue>.heading,body.broadcast-portrait .game.live-voting[data-view=map] .dialogue>.line{display:none}
+body.broadcast-portrait .game.live-voting[data-view=map] .map-frame{top:19.5%}
+body.broadcast-portrait .game.live-voting .dialogue{max-height:50%}
+body.broadcast-portrait .game .battle-canvas{bottom:34%}
+body.broadcast-portrait .game .court-table{bottom:35%}
+body.broadcast-portrait .game .envoys{bottom:48%}
+body.broadcast-portrait .game .paper,body.broadcast-portrait .game .month-report{bottom:37%}
+body.broadcast-portrait .game{width:min(100vw,56.25dvh);height:min(100dvh,177.7778vw);font-size:min(3vw,1.6875dvh)}
+body.broadcast-portrait .game .hud{top:10cqw}
+body.broadcast-portrait .game .title-screen .brand{font-size:3.2cqw}
+body.broadcast-portrait .game .court-table button .prop-icon{width:12.5cqw;height:12.5cqw}
+body.broadcast-portrait .game .paper{font-size:3.45cqw}
+body.broadcast-portrait .game .dialogue .line{font-size:3.45cqw}
+body.broadcast-portrait .game.live-voting .dialogue .line{font-size:3.1cqw}
+body.broadcast-portrait .game.live-voting[data-view=map] .dialogue>.line{display:none}
+body.broadcast-portrait .game .dialogue .note{font-size:2.7cqw}
+body.broadcast-portrait .game .hud .month,body.broadcast-portrait .game .orders{font-size:2.9cqw}
+body.broadcast-portrait .game .resources{font-size:2.5cqw}
+
+
+#royal-pointer{position:absolute;z-index:18;width:2.4cqw;height:2.4cqw;pointer-events:none;opacity:0;transform:translate(-72%,-75%);transition:left .52s cubic-bezier(.18,.78,.25,1),top .52s cubic-bezier(.18,.78,.25,1),opacity .18s}
+#royal-pointer:before{content:'';position:absolute;inset:0;clip-path:polygon(8% 0%,100% 67%,59% 72%,45% 100%);background:linear-gradient(135deg,#fff8d1,#eebc5b 45%,#87572a);filter:drop-shadow(0 2px 3px #000)}
+#royal-pointer:after{content:'';position:absolute;width:45%;height:45%;left:62%;top:51%;border-radius:50%;border:2px solid #f3ca6a;box-shadow:0 0 12px #edbe65;animation:royalPulse 1.3s ease-out infinite}
+#royal-pointer.visible{opacity:1}.royal-target{filter:drop-shadow(0 0 7px #e5bf64)!important}.map-mark.royal-target .flag{outline:2px solid #ffe0a0;filter:brightness(1.5)}
+@keyframes royalPulse{0%{transform:scale(.7);opacity:1}100%{transform:scale(1.65);opacity:0}}
+#royal-command{display:flex;align-items:center;gap:.65em;border-top:1px solid #a47a425e;background:linear-gradient(90deg,#50351b9c,transparent);padding:.3em .7em;margin-top:.35em;color:#ffe5b0;min-height:2.9em}
+#royal-command .prop-icon{width:2.9em;height:2.9em}#royal-command small{display:block;letter-spacing:.13em;color:#c4a06a;font-size:.65em}
+#royal-command strong{display:block;font:normal 1.13em/1.12 Georgia;color:#ffe6ad}#royal-command span:not(.prop-icon){display:block;font-size:.78em;color:#dcc49d}
+#vote-instruction{font:700 .9em/1.3 Georgia;color:#ffe7ad;letter-spacing:.06em;text-shadow:0 2px 3px #000}
+.poll-choice.vote-winner{opacity:1;border-color:#f5d291;background:linear-gradient(90deg,#90652ecc,#3b2d17ef);box-shadow:0 0 12px #e9bd5366,inset 0 0 8px #e0b74233}
+.poll-choice.vote-loser{opacity:.35}.poll-choice .poll-seal{font-weight:bold}
+@media(max-aspect-ratio:1/1){#royal-pointer{width:5.9cqw;height:5.9cqw}#royal-command{font-size:3.35cqw;margin-top:1.4cqw;padding:1cqw 1.6cqw}#royal-command .prop-icon{width:8.2cqw;height:8.2cqw}#vote-instruction{font-size:3.1cqw;letter-spacing:.04em}.poll-seal{width:7cqw;height:7cqw;font-size:4.3cqw}}
+body.broadcast-portrait #royal-pointer{width:5.9cqw;height:5.9cqw}
+body.broadcast-portrait #royal-command{font-size:3.35cqw;margin-top:1.4cqw;padding:1cqw 1.6cqw}
+body.broadcast-portrait #royal-command .prop-icon{width:8.2cqw;height:8.2cqw}
+body.broadcast-portrait #vote-instruction{font-size:3.1cqw;letter-spacing:.04em}
+body.broadcast-portrait .poll-seal{width:7cqw;height:7cqw;font-size:4.3cqw}
+body.broadcast-portrait .game .dialogue{max-height:43%}
+body.broadcast-portrait .game.live-voting .dialogue{max-height:52%}
+
+
+.game .battle-canvas{height:auto;aspect-ratio:1280/420;image-rendering:auto;opacity:1;left:0;right:0;bottom:20%;z-index:4;filter:drop-shadow(0 3px 2px #08070966);background:linear-gradient(0deg,#10100b55,transparent 31%)}
+.game.live-voting[data-view=battle] .battle-canvas{bottom:30%}
+.game .envoys{left:7%;right:7%;gap:2.5cqw}
+.game .envoy{opacity:1!important;flex:1;min-width:0;max-width:20cqw;gap:.35em}
+.house-ribbon{display:block;width:100%;padding:.28em .7em .35em;background:linear-gradient(100deg,#211710f5,#211a12f5);border-top:1px solid #e4c183;border-bottom:1px solid #b89054;box-shadow:inset 3px 0 var(--seal),0 3px 8px #0009;text-align:center;text-shadow:0 2px 2px #000;color:#ffedc4}
+.house-ribbon small{display:block;font-size:.65em;letter-spacing:.17em;color:#e0bd7a;font-weight:bold}
+.house-ribbon strong{display:block;font-size:1.14em;line-height:1.18;color:#fff0c9;font-variant:small-caps;white-space:nowrap}
+.map-key{background:#1a1b14df;padding:.25em .5em;border:1px solid #a58b4c77;color:#fff0c3;text-shadow:0 2px 2px #000;font-weight:bold}
+@media(max-aspect-ratio:1/1){.game .battle-canvas{bottom:34%}.game.live-voting[data-view=battle] .battle-canvas{bottom:39%}.game .envoys{left:4%;right:4%;gap:1.5cqw}.game .envoy{max-width:24cqw;height:auto;font-size:3.1cqw}.house-ribbon{padding:.5cqw .35cqw .6cqw}.house-ribbon small{font-size:1.9cqw}.house-ribbon strong{font-size:3.25cqw}}
+body.broadcast-portrait .game .battle-canvas{bottom:34%;height:auto;aspect-ratio:1280/420}
+body.broadcast-portrait .game.live-voting[data-view=battle] .battle-canvas{bottom:39%}
+body.broadcast-portrait .game .envoys{left:4%;right:4%;gap:1.5cqw}
+body.broadcast-portrait .game .envoy{max-width:24cqw;height:auto;font-size:3.1cqw}
+body.broadcast-portrait .house-ribbon{padding:.5cqw .35cqw .6cqw}
+body.broadcast-portrait .house-ribbon small{font-size:1.9cqw}
+body.broadcast-portrait .house-ribbon strong{font-size:3.25cqw}
+
+
+#royal-poll{display:flex;flex-direction:column}.poll-heading{order:0}#royal-poll h3{order:1}#vote-instruction{order:2;margin:0 0 .65em;text-align:left}#poll-options{order:3}.poll-clock{order:4}
+body.broadcast-portrait #vote-instruction{margin:0 0 1.2cqw;text-align:center;background:#51381c88;padding:1cqw;border-top:1px solid #987342;border-bottom:1px solid #987342}
+.game .map-mark .place{background:#131a16a3;color:#fff5d9;text-shadow:0 2px 3px #000,1px 0 #000,-1px 0 #000;padding:.15em .25em;font-weight:bold}.game .map-mark .flag{border-color:#f3dcaa;box-shadow:0 2px 4px #0005}.game .map-mark.selected .place{background:#443718eb;color:#fff0b6}
 </style>
 </head>
-<body>
+<body class="broadcast-portrait">
 <main id="game" class="game" data-view="title" aria-label="The Crown You Owe game">
  <div id="art" class="art title"></div><div class="veil"></div>
  <div id="hud" class="hud hide"></div>
@@ -109,11 +324,12 @@
 </main>
 <script>
 // Original artwork is stored alongside the broadcast page in crown-live-assets.
+if(new URLSearchParams(location.search).get('layout')==='landscape')document.body.classList.remove('broadcast-portrait');
 const ART={"battle": "./crown-live-assets/battle.webp", "coronation": "./crown-live-assets/coronation.webp", "court": "./crown-live-assets/court.webp", "map": "./crown-live-assets/map.webp", "morveth": "./crown-live-assets/morveth.webp", "props": "./crown-live-assets/props.webp", "rookmere": "./crown-live-assets/rookmere.webp", "selwyn": "./crown-live-assets/selwyn.webp", "title": "./crown-live-assets/title.webp", "tournament": "./crown-live-assets/tournament.webp", "varen": "./crown-live-assets/varen.webp", "village": "./crown-live-assets/village.webp"};
 Object.entries(ART).forEach(([key,value])=>document.documentElement.style.setProperty('--art-'+key,'url("'+value+'")'));
 const $=id=>document.getElementById(id);
 const OWNERS={
- you:{name:'Your banner',short:'You',color:'#284e80',flag:'Y'},neutral:{name:'Independent',short:'Free',color:'#8c805e',flag:'–'},
+ you:{name:'Your banner',short:'You',color:'#284e80',flag:'Y'},neutral:{name:'Independent',short:'Neutral',color:'#7a6c50',flag:'N'},
  morveth:{name:'House Morveth',short:'Morveth',color:'#823d2a',flag:'M'},varen:{name:'House Varen',short:'Varen',color:'#573567',flag:'V'},selwyn:{name:'House Selwyn',short:'Selwyn',color:'#1e6a6a',flag:'S'},rookmere:{name:'House Rookmere',short:'Rookmere',color:'#3c6c3f',flag:'R'}
 };
 const HOUSES={
@@ -241,9 +457,9 @@ function courtScene(){
  cmd('Levy · +16g',()=>courtOrder('tax'),{icon:7,disabled:!allowed()||state.monthActions.tax,title:'Lose 6 claim'}),
  cmd('Tournament',()=>startTournament(),{icon:8,disabled:!allowed()||state.gold<8||state.month-state.lastTournament<3,title:'8 gold; compete with three arrows'})];
  let html='<div class="court-caption">Greywatch · Great hall</div><div class="envoys" aria-label="Summon a noble envoy">';
- Object.entries(HOUSES).forEach(([id,h])=>{const i=handlers.length;handlers.push(()=>go('parley',{house:id,alt:false}));html+='<button class="envoy" style="--seal:'+OWNERS[id].color+'" data-act="'+i+'" aria-label="Summon '+esc(OWNERS[id].name)+'"><span class="wax" data-letter="'+OWNERS[id].flag+'"></span><span>'+esc(OWNERS[id].name)+'</span></button>'});
+ Object.entries(HOUSES).forEach(([id,h])=>{const i=handlers.length;handlers.push(()=>go('parley',{house:id,alt:false}));html+='<button class="envoy" style="--seal:'+OWNERS[id].color+'" data-act="'+i+'" aria-label="Summon '+esc(OWNERS[id].name)+'"><span class="wax" data-letter="'+OWNERS[id].flag+'"></span><span class="house-ribbon"><small>HOUSE</small><strong>'+esc(OWNERS[id].short)+'</strong></span></button>'});
  $('scene').innerHTML=html+'</div><div class="court-table" aria-label="Objects on the war table">'+buttons(props)+'</div>';
- setDialog('The great hall','Your steward awaits your orders. Select an object on the war table, or summon a noble with their sealed writ.','Recruit up to 16; provisions +28; council +5 claim; levy −6 claim. An archery tournament can be entered every third month.',[cmd('Oaths'+(activeN?' ('+activeN+')':''),()=>go('ledger',{back:'court'}),{icon:2}),{spacer:true},cmd('Return to the map',()=>go('map'),{icon:9,cls:'primary'})])
+ setDialog('The great hall','The steward awaits your decree. The noble houses have sent their sealed writs to Greywatch.','Recruit up to 16; provisions +28; council +5 claim; levy −6 claim. An archery tournament can be entered every third month.',[cmd('Oaths'+(activeN?' ('+activeN+')':''),()=>go('ledger',{back:'court'}),{icon:2}),{spacer:true},cmd('Return to the map',()=>go('map'),{icon:9,cls:'primary'})])
 }
 function courtOrder(k){if(!allowed())return;let text='';
  if(k==='recruit'&&state.gold>=20&&state.food>=4&&state.army<armyLimit()){let n=Math.min(16,armyLimit()-state.army);adjust('gold',-20);adjust('food',-4);adjust('army',n);text=n+' soldiers swear service to your banner.'}
@@ -278,7 +494,7 @@ function ledgerScene(){let b=viewData.back||'map',id=viewData.house,content='';
 function breakScene(){let o=state.oaths[viewData.idx],opts={back:viewData.back,house:viewData.house};$('scene').innerHTML=paper('Break the seal?','<p>'+esc(o.desc)+'.</p><p class="bad">You will lose 19 legitimacy. The betrayed house may recall soldiers, expose your dishonor and raid your lands.</p>');setDialog('Betray '+OWNERS[o.house].name+'?','Your steward places the oath upon the table.','This cannot be undone.',[cmd('Keep your promise',()=>go('ledger',opts),{cls:'primary'}),cmd('Break the seal',()=>{breach(o,'you renounced the agreement');go('ledger',opts)},{cls:'danger'})])}
 function battlePrep(){let r=regionBy(viewData.region),o=owner(r.id),tr=state.oaths.find(x=>x.house===o&&active(x)&&x.kind==='truce');$('scene').innerHTML='<div class="court-caption">War council · '+esc(r.name)+'</div>';setDialog('March against '+r.name,'Your army numbers <strong>'+state.army+'</strong> against '+defend(r.id)+' defenders. The advance requires '+siegeCost(r.id)+' supplies and one royal order.',tr?'This attack will break your non-aggression oath. Some soldiers will withdraw before battle.':allies(o)?'Attacking an ally damages trust and may cost its endorsement.':'Read the enemy formation and issue four decisive battlefield commands.',[cmd('Sound the advance',()=>startBattle(r.id),{cls:'primary',disabled:!allowed()||!adjacent(r.id)||o==='you'||state.food<siegeCost(r.id)||state.army<1}),cmd('Withdraw',()=>go('map'),{cls:'back'})])}
 const ENEMY_STANCES=[
- {id:'charge',text:'Enemy cavalry levels its lances.',hint:'A shield wall can stop a charge.',counter:'hold'},
+ {id:'charge',text:'The enemy vanguard levels its lances.',hint:'A shield wall can stop a charge.',counter:'hold'},
  {id:'walls',text:'The enemy braces behind a shield wall.',hint:'A flank can break a rigid formation.',counter:'flank'},
  {id:'archers',text:'Enemy archers draw back their bows.',hint:'A swift advance can close the gap.',counter:'advance'}
 ];
@@ -309,18 +525,45 @@ function doClash(action){let b=state.battle;if(view!=='battle'||!b||b.busy||!['h
 }
 function retreat(){let b=state.battle;if(!b||b.busy)return;let remaining=Math.max(0,b.ours-3);resolveBattle(false,b.id,b.startOurs,remaining,'Your forces withdraw before the walls.')}
 function battleScene(){let b=state.battle;if(!b)return go('map');let s=ENEMY_STANCES.find(x=>x.id===b.stance);
- $('scene').innerHTML='<div class="combat-display"><div class="formation">Your host<br><strong>'+b.ours+'</strong><div class="meter"><span style="width:'+(b.ours/b.startOurs*100)+'%"></span></div></div><div class="formation">The defenders<br><strong>'+b.enemy+'</strong><div class="meter"><span style="width:'+(b.enemy/b.startEnemy*100)+'%"></span></div></div></div><div class="battle-center"><div class="round">Clash '+b.round+' of '+b.maxRounds+'</div><div class="telegraph">'+esc(s.text)+'</div></div><canvas id="units" class="battle-canvas" width="640" height="115" aria-hidden="true"></canvas>';
+ $('scene').innerHTML='<div class="combat-display"><div class="formation">Your host<br><strong>'+b.ours+'</strong><div class="meter"><span style="width:'+(b.ours/b.startOurs*100)+'%"></span></div></div><div class="formation">The defenders<br><strong>'+b.enemy+'</strong><div class="meter"><span style="width:'+(b.enemy/b.startEnemy*100)+'%"></span></div></div></div><div class="battle-center"><div class="round">Clash '+b.round+' of '+b.maxRounds+'</div><div class="telegraph">'+esc(s.text)+'</div></div><canvas id="units" class="battle-canvas" width="1280" height="420" aria-hidden="true"></canvas>';
  setDialog('Battle for '+regionBy(b.id).name,esc(b.report),b.busy?'The formations clash…':state.difficulty==='story'?esc(s.hint):'Choose the formation that best counters the enemy.',[
  cmd('Shield wall',()=>doClash('hold'),{icon:12,disabled:b.busy}),cmd('Flank',()=>doClash('flank'),{icon:13,disabled:b.busy}),cmd('Advance',()=>doClash('advance'),{icon:0,disabled:b.busy,cls:'primary'}),{spacer:true},cmd('Retreat',retreat,{disabled:b.busy,cls:'back'})])
 }
-// Small hand-drawn pixel unit silhouettes animated over the cinematic background.
-function drawUnits(){cancelAnimationFrame(unitRAF);let cv=$('units');if(!cv||view!=='battle')return;let c=cv.getContext('2d'),b=state.battle;if(!c||!b)return;
- function unit(x,y,col,dir,phase){let step=Math.round(Math.sin(phase)*1.5);c.fillStyle='#0b1319a0';c.fillRect(x-5,y+2,13,3);c.fillStyle='#24211b';c.fillRect(x+1,y-7,3,9+step);c.fillRect(x+6,y-7,3,9-step);c.fillStyle=col;c.fillRect(x,y-17,10,11);c.fillStyle='#bfc4b7';c.fillRect(x+2,y-22,7,6);c.fillStyle='#444d50';c.fillRect(x+2,y-22,7,2);c.fillStyle='#d7b878';c.fillRect(x+3,y-16,4,6);c.fillStyle='#b8b6a1';let sx=x+(dir===1?11:-4);c.fillRect(sx,y-25,1,19);c.fillStyle=col;c.fillRect(sx+dir,y-24,4,6)}
- function frame(t){if(view!=='battle'||$('units')!==cv)return;c.clearRect(0,0,640,115);let anim=b.busy?Math.min(1,(t-battleAnim)/650):0,phase=b.busy?Math.sin(anim*Math.PI):0,dy=b.busy?-4*Math.sin(anim*Math.PI):0;let n1=Math.max(1,Math.min(24,Math.ceil(b.ours/4))),n2=Math.max(1,Math.min(24,Math.ceil(b.enemy/4)));
- for(let i=0;i<n1;i++){let row=Math.floor(i/8),col=i%8;unit(55+col*19+row*4+phase*65,90-row*22+dy,'#405e90',1,t/120+i)}
- for(let i=0;i<n2;i++){let row=Math.floor(i/8),col=i%8;unit(435+col*19+row*4-phase*65,90-row*22+dy,'#9b4938',-1,t/120+i)}
- if(b.busy&&anim>.35&&anim<.75){c.fillStyle='#e2bc79';for(let j=0;j<11;j++){c.globalAlpha=(1-Math.abs(.55-anim)*4)*.7;c.fillRect(290+(j*13)%65,54+(j*7)%32,2,2)}c.globalAlpha=1}
- unitRAF=requestAnimationFrame(frame)}
+// Painterly six-character army atlas. Render layered formations in perspective using the scene's art style.
+const armyAtlas=new Image();armyAtlas.src='./crown-live-assets/army.webp';
+const infantrySprites=[[[55,25,390,475],[540,25,500,475],[1070,0,425,505]],[[15,520,465,490],[480,530,520,480],[1050,505,435,510]]];
+function drawUnits(){
+ cancelAnimationFrame(unitRAF);const cv=$('units');if(!cv||view!=='battle')return;const c=cv.getContext('2d'),b=state.battle;if(!c||!b)return;
+ const W=1280,H=420;
+ c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+ function soldier(x,y,h,faction,type,phase,lean){
+  if(!armyAtlas.complete||!armyAtlas.naturalWidth)return;
+  const [sx,sy,sw,sh]=infantrySprites[faction][type];const w=h*sw/sh;
+  c.save();c.globalAlpha=.46;c.fillStyle='#110f0b';c.beginPath();c.ellipse(x,y-2,w*.31,Math.max(3,h*.035),0,0,Math.PI*2);c.fill();c.restore();
+  c.save();c.translate(x,y);c.rotate(lean);c.filter='brightness(0.94) saturate(0.88)';c.drawImage(armyAtlas,sx,sy,sw,sh,-w/2,-h+Math.sin(phase)*1.8,w,h);c.restore();
+ }
+ function frame(t){
+  if(view!=='battle'||$('units')!==cv)return;
+  c.clearRect(0,0,W,H);let progress=b.busy?Math.min(1,(t-battleAnim)/650):0,charge=b.busy?Math.sin(progress*Math.PI):0;
+  const army=(n,max)=>n<=0?0:Math.min(8,Math.max(1,Math.ceil(2+6*n/Math.max(1,max))));
+  const n1=army(b.ours,b.startOurs),n2=army(b.enemy,b.startEnemy),formation=b.history.at(-1)?.action||'hold';
+  // Rear ranks first, larger figures in the foreground. Both armies are clearly readable in a 9:16 stream.
+  for(const [faction,n] of [[0,n1],[1,n2]]){
+   let direction=faction===0?1:-1;
+   for(let i=n-1;i>=0;i--){
+    const row=i<4?0:1,idx=i%4,base=faction===0?175+idx*88:1105-idx*88;
+    const x=base+(faction===0?1:-1)*(row*34+charge*(92+idx*5));
+    let type=faction===0?(formation==='hold'?i%3===2?1:0:formation==='flank'?i%3: i%3===1?0:1):(b.stance==='archers'?i%3===2?0:2:b.stance==='walls'?i%3===1?1:0:1);
+    soldier(x,352-row*85+(idx%2)*8,178-row*40+(idx%2)*9,faction,type,t*.007+i,charge*direction*.07);
+   }
+  }
+  if(charge>.45){
+   c.save();for(let j=0;j<12;j++){const alpha=(1-progress)*.34;c.globalAlpha=alpha;c.fillStyle=j%2?'#d1b383':'#91765a';c.beginPath();c.ellipse(640+(j-6)*22+Math.sin(t*.006+j)*15,330-((j*13)%45)-charge*22,7+charge*12,3+charge*7,0,0,Math.PI*2);c.fill()}
+   if(progress>.34&&progress<.7){c.globalAlpha=.85;c.strokeStyle='#ffe4ad';c.lineWidth=2.5;for(let j=0;j<5;j++){const x=622+((j*37)%55),y=229+((j*43)%72);c.beginPath();c.moveTo(x,y);c.lineTo(x+(j-2)*16,y-18-j*3);c.stroke()}}
+   c.restore();
+  }
+  unitRAF=requestAnimationFrame(frame)
+ }
  unitRAF=requestAnimationFrame(frame)
 }
 function resolveBattle(win,id,startArmy,remaining,report){let b=state.battle,loss=Math.max(0,startArmy-remaining),enemyLoss=b?b.startEnemy-b.enemy:0,previous=owner(id);state.army=remaining;state.battle=null;cancelAnimationFrame(unitRAF);
@@ -418,7 +661,7 @@ function startTournament(){if(!allowed()||state.gold<8||state.month-state.lastTo
 function aimPos(time){let n=state.tournament?.shots.length||0;let speed=1.64+n*.3+(state.difficulty==='veteran'?.26:state.difficulty==='story'?-.25:0);return .5+.48*Math.sin((time-aimEpoch)*speed/1000+(state.tournament?.phase??-Math.PI/2))}
 function scoreArrow(pos){let x=Math.abs(pos-.5),w=difficulty().aim;return x<=w?3:x<=w*2.4?2:x<=w*4.2?1:0}
 function tournamentScene(){let t=state.tournament;if(!t)return go('court');$('scene').innerHTML='<div class="tournament-aim"><span class="aim-caption">Arrow '+Math.min(3,t.shots.length+1)+' of 3 · Score '+t.score+'/9</span><div class="aim-track"><span id="aimMarker" class="aim-marker"></span></div><span class="aim-caption">'+(t.shots.length?'Last arrow: '+['Miss','Outer ring','Inner ring','Bullseye'][t.shots.at(-1)]:'Loose the arrow in the golden center')+'</span></div>';
- setDialog('Tournament of the realm','Three shots to prove your skill before the noble houses.','Release when the moving sight crosses the center. Space or tap Loose arrow.',[cmd('Loose arrow',()=>releaseArrow(),{cls:'primary'}),cmd('Leave tournament',()=>finishTournament(true),{cls:'back'})]);aimEpoch=performance.now()}
+ setDialog('Tournament of the realm','Three shots to prove your skill before the noble houses.','The archer waits for the golden center before releasing.',[cmd('Loose arrow',()=>releaseArrow(),{cls:'primary'}),cmd('Leave tournament',()=>finishTournament(true),{cls:'back'})]);aimEpoch=performance.now()}
 function animateAim(){cancelAnimationFrame(aimRAF);function frame(t){if(view!=='tournament'||!state.tournament)return;let el=$('aimMarker');if(el)el.style.left=(aimPos(t)*100)+'%';aimRAF=requestAnimationFrame(frame)}aimRAF=requestAnimationFrame(frame)}
 function releaseArrow(pos=aimPos(performance.now())){let t=state.tournament;if(view!=='tournament'||!t||t.shots.length>=3)return;let points=scoreArrow(pos);t.shots.push(points);t.score+=points;t.phase=(rnd()>.5?1:-1)*Math.PI/2+(rnd()-.5)*.4;if(t.shots.length>=3)finishTournament(false);else{render();toast(['Miss.','Outer ring.','Inner ring.','Bullseye!'][points])}}
 function finishTournament(forfait){let t=state.tournament;if(!t)return;cancelAnimationFrame(aimRAF);let score=t.score,text,claim=0,gold=0;if(forfait)text='You withdraw before the final arrow.';else if(score>=7){state.archeryWins++;claim=7;gold=16;text='Tournament champion! +7 claim; 16 gold prize.';Object.keys(HOUSES).forEach(x=>relation(x,3))}else if(score>=4){claim=4;gold=8;text='A fine performance. +4 claim; 8 gold prize.'}else{claim=1;text='Your participation earns a little respect. +1 claim.'};adjust('legit',claim);adjust('gold',gold);state.tournament=null;log(text,forfait?'neutral':'good');go('court');toast(text)}
@@ -428,25 +671,47 @@ go('title');
 (() => {
 'use strict';
 const params=new URLSearchParams(location.search), room=new URLSearchParams(location.hash.slice(1)).get('ssn')?.trim();
-const speed=clamp(Number(params.get('speed'))||1,.5,8), voteSeconds=clamp(Number(params.get('vote'))||20,8,30);
+const speed=clamp(Number(params.get('speed'))||1,.5,8), voteSeconds=clamp(Number(params.get('vote'))||20,8,30), demo=params.get('demo')==='1';
 const host=document.createElement('div');host.id='live-head';host.innerHTML='<div class="live-brand"><span>THE CROWN YOU OWE</span><small>THE REIGN OF VEYRATH</small></div><div class="live-meta"><span id="live-reign">REIGN I</span><span id="chat-status">AUTO PLAY</span></div>';
 $('game').append(host);
-const footer=document.createElement('div');footer.id='live-footer';footer.innerHTML='<div id="live-caption" aria-live="polite">The realm awaits a sovereign.</div><div class="live-footline"><span id="live-record">0 CROWNS · 0 REIGNS</span><span id="live-control"><button id="live-pause" title="Pause or resume (P)">Ⅱ</button><button id="live-music" title="Enable or mute soundtrack (M)">♫</button></span></div>';
+const footer=document.createElement('div');footer.id='live-footer';footer.innerHTML='<div id="live-caption" aria-live="polite">The realm awaits a sovereign.</div><div class="live-footline"><span id="live-record">0 CROWNS · 0 REIGNS</span><span id="live-control"><button id="live-pause" title="Pause or resume (P)">Ⅱ</button><button id="live-music" title="Enable or mute soundtrack (M)">♫</button><button id="live-sfx" title="Toggle battle and game sounds (S)">♬</button></span></div>';
 $('game').append(footer);
 const label=(id,x)=>{const el=$(id);if(el&&el.textContent!==x)el.textContent=x;};
 const audio=document.createElement('audio');audio.src='./crown-live-assets/reign.mp3';audio.loop=true;audio.preload='auto';audio.volume=.7;document.body.append(audio);
-let musicWanted=params.get('music')!=='off',musicPending=false;
+let musicWanted=params.get('music')!=='off',sfxWanted=params.get('sfx')!=='off',musicPending=false,duckTimer=null;
 function audioStatus(){const el=$('live-music');el.classList.toggle('muted',!musicWanted);el.classList.toggle('blocked',musicWanted&&audio.paused);el.title=!musicWanted?'Music off (M)':audio.paused?'Click to enable music (M)':'Music on (M)';el.setAttribute('aria-label',el.title)}
 function playMusic(){if(!musicWanted||musicPending||!audio.paused)return;musicPending=true;audio.play().catch(()=>{}).finally(()=>{musicPending=false;audioStatus()})}
 function toggleMusic(){musicWanted=!musicWanted||audio.paused;if(musicWanted)playMusic();else audio.pause();audioStatus()}
 $('live-music').onclick=toggleMusic;audio.addEventListener('playing',audioStatus);audio.addEventListener('pause',audioStatus);audio.addEventListener('error',audioStatus);
 document.addEventListener('pointerdown',e=>{if(e.target!==$('live-music'))playMusic()},{passive:true});for(const event of ['pageshow','focus','obsSourceActiveChanged','obsSourceVisibleChanged'])window.addEventListener(event,playMusic);playMusic();audioStatus();
 let reign=0,wins=0,finished=0,plan=null,poll=null,paused=false,lastTick=performance.now(),nextAt=0,monthlyPoll=-1,battleVote='',accounted=false,priority='warrior',decision='',lastActivity=0,reconnectDelay=1000,socket=null,remoteConnected=false;
-let totalVotes=0;
+let totalVotes=0,lastChat=-Infinity,readUntil=0,marked=null,sealPending=false,readingPaper=null,readingStart=0;
+const pointer=document.createElement('div');pointer.id='royal-pointer';pointer.setAttribute('aria-hidden','true');$('game').append(pointer);
+function clearPointer(){if(marked)marked.classList.remove('royal-target');marked=null;pointer.classList.remove('visible')}
+function pointAt(target){if(!target||!target.getBoundingClientRect||!$('game').getBoundingClientRect)return;if(marked)marked.classList.remove('royal-target');marked=target;marked.classList.add('royal-target');const b=target.getBoundingClientRect(),g=$('game').getBoundingClientRect();pointer.style.left=(b.left-g.left+Math.min(b.width*.3,38))+'px';pointer.style.top=(b.top-g.top+Math.min(b.height*.4,30))+'px';pointer.classList.add('visible')}
+function markOrder(title,icon,target,detail=''){
+ $('royal-command')?.remove();const el=document.createElement('div');el.id='royal-command';el.innerHTML=propIcon(icon)+'<div><small>ROYAL COMMAND</small><strong>'+esc(title)+'</strong>'+(detail?'<span>'+esc(detail)+'</span>':'')+'</div>';
+ $('dialogue').classList.remove('hide');$('dialogue').append(el);
+ pointAt(target||el);setCaption(title+'.');
+}
+window.addEventListener('resize',()=>{if(marked)pointAt(marked)});
+function courtItem(k){const word={recruit:'Recruit',supply:'Provisions',council:'Council',tax:'Levy',tournament:'Tournament'}[k];return [...document.querySelectorAll('.court-table [data-act]')].find(x=>x.textContent.trim().startsWith(word))}
+function mapItem(){return document.querySelector?.('.map-mark.selected')}
+function sceneReadTime(){
+ const minimum={title:5000,intro:11500,map:4500,court:6500,parley:9500,ledger:7500,battlePrep:8500,battle:4700,battleResult:9000,endConfirm:7000,crownConfirm:7500,month:10000,event:8500,tournament:2800,ending:11500}[view]||5000;
+ const nodes=[...document.querySelectorAll('#dialogue .heading,#dialogue .line,#dialogue .note,#scene .paper,#scene .negotiation blockquote,#scene .battle-center')];
+ const words=nodes.map(x=>x.textContent||'').join(' ').trim().split(/\s+/).length;
+ return Math.max(minimum,Math.min(view==='month'||view==='ledger'?22000:16000,words*240+1800))/speed;
+}
+const cues={};for(const name of ['clash','arrow','decree','victory','defeat']){const e=document.createElement('audio');e.src='./crown-live-assets/'+name+'.mp3';e.preload='auto';e.volume=name==='clash'?.72:.65;document.body.append(e);cues[name]=e}
+function cue(name){if(!sfxWanted)return;const e=cues[name];if(!e)return;try{e.currentTime=0;e.play().then(()=>{audio.volume=.24;clearTimeout(duckTimer);duckTimer=setTimeout(()=>{audio.volume=.7},(Number.isFinite(e.duration)?e.duration:3)*1000+150)}).catch(()=>{})}catch{}}
+function toggleSfx(){sfxWanted=!sfxWanted;$('live-sfx').classList.toggle('muted',!sfxWanted);if(!sfxWanted){Object.values(cues).forEach(a=>a.pause());audio.volume=.7}}
+$('live-sfx').onclick=toggleSfx;$('live-sfx').classList.toggle('muted',!sfxWanted);
+function chatReady(){return demo||(socket?.readyState===1&&performance.now()-lastChat<90000)}
 function setCaption(s){decision=s;label('live-caption',s)}
-function delay(ms){nextAt=performance.now()+ms/speed}
+function delay(ms){nextAt=Math.max(readUntil,performance.now()+ms/speed)}
 function remaining(){return Math.max(0,Math.ceil((poll.until-performance.now())/1000))}
-function chatStatus(){const s=$('chat-status');if(!s)return;let connected=socket?.readyState===1;const value=poll?'ROYAL VOTE':connected?'CHAT CONNECTED':room?'CHAT OFFLINE':'AUTO PLAY';s.textContent=value;s.dataset.state=poll?'vote':connected?'ready':room?'offline':'auto'}
+function chatStatus(){const s=$('chat-status');if(!s)return;let connected=socket?.readyState===1;const value=sealPending?'DECREE SEALED':poll?'ROYAL VOTE':chatReady()&&connected?'CHAT ACTIVE':connected?'CHAT IDLE':room?'CHAT OFFLINE':'AUTO PLAY';if(s.textContent!==value)s.textContent=value;s.dataset.state=poll||sealPending?'vote':chatReady()&&connected?'ready':room?'offline':'auto'}
 function newReign(){
  reign++;accounted=false;monthlyPoll=-1;battleVote='';plan=null;poll=null;priority=['warrior','diplomat','steward'][(reign-1)%3];
  const seed=(Date.now()^Math.imul(reign,2654435761))>>>0;
@@ -454,37 +719,40 @@ function newReign(){
  newGame(seed,priority,diff);label('live-reign','REIGN '+String(reign).padStart(2,'0')+' · '+difficulty().name.toUpperCase());setCaption(PROFILES[priority].name+' inherits Greywatch. The throne is unclaimed.');delay(5400);
 }
 function startPoll(question,choices,defaultIndex=0){
- if(poll||choices.length<2)return false;
+ if(poll||choices.length<2||!chatReady())return false;
+ clearPointer();$('royal-command')?.remove();
  poll={question,choices,defaultIndex,counts:choices.map(()=>0),voters:new Set(),until:performance.now()+voteSeconds*1000,view,month:state?.month};
  const section=document.createElement('section');section.id='royal-poll';section.setAttribute('aria-label','Royal vote');
- section.innerHTML='<div class="poll-heading"><span>THE PEOPLE DECIDE</span><span id="vote-time"></span></div><h3>'+esc(question)+'</h3><div id="poll-options">'+choices.map((c,i)=>'<button type="button" class="poll-choice" data-choice="'+i+'"><span class="poll-seal">'+(i+1)+'</span><span class="choice-text"><strong>'+esc(c.label)+'</strong>'+(c.detail?'<small>'+esc(c.detail)+'</small>':'')+'<span class="vote-track"><i id="vote-bar-'+i+'"></i></span></span><span class="vote-pct" id="vote-count-'+i+'">0</span></button>').join('')+'</div><div id="vote-instruction">Type '+choices.map((_,i)=>i+1).join(' / ')+' in TikTok chat · one vote per viewer</div><div class="poll-clock"><i id="poll-clock-fill"></i></div>';
+ section.innerHTML='<div class="poll-heading"><span id="poll-title">THE PEOPLE DECIDE</span><span id="vote-time"></span></div><h3>'+esc(question)+'</h3><div id="poll-options">'+choices.map((c,i)=>'<button type="button" class="poll-choice" data-choice="'+i+'"><span class="poll-seal">'+(i+1)+'</span><span class="choice-text"><strong>'+esc(c.label)+'</strong>'+(c.detail?'<small>'+esc(c.detail)+'</small>':'')+'<span class="vote-track"><i id="vote-bar-'+i+'"></i></span></span><span class="vote-pct" id="vote-count-'+i+'">0</span></button>').join('')+'</div><div id="vote-instruction">COMMENT '+choices.map((_,i)=>i+1).join(' / ')+' IN TIKTOK CHAT</div><div class="poll-clock"><i id="poll-clock-fill"></i></div>';
  $('dialogue').classList.remove('hide');$('dialogue').append(section);$('game').classList.add('live-voting');
  section.querySelectorAll('[data-choice]').forEach(el=>el.onclick=()=>finishPoll(Number(el.dataset.choice),'Host'));
  setCaption(question);chatStatus();updatePoll();return true;
 }
 function updatePoll(){
  if(!poll)return;let n=poll.counts.reduce((a,b)=>a+b,0);
- const numbers=poll.choices.map((_,i)=>i+1).join(' / ');label('vote-instruction',!room?'Host: click a choice or press '+numbers+' · autopilot on timeout':socket?.readyState===1?'Type '+numbers+' in TikTok chat · one vote per viewer':'Waiting for chat · the steward will decide if no votes arrive');
+ const numbers=poll.choices.map((_,i)=>i+1).join(' / ');label('vote-instruction','COMMENT '+numbers+' IN TIKTOK CHAT · ONE VOTE EACH');
  label('vote-time',remaining()+'s · '+n+' vote'+(n===1?'':'s'));
  poll.counts.forEach((v,i)=>{label('vote-count-'+i,n?Math.round(v/n*100)+'%':'0');const bar=$('vote-bar-'+i);if(bar)bar.style.width=(n?v/n*100:0)+'%'});
  if($('poll-clock-fill'))$('poll-clock-fill').style.width=clamp((poll.until-performance.now())/(voteSeconds*1000)*100,0,100)+'%';
 }
 function finishPoll(hostChoice=null,source='Chat'){
- if(!poll)return;const p=poll;poll=null;$('royal-poll')?.remove();$('game').classList.remove('live-voting');chatStatus();
+ if(!poll)return;const p=poll;poll=null;sealPending=true;chatStatus();
  const total=p.counts.reduce((a,b)=>a+b,0),max=Math.max(...p.counts),tied=p.counts.map((x,i)=>x===max?i:-1).filter(x=>x>=0);
  const winner=hostChoice!==null?hostChoice:!total?p.defaultIndex:tied.includes(p.defaultIndex)?p.defaultIndex:tied[0];
- totalVotes+=total;const chosen=p.choices[winner];if(!chosen){delay(1000);return}
+ totalVotes+=total;const chosen=p.choices[winner];if(!chosen){sealPending=false;$('royal-poll')?.remove();$('game').classList.remove('live-voting');delay(1000);return}
  const prefix=hostChoice!==null?'The host decrees: ':!total?'The steward decides: ':tied.length>1?'The council breaks the tie: ':'The people decree: ';
  setCaption(prefix+chosen.label+(total?' · '+p.counts[winner]+'/'+total+' votes':''));
- if(state?.month===p.month&&view===p.view){plan={apply:chosen.apply};delay(3000)}else{plan=null;delay(500)}
+ label('poll-title','THE DECREE IS SEALED');label('vote-time',total?total+' votes counted':'Steward’s choice');label('vote-instruction',chosen.label.toUpperCase());const options=$('royal-poll')?.querySelectorAll('[data-choice]')||[];options.forEach((el,i)=>{el.onclick=null;el.disabled=true;el.classList.toggle('vote-winner',i===winner);el.classList.toggle('vote-loser',i!==winner);if(i===winner)pointAt(el)});cue('decree');
+ const clear=()=>{sealPending=false;$('royal-poll')?.remove();$('game').classList.remove('live-voting');clearPointer();chatStatus()};
+ if(state?.month===p.month&&view===p.view){plan={apply:()=>{clear();chosen.apply()}};delay(3600)}else{clear();plan=null;delay(1000)}
 }
 function receive(packet){
  const msg=packet?.data?.type?packet.data:packet?.content?.type?packet.content:packet;
  if(msg?.type!=='tiktok'||typeof msg.chatmessage!=='string'||(msg.event&&msg.event!=='chat'&&msg.event!=='message'))return;
- if(!poll||paused||performance.now()>=poll.until)return;
  const who=String(msg.userid||msg.userId||msg.username||msg.chatname||'').trim().toLowerCase();
  const val=msg.chatmessage.replace(/<[^>]*>/g,'').trim();
- if(!who||poll.voters.has(who)||!/^\d$/.test(val))return;
+ if(!who||!val)return;lastChat=performance.now();chatStatus();
+ if(!poll||paused||performance.now()>=poll.until||poll.voters.has(who)||!/^\d$/.test(val))return;
  const i=Number(val)-1;if(i<0||i>=poll.choices.length)return;
  poll.voters.add(who);poll.counts[i]++;updatePoll();
 }
@@ -494,15 +762,15 @@ function connect(){
  socket=ws;const timeout=setTimeout(()=>{if(ws.readyState===0)ws.close()},12000);
  ws.onopen=()=>{clearTimeout(timeout);reconnectDelay=1000;chatStatus()};
  ws.onmessage=e=>{if(ws!==socket||typeof e.data!=='string'||e.data.length>262144)return;try{const p=JSON.parse(e.data);if(Array.isArray(p))p.forEach(receive);else receive(p)}catch{}};
- ws.onerror=()=>ws.close();ws.onclose=()=>{clearTimeout(timeout);if(socket!==ws)return;chatStatus();setTimeout(connect,reconnectDelay);reconnectDelay=Math.min(30000,reconnectDelay*2)};
+ ws.onerror=()=>ws.close();ws.onclose=()=>{clearTimeout(timeout);if(socket!==ws)return;lastChat=-Infinity;if(poll&&!demo)finishPoll();chatStatus();setTimeout(connect,reconnectDelay);reconnectDelay=Math.min(30000,reconnectDelay*2)};
 }
 connect();chatStatus();
 function option(label,detail,apply,score=0){return {label,detail,apply,score}}
-function courtChoice(k,label,detail,score){return option(label,detail,()=>{go('court');plan={apply:()=>{courtOrder(k);afterOrder()}};delay(1900)},score)}
-function afterOrder(){plan={apply:()=>go('map')};setCaption(state.log.at(-1)?.text||'The royal order is carried out.');delay(4200)}
-function attackChoice(r,score){return option('March on '+r.name,defend(r.id)+' defenders · '+siegeCost(r.id)+' supplies',()=>{selected=r.id;go('battlePrep',{region:r.id});plan={apply:()=>{startBattle(r.id);setCaption('The host advances on '+r.name+'.');delay(3000)}};delay(3800)},score)}
-function oathChoice(id,alt,score){const offer=HOUSES[id].terms[alt?1:0];return option('Swear to '+OWNERS[id].short,offer.label+' · '+offer.desc,()=>{go('parley',{house:id,alt});plan={apply:()=>{signOath(id,alt);afterOrder()}};delay(4800)},score)}
-function giftChoice(id,score){return option('Court '+OWNERS[id].short,'12 gold · +12 trust',()=>{go('parley',{house:id});plan={apply:()=>{sendGift(id);afterOrder()}};delay(3200)},score)}
+function courtChoice(k,label,detail,score){return option(label,detail,()=>{go('court');markOrder(label,{recruit:4,supply:5,council:6,tax:7}[k],courtItem(k),detail);plan={apply:()=>{courtOrder(k);afterOrder()}};delay(5000)},score)}
+function afterOrder(){cue('decree');plan={apply:()=>go('map')};setCaption(state.log.at(-1)?.text||'The royal order is carried out.');delay(4200)}
+function attackChoice(r,score){return option('March on '+r.name,defend(r.id)+' defenders · '+siegeCost(r.id)+' supplies',()=>{selected=r.id;go('map');markOrder('March on '+r.name,0,mapItem(),defend(r.id)+' defenders');plan={apply:()=>{go('battlePrep',{region:r.id});markOrder('Sound the advance',0,null,'Commit '+siegeCost(r.id)+' supplies');plan={apply:()=>{startBattle(r.id);setCaption('The host advances on '+r.name+'.');delay(4500)}};delay(7000)}};delay(4500)},score)}
+function oathChoice(id,alt,score){const offer=HOUSES[id].terms[alt?1:0];return option('Swear to '+OWNERS[id].short,offer.label+' · '+offer.desc,()=>{go('parley',{house:id,alt});markOrder('Seal the oath',6,null,offer.desc);plan={apply:()=>{signOath(id,alt);afterOrder()}};delay(4800)},score)}
+function giftChoice(id,score){return option('Court '+OWNERS[id].short,'12 gold · +12 trust',()=>{go('parley',{house:id});markOrder('Send a gift',10,null,'12 gold · +12 trust');plan={apply:()=>{sendGift(id);afterOrder()}};delay(3200)},score)}
 function makeChoices(){
  const list=[],inc=income(),u=upkeep(),g=goldUpkeep(),lands=owned().length,dip=priority==='diplomat',mil=priority==='warrior';
  const add=x=>list.push(x);
@@ -510,9 +778,9 @@ function makeChoices(){
  if(state.gold>=20&&state.food>=4&&state.army<armyLimit()-7)add(courtChoice('recruit','Raise soldiers','20 gold · +up to 16 troops',state.army<31?145:state.army<55?90:52));
  if(!state.monthActions.tax)add(courtChoice('tax','Raise a levy','+16 gold · −6 claim',state.gold<g+10?125:state.gold<22?78:12));
  if(state.gold>=14&&!state.monthActions.council&&state.legit<96)add(courtChoice('council','Convene the council','14 gold · +5 claim',state.legit<difficulty().claim?67:30));
- if(state.gold>=8&&state.month-state.lastTournament>=3)add(option('Host a tournament','8 gold · earn claim and prizes',()=>{go('court');plan={apply:()=>{startTournament();delay(2600)}};delay(2100)},state.legit<90?80:38));
- if(state.threat&&owner(state.threat.target)==='you'&&state.gold>=15&&!state.forts[state.threat.target]){let id=state.threat.target;add(option('Fortify '+regionBy(id).name,'15 gold · stronger defenses',()=>{selected=id;go('map');plan={apply:()=>{fortify(id);afterOrder()}};delay(2100)},145))}
- for(const r of owned())if(state.occupation[r.id]>0&&state.gold>=12)add(option('Restore '+r.name,'12 gold · +3 claim, full income',()=>{selected=r.id;go('map');plan={apply:()=>{pacify(r.id);afterOrder()}};delay(2100)},r.id==='crownspire'?102:54));
+ if(state.gold>=8&&state.month-state.lastTournament>=3)add(option('Host a tournament','8 gold · earn claim and prizes',()=>{go('court');markOrder('Host a tournament',8,courtItem('tournament'),'8 gold');plan={apply:()=>{startTournament();delay(3600)}};delay(5000)},state.legit<90?80:38));
+ if(state.threat&&owner(state.threat.target)==='you'&&state.gold>=15&&!state.forts[state.threat.target]){let id=state.threat.target;add(option('Fortify '+regionBy(id).name,'15 gold · stronger defenses',()=>{selected=id;go('map');markOrder('Fortify '+regionBy(id).name,12,mapItem(),'15 gold');plan={apply:()=>{fortify(id);afterOrder()}};delay(2100)},145))}
+ for(const r of owned())if(state.occupation[r.id]>0&&state.gold>=12)add(option('Restore '+r.name,'12 gold · +3 claim, full income',()=>{selected=r.id;go('map');markOrder('Restore '+r.name,6,mapItem(),'12 gold');plan={apply:()=>{pacify(r.id);afterOrder()}};delay(2100)},r.id==='crownspire'?102:54));
  for(const r of REGIONS){
   if(owner(r.id)==='you'||!adjacent(r.id)||state.food<siegeCost(r.id)||state.army<17||allies(owner(r.id)))continue;
   if(state.army<defend(r.id)*.87)continue;
@@ -548,47 +816,48 @@ function mapStep(){
  if(state.ended){go('ending');delay(4500);return}
  // Fulfill payable promises early; preserve sufficient stores unless the deadline is imminent.
  const index=state.oaths.findIndex(o=>active(o)&&canFulfill(o)&&o.kind!=='land'&&(o.kind==='claim'||o.due<=state.month||o.kind==='gold'&&state.gold>=o.amount+14||o.kind==='food'&&state.food>=o.amount+upkeep()));
- if(index>=0){const o=state.oaths[index];go('ledger',{back:'map',house:o.house});setCaption('Honor the promise to '+OWNERS[o.house].short+'.');plan={apply:()=>{fulfill(index);afterOrder()}};delay(3200);return}
- const land=state.oaths.findIndex(o=>active(o)&&o.kind==='land'&&canFulfill(o));if(land>=0){go('ledger',{back:'map'});plan={apply:()=>{fulfill(land);afterOrder()}};delay(3000);return}
- if(state.month>=9&&(goals().military||goals().diplomatic)){go('crownConfirm');setCaption('The realm recognizes your claim.');plan={apply:()=>{state.ended=true;state.orders=0;log('Your coronation is proclaimed.','good');go('ending');delay(3500)}};delay(3800);return}
- if(!allowed()){go('endConfirm');setCaption('The month closes. The other houses make their moves.');plan={apply:()=>{advance();delay(6200)}};delay(2400);return}
+ if(index>=0){const o=state.oaths[index];go('ledger',{back:'map',house:o.house});markOrder('Honor the promise to '+OWNERS[o.house].short,2,null,o.desc);plan={apply:()=>{fulfill(index);afterOrder()}};delay(3200);return}
+ const land=state.oaths.findIndex(o=>active(o)&&o.kind==='land'&&canFulfill(o));if(land>=0){go('ledger',{back:'map'});markOrder('Honor the land oath',2,null,state.oaths[land].desc);plan={apply:()=>{fulfill(land);afterOrder()}};delay(3000);return}
+ if(state.month>=9&&(goals().military||goals().diplomatic)){go('crownConfirm');markOrder('Accept the crown',15);plan={apply:()=>{state.ended=true;state.orders=0;log('Your coronation is proclaimed.','good');go('ending');delay(3500)}};delay(3800);return}
+ if(!allowed()){go('endConfirm');markOrder('Pass the month',3,null,'The houses make their moves');plan={apply:()=>{advance();delay(6200)}};delay(2400);return}
  let choices=makeChoices();
- if(!choices.length){go('endConfirm');plan={apply:()=>{advance();delay(6200)}};setCaption('The steward saves the remaining resources.');delay(2300);return}
+ if(!choices.length){go('endConfirm');markOrder('Pass the month',3,null,'Preserve supplies and gold');plan={apply:()=>{advance();delay(6200)}};delay(2300);return}
  // One strategic vote in selected months; other months are governed by story events.
  if(monthlyPoll!==state.month&&[1,2,4,6,10,12].includes(state.month)&&choices.length>1){
-  monthlyPoll=state.month;
   const opts=[choices[0]];for(const c of choices.slice(1))if(c.score>=choices[0].score-65&&opts.length<3&&!(opts.some(x=>x.label.split(' ')[0]===c.label.split(' ')[0])))opts.push(c);
   if(opts.length===1)opts.push(choices[1]);
   // Display the realm and allow voters to decide the next actual royal order.
-  startPoll('What shall be our next royal order?',opts);return
+  if(startPoll('What shall be our next royal order?',opts)){monthlyPoll=state.month;return}
  }
  let chosen=choices[0];setCaption('The steward orders: '+chosen.label+'.');chosen.apply();
 }
 function eventStep(){
  const buttons=Array.from($('dialogue').querySelectorAll('.actions [data-act]:not(:disabled)'));
  if(!buttons.length){go('map');delay(1000);return}
- const choices=buttons.map(b=>option(b.textContent.trim(),'',()=>{let fn=handlers[Number(b.dataset.act)];if(fn)fn();setCaption(state.log.at(-1)?.text||'The people hear your decree.');delay(4300)}));
+ const choices=buttons.map(b=>option(b.textContent.trim(),'',()=>{let fn=handlers[Number(b.dataset.act)];markOrder(b.textContent.trim(),6);plan={apply:()=>{if(fn)fn();cue('decree');setCaption(state.log.at(-1)?.text||'The people hear your decree.');delay(6000)}};delay(3200)}));
  let def=0;if(state.pendingEvent?.id==='grain'&&state.food>upkeep()+35&&state.gold<25)def=Math.min(1,choices.length-1);
- if(choices.length>1){monthlyPoll=state.month;startPoll(state.pendingEvent.title,choices,def)}else choices[0].apply();
+ if(choices.length>1&&startPoll(state.pendingEvent.title,choices,def)){monthlyPoll=state.month;return}choices[def].apply();
 }
 function battleStep(){
  const b=state.battle;if(!b){go('map');delay(1500);return}
  if(b.busy){delay(800);return}
  const s=ENEMY_STANCES.find(x=>x.id===b.stance);
- const forms=[['hold','Shield wall','Brace against charging cavalry'],['flank','Flank','Outmaneuver a fixed defense'],['advance','Advance','Close the gap against archers']];
- const choices=forms.map(([k,label,detail])=>option(label,detail,()=>{doClash(k);setCaption(b.report);delay(2900)}));
- if(b.round===1&&battleVote!==String(state.month)){battleVote=String(state.month);startPoll('Command the battle for '+regionBy(b.id).name,choices,forms.findIndex(x=>x[0]===s.counter));return}
+ const forms=[['hold','Shield wall','Brace against the enemy charge'],['flank','Flank','Outmaneuver a fixed defense'],['advance','Advance','Close the gap against archers']];
+ const choices=forms.map(([k,label,detail])=>option(label,detail,()=>{markOrder(label,{hold:12,flank:13,advance:0}[k],null,detail);plan={apply:()=>{cue('clash');doClash(k);setCaption(b.report);delay(4600)}};delay(2400)}));
+ if(b.round===1&&battleVote!==String(state.month)&&startPoll('Command the battle for '+regionBy(b.id).name,choices,forms.findIndex(x=>x[0]===s.counter))){battleVote=String(state.month);return}
  const good=Math.random()>(state.difficulty==='veteran'?.22:.12);let k=good?s.counter:forms[Math.floor(Math.random()*forms.length)][0];choices[forms.findIndex(x=>x[0]===k)].apply();
 }
 function resetAfterEnding(){
- if(!accounted){accounted=true;finished++;if(goals().military||goals().diplomatic)wins++;label('live-record',wins+' CROWN'+(wins===1?'':'S')+' · '+finished+' REIGN'+(finished===1?'':'S')+(totalVotes?' · '+totalVotes+' VOTES':''));setCaption((goals().military||goals().diplomatic?'A crown has been won.':'The throne remains contested.')+' Another reign will begin shortly.');delay(9500);return}
+ if(!accounted){accounted=true;finished++;const victorious=goals().military||goals().diplomatic;if(victorious)wins++;cue(victorious?'victory':'defeat');label('live-record',wins+' CROWN'+(wins===1?'':'S')+' · '+finished+' REIGN'+(finished===1?'':'S')+(totalVotes?' · '+totalVotes+' VOTES':''));setCaption((goals().military||goals().diplomatic?'A crown has been won.':'The throne remains contested.')+' Another reign will begin shortly.');delay(9500);return}
  newReign();
 }
 function tick(){
  const now=performance.now(),dt=now-lastTick;lastTick=now;
- if(paused){nextAt+=dt;if(poll)poll.until+=dt;return}
+ if(paused){nextAt+=dt;readUntil+=dt;readingStart+=dt;if(poll)poll.until+=dt;return}
+ chatStatus();
+ if(readingPaper&&readingPaper.scrollHeight>readingPaper.clientHeight){const f=clamp((now-readingStart-2300/speed)/Math.max(1000,readUntil-readingStart-4800/speed),0,1);readingPaper.scrollTop=f*(readingPaper.scrollHeight-readingPaper.clientHeight)}
  if(poll){if(now>=poll.until)finishPoll();else updatePoll();return}
- if(now<nextAt)return;
+ if(now<nextAt||now<readUntil)return;
  try{
   if(plan){const p=plan;plan=null;p.apply();if(nextAt<=now)delay(1200);return}
   switch(view){
@@ -598,7 +867,7 @@ function tick(){
    case 'event':eventStep();break;
    case 'battle':battleStep();break;
    case 'battleResult':setCaption(viewData.win?'Victory! '+regionBy(viewData.id).name+' is yours.': 'Defeat at '+regionBy(viewData.id).name+'.');go('map');delay(4000);break;
-   case 'tournament':{const t=state.tournament;if(!t){go('map');delay(2000);break}let aim=aimPos(now),intent=t.shots.length===0&&Math.random()<.18?.67:.5;if(Math.abs(aim-intent)<.042||speed>=5){releaseArrow(speed>=5?intent:aim);setCaption(state.tournament?'The arrow strikes the target.':state.log.at(-1)?.text||'The tournament ends.');delay(2100)}else nextAt=now+40;break}
+   case 'tournament':{const t=state.tournament;if(!t){go('map');delay(2000);break}let aim=aimPos(now),intent=t.shots.length===0&&Math.random()<.18?.67:.5;if(Math.abs(aim-intent)<.042||speed>=5){cue('arrow');releaseArrow(speed>=5?intent:aim);setCaption(state.tournament?'The arrow strikes the target.':state.log.at(-1)?.text||'The tournament ends.');delay(2100)}else nextAt=now+40;break}
    case 'month':go(viewData.last?'ending':state.pendingEvent?'event':'map');setCaption(view==='event'?'A petition reaches the court.':'A new month begins.');delay(2400);break;
    case 'ending':resetAfterEnding();break;
    default:go('map');delay(1700);break;
@@ -607,15 +876,17 @@ function tick(){
 }
 function togglePause(){paused=!paused;$('game').classList.toggle('live-paused',paused);label('live-pause',paused?'▶':'Ⅱ');if(!paused)playMusic()}
 $('live-pause').onclick=togglePause;
-document.addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.altKey||e.metaKey)return;const k=e.key.toLowerCase();if(k==='p'){e.preventDefault();togglePause()}else if(k==='m'){e.preventDefault();toggleMusic()}else if(poll&&/^[1-3]$/.test(k)&&Number(k)<=poll.choices.length){e.preventDefault();finishPoll(Number(k)-1,'Host')}});
+document.addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.altKey||e.metaKey)return;const k=e.key.toLowerCase();if(k==='p'){e.preventDefault();togglePause()}else if(k==='m'){e.preventDefault();toggleMusic()}else if(k==='s'){e.preventDefault();toggleSfx()}else if(poll&&/^[1-3]$/.test(k)&&Number(k)<=poll.choices.length){e.preventDefault();finishPoll(Number(k)-1,'Host')}});
  // Keep normal game controls inert; the broadcast director owns all transitions.
 const originalRender=render;
-render=function(fade){originalRender(fade);document.querySelectorAll('#game [data-act]').forEach(el=>{el.tabIndex=-1;el.onclick=null;el.style.pointerEvents='none'});};
+render=function(fade){clearPointer();$('royal-command')?.remove();originalRender(fade);readingStart=performance.now();readUntil=readingStart+sceneReadTime();readingPaper=document.querySelector?.('#scene .paper')||null;document.querySelectorAll('#game [data-act]').forEach(el=>{el.tabIndex=-1;el.onclick=null;el.style.pointerEvents='none'});};
+const originalResolveBattle=resolveBattle;resolveBattle=function(win,...args){originalResolveBattle(win,...args);cue(win?'victory':'defeat')};
+const originalFinishTournament=finishTournament;finishTournament=function(forfait){originalFinishTournament(forfait);if(!forfait)cue('decree')};
 saveGame=()=>{};finishSave=()=>{};readSave=()=>null;
 const images=Object.values(ART).filter(x=>x).map(src=>{let im=new Image();im.src=src;return im.decode().catch(()=>{})});
 setCaption('Preparing the realm…');Promise.race([Promise.all(images),new Promise(resolve=>setTimeout(resolve,15000))]).then(()=>{go('title');setCaption('A year. Four rival houses. One throne.');delay(2400);setInterval(tick,90)});
  // Test-only preview under explicit local query; no production debug interface.
-if(params.get('test')==='1'&&['localhost','127.0.0.1'].includes(location.hostname))window.crownTest={receive,tick,inspect:()=>({view,month:state?.month,reign,wins,finished,poll:poll?{counts:poll.counts,labels:poll.choices.map(x=>x.label)}:null,orders:state?.orders,caption:decision,totalVotes,state}),fast:()=>{if(poll)poll.until=0;nextAt=0;tick()}};
+if(params.get('test')==='1'&&['localhost','127.0.0.1'].includes(location.hostname))window.crownTest={receive,tick,inspect:()=>({view,month:state?.month,reign,wins,finished,poll:poll?{counts:poll.counts,labels:poll.choices.map(x=>x.label)}:null,orders:state?.orders,caption:decision,totalVotes,chatActive:chatReady(),state}),fast:()=>{if(poll)poll.until=0;nextAt=0;readUntil=0;tick()}};
 })();
 
 </script>
