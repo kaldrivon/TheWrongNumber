@@ -269,9 +269,9 @@ body.broadcast-portrait .game .hud .month,body.broadcast-portrait .game .orders{
 body.broadcast-portrait .game .resources{font-size:2.5cqw}
 
 
-#royal-pointer{position:absolute;z-index:18;width:2.4cqw;height:2.4cqw;pointer-events:none;opacity:0;transform:translate(-72%,-75%);transition:left .52s cubic-bezier(.18,.78,.25,1),top .52s cubic-bezier(.18,.78,.25,1),opacity .18s}
+#royal-pointer{position:absolute;z-index:18;width:2.4cqw;height:2.4cqw;pointer-events:none;opacity:0;transform:translate(-8%,0);transition:left .52s cubic-bezier(.18,.78,.25,1),top .52s cubic-bezier(.18,.78,.25,1),opacity .18s}
 #royal-pointer:before{content:'';position:absolute;inset:0;clip-path:polygon(8% 0%,100% 67%,59% 72%,45% 100%);background:linear-gradient(135deg,#fff8d1,#eebc5b 45%,#87572a);filter:drop-shadow(0 2px 3px #000)}
-#royal-pointer:after{content:'';position:absolute;width:45%;height:45%;left:62%;top:51%;border-radius:50%;border:2px solid #f3ca6a;box-shadow:0 0 12px #edbe65;animation:royalPulse 1.3s ease-out infinite}
+#royal-pointer:after{content:'';position:absolute;width:36%;height:36%;left:-10%;top:-18%;border-radius:50%;border:2px solid #f3ca6a;box-shadow:0 0 12px #edbe65;animation:royalPulse 1.3s ease-out infinite}
 #royal-pointer.visible{opacity:1}.royal-target{filter:drop-shadow(0 0 7px #e5bf64)!important}.map-mark.royal-target .flag{outline:2px solid #ffe0a0;filter:brightness(1.5)}
 @keyframes royalPulse{0%{transform:scale(.7);opacity:1}100%{transform:scale(1.65);opacity:0}}
 #royal-command{display:flex;align-items:center;gap:.65em;border-top:1px solid #a47a425e;background:linear-gradient(90deg,#50351b9c,transparent);padding:.3em .7em;margin-top:.35em;color:#ffe5b0;min-height:2.9em}
@@ -324,6 +324,59 @@ body.broadcast-portrait .game.live-voting[data-view=battle] .dialogue>.heading,b
 body.broadcast-portrait .game.live-voting[data-view=battle] .battle-canvas{bottom:49%}
 body.broadcast-portrait .game.live-voting[data-view=battle] .battle-center{top:28.5%}
 body.broadcast-portrait .game.live-voting .dialogue{scrollbar-width:none}body.broadcast-portrait .game.live-voting .dialogue::-webkit-scrollbar{display:none}
+
+#game{--footer-h:5.1cqw;--dialogue-h:0px}
+#game .dialogue{bottom:calc(var(--footer-h) + 1px)}
+#game .title-screen{bottom:var(--footer-h)}
+#game .paper{bottom:max(30%,calc(var(--footer-h) + var(--dialogue-h) + 1.3cqw))}
+#game .battle-canvas{bottom:max(20%,calc(var(--footer-h) + var(--dialogue-h) + .6cqw))}
+@media(max-aspect-ratio:1/1){
+ #game{--footer-h:21cqw}
+ #game .title-screen{bottom:calc(var(--footer-h) + 1cqw);padding-bottom:7cqw}
+ #game .dialogue{bottom:calc(var(--footer-h) + 1px)}
+ #game .paper{bottom:max(37%,calc(var(--footer-h) + var(--dialogue-h) + 1.3cqw))}
+ #game .battle-canvas{bottom:calc(var(--footer-h) + var(--dialogue-h) + .6cqw)}
+}
+body.broadcast-portrait #game{--footer-h:21cqw}
+body.broadcast-portrait #game .title-screen{bottom:calc(var(--footer-h) + 1cqw);padding-bottom:7cqw}
+body.broadcast-portrait #game .dialogue{bottom:calc(var(--footer-h) + 1px)}
+body.broadcast-portrait #game .paper{bottom:max(37%,calc(var(--footer-h) + var(--dialogue-h) + 1.3cqw))}
+body.broadcast-portrait #game .battle-canvas{bottom:calc(var(--footer-h) + var(--dialogue-h) + .6cqw)}
+body.broadcast-portrait #game[data-view=court] .court-table{bottom:max(35%,calc(var(--footer-h) + var(--dialogue-h) + 1cqw))}
+body.broadcast-portrait #game[data-view=court] .envoys{bottom:max(48%,calc(var(--footer-h) + var(--dialogue-h) + 16cqw))}
+
+
+#game[data-view=battle]:not(.live-voting) .dialogue .actions,
+#game[data-view=event]:not(.live-voting) .dialogue .actions{
+ display:flex!important;justify-content:space-around;align-items:stretch;gap:.55em;flex-wrap:nowrap;margin:.5em 0 0;padding-top:.45em;border-top:1px solid #a887526b
+}
+#game[data-view=battle] .dialogue .actions .spacer,#game[data-view=battle] .dialogue .actions .back{display:none}
+#game[data-view=battle] .dialogue .actions .command,#game[data-view=event] .dialogue .actions .command{
+ flex:1;max-width:none;min-width:0;justify-content:flex-end;padding:.35em .45em .45em;color:#e7d4a9;background:linear-gradient(0deg,#39251466,transparent);border:1px solid #a37a423f;border-radius:0;opacity:.84
+}
+#game[data-view=battle] .dialogue .actions .command.royal-target,#game[data-view=event] .dialogue .actions .command.royal-target{
+ color:#ffedae;background:linear-gradient(#8a632d8c,#4a331bdb);border-color:#eac576;opacity:1;box-shadow:inset 0 0 9px #e8c27b55
+}
+#game[data-view=battle] .dialogue .actions .prop-icon{width:3.3cqw;height:3.3cqw}
+#game[data-view=battle] .dialogue .actions .prop-label,#game[data-view=event] .dialogue .actions .prop-label{font-size:1.22cqw;font-weight:bold}
+#game[data-view=battle] .dialogue .actions .command:disabled{opacity:.45;filter:saturate(.6)}
+@media(max-aspect-ratio:1/1){
+ #game[data-view=battle] .dialogue .actions .prop-icon,#game[data-view=event] .dialogue .actions .prop-icon{width:8.5cqw;height:8.5cqw}
+ #game[data-view=battle] .dialogue .actions .prop-label,#game[data-view=event] .dialogue .actions .prop-label,#game[data-view=event] .dialogue .actions .speech-command{font-size:2.85cqw;font-weight:bold}
+}
+body.broadcast-portrait #game[data-view=battle] .dialogue .actions .prop-icon,body.broadcast-portrait #game[data-view=event] .dialogue .actions .prop-icon{width:8.5cqw;height:8.5cqw}
+body.broadcast-portrait #game[data-view=battle] .dialogue .actions .prop-label,body.broadcast-portrait #game[data-view=event] .dialogue .actions .prop-label,body.broadcast-portrait #game[data-view=event] .dialogue .actions .speech-command{font-size:2.85cqw;font-weight:bold}
+
+
+.speaker-icon{position:relative;display:inline-block;width:1.35em;height:1.05em;vertical-align:-.10em;filter:drop-shadow(0 1px 1px #070503)}
+.speaker-icon:before{content:'';position:absolute;inset:0 36% 0 0;clip-path:polygon(0 33%,28% 33%,90% 4%,90% 96%,28% 67%,0 67%);background:linear-gradient(135deg,#fff3be 2%,#d9bd78 42%,#9e783d 72%,#e3c384 100%)}
+.speaker-icon i,.speaker-icon b{position:absolute;border:0;border-right:.105em solid #e2c485;border-radius:50%;box-sizing:border-box}
+.speaker-icon i{top:24%;right:14%;width:26%;height:54%}
+.speaker-icon b{top:5%;right:0;width:35%;height:90%;border-right-color:#b99a61}
+.speaker-icon em{position:absolute;display:none;left:44%;top:-9%;height:118%;width:.13em;background:#d7a27c;transform:rotate(44deg);box-shadow:0 1px 2px #140b07}
+#live-sfx.muted .speaker-icon i,#live-sfx.muted .speaker-icon b{opacity:.15}
+#live-sfx.muted .speaker-icon em{display:block}
+
 </style>
 </head>
 <body class="broadcast-portrait">
@@ -687,7 +740,7 @@ const params=new URLSearchParams(location.search), room=new URLSearchParams(loca
 const speed=clamp(Number(params.get('speed'))||1,.5,8), voteSeconds=clamp(Number(params.get('vote'))||20,8,30), demo=params.get('demo')==='1';
 const host=document.createElement('div');host.id='live-head';host.innerHTML='<div class="live-brand"><span>THE CROWN YOU OWE</span><small>THE REIGN OF VEYRATH</small></div><div class="live-meta"><span id="live-reign">REIGN I</span><span id="chat-status">AUTO PLAY</span></div>';
 $('game').append(host);
-const footer=document.createElement('div');footer.id='live-footer';footer.innerHTML='<div id="live-caption" aria-live="polite">The realm awaits a sovereign.</div><div class="live-footline"><span id="live-record">0 CROWNS · 0 REIGNS</span><span id="live-control"><button id="live-pause" title="Pause or resume (P)">Ⅱ</button><button id="live-music" title="Enable or mute soundtrack (M)">♫</button><button id="live-sfx" title="Toggle battle and game sounds (S)">♬</button></span></div>';
+const footer=document.createElement('div');footer.id='live-footer';footer.innerHTML='<div id="live-caption" aria-live="polite">The realm awaits a sovereign.</div><div class="live-footline"><span id="live-record">0 CROWNS · 0 REIGNS</span><span id="live-control"><button id="live-pause" title="Pause or resume (P)">Ⅱ</button><button id="live-music" title="Enable or mute soundtrack (M)">♫</button><button id="live-sfx" title="Toggle battle and game sounds (S)" aria-label="Game sound effects" aria-pressed="true"><span class="speaker-icon" aria-hidden="true"><i></i><b></b><em></em></span></button></span></div>';
 $('game').append(footer);
 const label=(id,x)=>{const el=$(id);if(el&&el.textContent!==x)el.textContent=x;};
 const audio=document.createElement('audio');audio.src='./crown-live-assets/reign.mp3';audio.loop=true;audio.preload='auto';audio.volume=.7;document.body.append(audio);
@@ -701,13 +754,29 @@ let reign=0,wins=0,finished=0,plan=null,poll=null,paused=false,lastTick=performa
 let totalVotes=0,lastChat=-Infinity,readUntil=0,marked=null,sealPending=false,readingPaper=null,readingStart=0;
 const pointer=document.createElement('div');pointer.id='royal-pointer';pointer.setAttribute('aria-hidden','true');$('game').append(pointer);
 function clearPointer(){if(marked)marked.classList.remove('royal-target');marked=null;pointer.classList.remove('visible')}
-function pointAt(target){if(!target||!target.getBoundingClientRect||!$('game').getBoundingClientRect)return;if(marked)marked.classList.remove('royal-target');marked=target;marked.classList.add('royal-target');const b=target.getBoundingClientRect(),g=$('game').getBoundingClientRect();pointer.style.left=(b.left-g.left+Math.min(b.width*.3,38))+'px';pointer.style.top=(b.top-g.top+Math.min(b.height*.4,30))+'px';pointer.classList.add('visible')}
+function pointAt(target){if(!target||!target.getBoundingClientRect||!$('game').getBoundingClientRect)return;if(marked)marked.classList.remove('royal-target');marked=target;marked.classList.add('royal-target');const hit=target.querySelector?.('.flag,.poll-seal,.prop-icon,.wax')||target,b=hit.getBoundingClientRect(),g=$('game').getBoundingClientRect();pointer.style.left=(b.left-g.left+b.width*.50)+'px';pointer.style.top=(b.top-g.top+b.height*.50)+'px';pointer.classList.add('visible')}
 function markOrder(title,icon,target,detail=''){
+ // Present the actual alternatives in tactical and petition scenes, then move the royal cursor onto the chosen prop.
+ if((view==='battle'||view==='event')&&!poll){
+  const all=[...$('dialogue').querySelectorAll('.actions [data-act]')];
+  const choice=all.find(el=>el.textContent.trim()===title);
+  if(choice){$('royal-command')?.remove();pointAt(choice);setCaption(title+'.');return}
+ }
  $('royal-command')?.remove();const el=document.createElement('div');el.id='royal-command';el.innerHTML=propIcon(icon)+'<div><small>ROYAL COMMAND</small><strong>'+esc(title)+'</strong>'+(detail?'<span>'+esc(detail)+'</span>':'')+'</div>';
  $('dialogue').classList.remove('hide');$('dialogue').append(el);
  pointAt(target||el);setCaption(title+'.');
 }
 window.addEventListener('resize',()=>{if(marked)pointAt(marked)});
+function measureSafeArea(){
+ const stage=$('game'),foot=$('live-footer'),dialog=$('dialogue');
+ if(!stage||!foot||!foot.getBoundingClientRect)return;
+ stage.style.setProperty('--footer-h',Math.ceil(foot.getBoundingClientRect().height)+'px');
+ const h=dialog&&!dialog.classList.contains('hide')?Math.ceil(dialog.getBoundingClientRect().height):0;
+ stage.style.setProperty('--dialogue-h',h+'px');
+ if(marked)pointAt(marked);
+}
+if(typeof ResizeObserver==='function'){const observer=new ResizeObserver(measureSafeArea);observer.observe(footer);observer.observe($('dialogue'))}
+window.addEventListener('resize',measureSafeArea);
 function courtItem(k){const word={recruit:'Recruit',supply:'Provisions',council:'Council',tax:'Levy',tournament:'Tournament'}[k];return [...document.querySelectorAll('.court-table [data-act]')].find(x=>x.textContent.trim().startsWith(word))}
 function mapItem(){return document.querySelector?.('.map-mark.selected')}
 function sceneReadTime(){
@@ -718,8 +787,8 @@ function sceneReadTime(){
 }
 const cues={};for(const name of ['clash','arrow','decree','victory','defeat']){const e=document.createElement('audio');e.src='./crown-live-assets/'+name+'.mp3';e.preload='auto';e.volume=name==='clash'?.72:.65;document.body.append(e);cues[name]=e}
 function cue(name){if(!sfxWanted)return;const e=cues[name];if(!e)return;try{e.currentTime=0;e.play().then(()=>{audio.volume=.24;clearTimeout(duckTimer);duckTimer=setTimeout(()=>{audio.volume=.7},(Number.isFinite(e.duration)?e.duration:3)*1000+150)}).catch(()=>{})}catch{}}
-function toggleSfx(){sfxWanted=!sfxWanted;$('live-sfx').classList.toggle('muted',!sfxWanted);if(!sfxWanted){Object.values(cues).forEach(a=>a.pause());audio.volume=.7}}
-$('live-sfx').onclick=toggleSfx;$('live-sfx').classList.toggle('muted',!sfxWanted);
+function toggleSfx(){sfxWanted=!sfxWanted;$('live-sfx').classList.toggle('muted',!sfxWanted);$('live-sfx').setAttribute('aria-pressed',String(sfxWanted));if(!sfxWanted){Object.values(cues).forEach(a=>a.pause());audio.volume=.7}}
+$('live-sfx').onclick=toggleSfx;$('live-sfx').classList.toggle('muted',!sfxWanted);$('live-sfx').setAttribute('aria-pressed',String(sfxWanted));
 function chatReady(){return demo||(socket?.readyState===1&&performance.now()-lastChat<90000)}
 function setCaption(s){decision=s;label('live-caption',s)}
 function delay(ms){nextAt=Math.max(readUntil,performance.now()+ms/speed)}
