@@ -1,5 +1,5 @@
 const vm=require('vm'),fs=require('fs');
-const chatMode=process.argv.includes('--chat');const code=fs.readFileSync(require('path').join(__dirname,'..','live-crown.html'),'utf8').match(/<script>([\s\S]+)<\/script>/)[1];
+const chatMode=process.argv.includes('--chat'),hostMode=process.argv.includes('--host');const code=fs.readFileSync(require('path').join(__dirname,'..','live-crown.html'),'utf8').match(/<script>([\s\S]+)<\/script>/)[1];
 let now=0;let map=new Map(),uid=0,timers=[],intervalFn;const errors=[];
 class Element{
  constructor(id=''){this.id=id;this.dataset={};this.style={setProperty(){}};this.values=new Set();this.classList={add:(...x)=>x.forEach(a=>this.values.add(a)),remove:(...x)=>x.forEach(a=>this.values.delete(a)),toggle:(x,b)=>b?this.values.add(x):this.values.delete(x),contains:x=>this.values.has(x)};this.children=[];this.disabled=false;this.paused=true;this._html='';this.textContent='';}
@@ -13,12 +13,32 @@ class Element{
 }
 for(const id of ['game','scene','hud','dialogue','art','notification'])map.set(id,new Element(id));
 const doc={documentElement:new Element(),body:new Element(),getElementById:id=>map.get(id)||null,createElement:()=>new Element(),querySelectorAll:()=>[],addEventListener(){}};
-const ctx={document:doc,window:{addEventListener(){}},location:{search:'?test=1&speed=8&vote=8'+(process.argv.includes('--idle')||chatMode?'':'&demo=1'),hash:chatMode?'#ssn=fixture':'',hostname:'localhost'},performance:{now:()=>now},URLSearchParams,WebSocket:class{constructor(){this.readyState=1}close(){this.readyState=3}},Image:class{decode(){return Promise.resolve()}},console:{error:(...x)=>errors.push(x.join(' ')),log:console.log},setTimeout:(fn,t)=>{timers.push({fn,at:now+t,id:++uid});return uid},clearTimeout:id=>{timers=timers.filter(x=>x.id!==id)},setInterval:fn=>{intervalFn=fn},requestAnimationFrame:()=>++uid,cancelAnimationFrame:()=>{},localStorage:{getItem:()=>null,setItem(){},removeItem(){}},Date,Math};
+const ctx={document:doc,window:{addEventListener(){}},location:{search:'?test=1&speed=8&vote=8'+(hostMode?'&host=1':process.argv.includes('--idle')||chatMode?'':'&demo=1'),hash:chatMode||hostMode?'#ssn=fixture':'',hostname:'localhost'},performance:{now:()=>now},URLSearchParams,WebSocket:class{constructor(){this.readyState=1}close(){this.readyState=3}},Image:class{decode(){return Promise.resolve()}},console:{error:(...x)=>errors.push(x.join(' ')),log:console.log},setTimeout:(fn,t)=>{timers.push({fn,at:now+t,id:++uid});return uid},clearTimeout:id=>{timers=timers.filter(x=>x.id!==id)},setInterval:fn=>{intervalFn=fn},requestAnimationFrame:()=>++uid,cancelAnimationFrame:()=>{},localStorage:{getItem:()=>null,setItem(){},removeItem(){}},Date,Math};
 vm.createContext(ctx);vm.runInContext(code,ctx);
 function advanceTime(){now+=1500;const due=timers.filter(t=>t.at<=now);timers=timers.filter(t=>t.at>now);due.forEach(x=>x.fn());}
 (async()=>{
  await Promise.resolve();await Promise.resolve();await Promise.resolve();await Promise.resolve();
  const test=ctx.window.crownTest;
+ if(hostMode){
+  // The host mode must not pretend to receive votes, and must not progress without a real choice.
+  const seekPrompt=()=>{for(let i=0;i<500;i++){advanceTime();let d=test.inspect();if(d.poll)return d;if(d.view==='tournament')test.hostArrow();test.fast()}throw Error('Host prompt never arrived')};
+  let d=seekPrompt();if(!d.poll.waitingHost||d.poll.counts.some(Boolean))throw Error('Expected a genuine idle host prompt');
+  const first=d.poll.labels[d.poll.defaultIndex];const m=d.month;now+=120000;test.tick();
+  if(!test.inspect().poll?.waitingHost||test.inspect().month!==m)throw Error('Host prompt timed out');
+  test.hostChoice(d.poll.defaultIndex);if(!test.inspect().caption.startsWith('The host decrees: '+first))throw Error('Host choice not acknowledged');
+  d=seekPrompt();if(!d.poll.waitingHost)throw Error('Expected a second host prompt');
+  test.receive({type:'tiktok',userid:'viewer1',chatmessage:'1'});test.receive({type:'tiktok',userid:'viewer1',chatmessage:'2'});
+  if(test.inspect().poll.waitingHost||test.inspect().poll.counts[0]!==1||test.inspect().poll.counts.slice(1).some(Boolean))throw Error('Live chat did not activate or duplicate vote accepted');
+  test.fast();if(!test.inspect().caption.startsWith('The people decree: '))throw Error('Real vote did not determine outcome');
+  d=seekPrompt();if(d.poll.waitingHost)throw Error('Active chat should offer a timed audience vote');
+  now+=9000;test.tick();if(!test.inspect().poll?.waitingHost)throw Error('A zero-ballot vote must wait for a host decision, not autoplay');
+  test.hostChoice(test.inspect().poll.defaultIndex);
+  // Simulate an active host over several complete campaigns, while chat drops inactive.
+  now+=95000;let openings=new Set(),hostChoices=0;
+  for(let i=0;i<30000&&test.inspect().finished<12;i++){advanceTime();d=test.inspect();if(d.state?.opening)openings.add(d.state.opening);if(d.poll?.waitingHost){test.hostChoice(d.poll.defaultIndex);hostChoices++}else if(d.view==='tournament')test.hostArrow();test.fast()}
+  d=test.inspect();console.log('Host wait and real audience vote verified:',{hostChoices,reigns:d.finished,openings:openings.size,acceptedVotes:d.totalVotes,errors});
+  if(d.finished<12||openings.size<2||hostChoices<20||d.totalVotes!==1||errors.length)process.exit(1);return;
+ }
  if(chatMode){if(test.inspect().chatActive)throw Error('Idle chat should not be active');test.receive({type:'tiktok',userid:'reader',chatmessage:'Hello!'});if(!test.inspect().chatActive)throw Error('Chat did not activate');now+=91000;if(test.inspect().chatActive)throw Error('Chat activity failed to expire');test.receive({type:'tiktok',userid:'reader',chatmessage:'Hello again!'});console.log('Chat inactivity, activation and 90-second expiry verified.');}
  let counts={},labels=new Set(),record=[],voted=false,previous=0,events=0,winner=null,confirmed=false;
  for(let i=0;i<40000;i++){
