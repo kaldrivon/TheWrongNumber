@@ -149,13 +149,19 @@ for(let k=0;k<6;k++){
  const pose=run('emergence('+k+',.4)')
  poses.add(JSON.stringify(pose))
  let last=null
- for(const t of [.12,.27,.43,.62,.87]){
+ for(const t of [.05,.26,.405,.58,.74,.92]){
   const now=renderPixels('emergeBody({body:'+k+',id:8,look:2,reveal:2,monster:true,anomaly:"shadow",clueTime:1},'+t+',260,650,0,'+t+',ease('+t+'/.55),260,1,0,true)')
   if(last)assert.ok(difference(last,now)>550,'Frozen transformation '+k+' at '+t)
   last=now
  }
 }
 assert.equal(poses.size,6)
+for(let tick=0;tick<=180;tick++){
+ const {gap,seated}=run('peekMotion('+tick+'/100)')
+ assert.ok(gap===0||seated===0,'The bolt must clear the keeper')
+}
+assert.equal(run('peekMotion(.8).gap'),1)
+assert.equal(run('peekMotion(1.7).seated'),1)
 // Conservative projected face-vs-body checks in two portrait viewports, on
 // every generated clue approach. This checks visibility, not only solvable timing.
 const sightlineAudit=run(`(()=>{
@@ -252,7 +258,10 @@ await season.run('Promise.all(pics.map(i=>i.decode()))')
 console.log('Story audit',season.run(`(()=>{
  let count=0,min=[99,99]
  for(hardMode of [false,true])for(caseNight=1;caseNight<=7;caseNight++)for(seed=1010;seed<1110;seed++){
+  household=true;guide=caseNight===1&&seed%2===0;family=caseNight===1?0:seed%4
   buildNight()
+  if(guide&&sequence.slice(0,5).map(a=>a.lesson).join()!=='1,2,3,4,5')throw Error('No tutorial')
+  if(caseNight===5&&family&&sequence[8].items[1].look!==(family&2?2:3))throw Error('Bad copy')
   const waves=sequence.flatMap(x=>x.items)
   if(!chapter()[3].every(key=>waves.some(a=>a.anomaly===key)))throw Error('Missing lesson '+caseNight+'/'+seed)
   if(caseTarget<1||caseTarget>waves.filter(a=>!a.monster).length)throw Error('Unreachable target')
@@ -287,8 +296,13 @@ console.log('Story audit',season.run(`(()=>{
  }
  return {count,min}
 })()`))
+// The family encounter uses the same identities that later return.
+season.run("series=true;kindNight='campaign';caseNight=1;guide=true;household=true;family=tonight=0;buildNight();round=8;setEncounter(8,-1);rescue(actors[0])")
+assert.equal(season.run('tonight'),1)
+season.run('rescue(actors[1])')
+assert.equal(season.run('tonight'),3)
 // Preserve both identities through a split rescue and the exterior attack cut.
-season.run(`seed=1000;hardMode=false;series=false;selectNight('quick',true);locker.slot=''
+season.run(`household=false;guide=false;seed=1000;hardMode=false;series=false;selectNight('quick',true);locker.slot=''
  sequence=[{event:'pair',duration:4.7,items:[
   {look:0,lane:.38,start:.06,eta:3.42,pair:true,fall:0},
   {look:1,lane:-.39,start:0,eta:3.63,pair:true,fall:0},
@@ -324,7 +338,7 @@ assert.ok(display);display(1000);
 assert.equal(ui('hook').textContent,'UNKNOWN NUMBER');
 assert.match(ui('detail').textContent,/“/);
 assert.match(ui('goal').textContent,/TONIGHT:/);
-live.run("finishWarning();seed=1000;sequence[0]={event:'pair',duration:4.38,items:[{look:0,lane:.38,start:.06,eta:3.42,pair:true,fall:0},{look:1,lane:-.39,start:0,eta:3.63,pair:true,fall:0},{look:4,monster:true,body:4,id:10,start:1,eta:4.38,reveal:3.98,lane:.86,fall:0}]};round=0;next();elapsed=2.02");
+live.run("finishWarning();seed=1000;sequence[0]={familyScene:true,event:'pair',duration:4.38,items:[{look:0,lane:.38,start:.06,eta:3.42,pair:true,fall:0},{look:1,lane:-.39,start:0,eta:3.63,pair:true,fall:0},{look:4,monster:true,body:4,id:10,start:1,eta:4.38,reveal:3.98,lane:.86,fall:0}]};round=0;next();elapsed=2.02");
 socket.message({type:'tiktok',chatmessage:'hello',userid:'user0'});display(1000);ui('vote').click();
 socket.message({type:'tiktok',chatmessage:'1',userid:'a'});socket.message({type:'tiktok',chatmessage:'1',userid:'a'});socket.message({type:'tiktok',chatmessage:'1',userid:'b'});
 display(1000);assert.match(ui('detail').textContent,/2 VOTES/);

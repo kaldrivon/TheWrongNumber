@@ -97,6 +97,14 @@ For the full 32,000-night comparative simulation, risk windows, illustrative pla
 
 All eleven painted humans retain their four running stride cells while facial clues are composited only over the registered face. The incorrect-stride anomaly now continues to animate (its gait cycles backward), genuine pauses plant the feet, and the gait follows path progress instead of a free-running zoom. Staggered stable lanes and soft perspective framing keep the face and lower-body clue zones visible in portrait crowds; the last visitor naturally grows closer after the others have crossed. Two twelve-frame rescues share the same timing system. One runner helps a fallen companion back up. A son catches his father, supports his weight and walks him forward until he can run. The night report records whether the pair stayed together. Rescue scenes can occur on safe approaches as well as during a pursuit. The same renderer is used in the livestream and replays.
 
-The six bodies have individual reveal animations. The Coil releases its tendrils, the Frame unfolds a long arm, the Burden drops its weight onto one foot, the Skitter spreads its legs, the Bristled swings its forearm out of guard and the Maw opens its ribs. The exterior camera gives a longer view after the door locks. The gameplay deadlines stay fixed. A chat vote freezes the rescue and reveal clocks.
+Each of six creatures has six full-body painted poses. A successful lock against a disguised creature triggers a brief peek. The bolt withdraws, the doors part to frame the creature, then close and lock. Input stays resolved throughout. The exterior camera still covers attacks on people left outside.
+
+Keep the art/ directory beside index.html when deploying. Six WebP sheets contain the creature animations and a seventh shows installed equipment. The procedural rigs cover missing assets and continue to animate attacks.
+
+### First watch and survivor memory
+
+New Story players get five guided encounters. Open Modes & difficulty on night one to skip or replay them. Quick and Daily retain their existing schedules. Saving Eli and Amos together, separately or leaving them outside changes later dialogue, a night-five disguise and the ending. New Story links carry the starting family state and tutorial selection. Live uses the same engine and keeps its own family record for the current broadcast. The first broadcast night demonstrates the tutorial.
+
+Watch for a figure at the fence and listen for footsteps upstairs on nights three and six. Discoveries are saved in Case files. Extra sharing and replay controls are available under View results.
 
 The canvas regression test verifies the 44 smile/fixed-gaze poses, six monster rigs and eleven victim response sequences, 24 cooperative rescue poses, and 51,380 conservative portrait sightline comparisons across 9,397 clue encounters at two phone-style viewport sizes. It also checks previous seeded night schedules when the archived releases are supplied.

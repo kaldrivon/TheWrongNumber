@@ -25,6 +25,15 @@ const server=http.createServer((req,res)=>{
  await ready(shelter,'/')
  assert.equal(await shelter.evaluate(()=>kindNight),'campaign')
  await shelter.locator('#moreModes').click()
+ assert.equal(await shelter.evaluate(()=>guide),true)
+ await shelter.locator('#lesson').click()
+ assert.equal(await shelter.evaluate(()=>guide),false)
+ await shelter.locator('#lesson').click()
+ await shelter.evaluate(async()=>{
+  await Promise.all(gateArt.map(img=>img.decode()))
+  buildNight()
+  if(!sequence[7].familyScene||sequence[4].lesson!==5)throw Error('Opening')
+ })
  await shelter.locator('#quick').click()
  await shelter.locator('#full').click()
  assert.equal(await shelter.evaluate(()=>total),50)
@@ -34,13 +43,13 @@ const server=http.createServer((req,res)=>{
   streetArt(partyStart);await partyStreet.decode()
   if(streetArt(partyEnd-1)!==partyStreet||streetArt(partyEnd)!==pics[1]||streetArt(partyStart-1)!==pics[1])throw Error('Season cutoff')
   for(const [, ,items] of archiveGroups)for(const [key] of items)discover(key)
-  if(Object.keys(archiveEntries).length!==29)throw Error('Archive count')
+  if(Object.keys(archiveEntries).length!==31)throw Error('Archive count')
   locker.rescues=20;storeLocker()
  })
  await shelter.reload()
  await shelter.locator('#wake').click()
  await shelter.locator('#caseFiles').click()
- assert.equal(await shelter.locator('#files article').count(),29)
+ assert.equal(await shelter.locator('#files article').count(),31)
  assert.equal(await shelter.locator('#files .locked').count(),0)
  assert.equal(await shelter.locator('#files canvas').count(),6)
  assert.equal(await shelter.locator('#files article button').count(),5)
@@ -137,8 +146,7 @@ const server=http.createServer((req,res)=>{
  assert.match(await page.locator('#end').innerText(),/IT GOT IN/i);
  await page.locator('#opts button').filter({hasText:'VIEW RESULTS'}).click();
  assert.match(await page.locator('#reportList').innerText(),/Clue:/);
- await page.locator('#reviewBack').click();
- await page.locator('#opts button').filter({hasText:'Case files'}).click();
+ await page.locator('#reportList button').filter({hasText:'Case files'}).click();
  assert.match(await page.locator('#files').innerText(),/TAPE|SPECIMEN/i);
  // Regression: an unlocked portrait must participate in the card grid, not
  // inherit the fixed positioning of the full-screen gameplay canvas.

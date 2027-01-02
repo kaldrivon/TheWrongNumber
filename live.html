@@ -162,7 +162,7 @@ function broadcast(){
  }
  connect()
  const originalAdvance=advance,originalNext=next
- let chapterNumber=1,spent=0,missing=0
+ let streamFamily=0,chapterNumber=1,spent=0,missing=0
  const installed=new Set()
  function reset(){
   night++;lastSeed=seed
@@ -173,7 +173,7 @@ function broadcast(){
   hardMode=night%3===0
   do{seed=random()}while(seed===lastSeed)
   series=true;caseOwned=false;storyLosses=missing;caseNight=chapterNumber;suspenseVersion=3
-  selectNight('campaign',true)
+  household=true;guide=night===1;family=streamFamily;selectNight('campaign',true)
   const availableGear=equipment.filter(([id,,cost])=>cost<=bank&&(installed.has(id)||purchaseCost(cost)<=bank-spent))
   const selection=availableGear.find(([id])=>!installed.has(id))||availableGear[(night-1)%availableGear.length]
   streamTool=selection?.[0]||''
@@ -198,7 +198,8 @@ function broadcast(){
    // The host auto-player must react to the same earlier cue as the viewer.
    const ready=Math.max(last,(suspenseVersion===3?clueAt(m):m.reveal)+.24+Math.random()*.16)
    deadline=ready+Math.max(0,m.eta-ready)*(.22+.65*Math.random())
-   if(error<(hardMode ? .105 : .058))deadline=Infinity
+   if(sequence[round-1].lesson)deadline=ready+(m.eta-ready)*.46
+   else if(error<(hardMode ? .105 : .058))deadline=Infinity
    else if(last&&error<(hardMode ? .30 : .20))deadline=last-.09-.46*Math.random()
   }
   pollAt=Infinity
@@ -226,7 +227,7 @@ function broadcast(){
   if(mode==='end')return
   mode='end';stopSamples();silence();untilVote=0
   bank+=saved;missed+=lost
-  if(won){wins++;if(saved>=goal){targetsMet++;missing=caseNight===7?0:missing+lost;chapterNumber=chapterNumber%7+1}}else failures++
+  if(won){wins++;if(saved>=goal){targetsMet++;streamFamily=caseNight===7?0:tonight;missing=caseNight===7?0:missing+lost;chapterNumber=chapterNumber%7+1}}else failures++
   lastReport={won};result=death?'It got in':''
   again=performance.now()+4600
   ui('outcome').hidden=false
@@ -304,7 +305,7 @@ function broadcast(){
   }else if(mode==='gap'){
    action=closed?'DOOR LOCKED':'ALL CLEAR'
    if(grab)action='LEFT OUTSIDE'
-   else if(proof&&stageTime>=lockCut){title='EXTERIOR CAMERA';detail='It was not human.'}
+   else if(proof&&stageTime>=lockCut){action=stageTime<lockCut+1.58?'AT THE DOOR':'DOOR LOCKED';detail=stageTime<lockCut+.66?'Something is still outside.':'It was not human.'}
   }else if(mode==='breach'){action='TOO LATE';detail=entries.at(-1)?.clue||'A monster reached the door.'}
   else if(mode==='callback'){const scene=$('call').className
    title=scene==='ring'||scene==='upRing'?'INCOMING CALL':scene==='speaking'||scene==='inside'?'ON THE PHONE':scene==='pair'||scene==='double'?'UPSTAIRS':'06:00 AM'
