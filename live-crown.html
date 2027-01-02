@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0c0d12">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex"><title>The Crown You Owe | Live Reign</title>
+<link rel="icon" type="image/png" sizes="64x64" href="crown-live-assets/crown-favicon.png">
 <style>
 :root{--gold:#e9c377;--light:#fff0c5;--ink:#261911;--dark:#0a0b0c;--blue:#172a44;--paper:#cdb176;--serif:Georgia,"Times New Roman",serif}
 *{box-sizing:border-box}body{margin:0;background:#08090b;color:var(--light);font:clamp(13px,1.35vw,18px)/1.4 var(--serif);min-height:100dvh;display:flex;align-items:center;justify-content:center;overflow:hidden;overscroll-behavior:none}button{font:inherit;cursor:pointer}button:disabled{opacity:.38;cursor:not-allowed}button:focus-visible{outline:2px solid #ffeaad;outline-offset:3px}button{touch-action:manipulation}h1,h2,h3,p{margin:0}button:active:not(:disabled){filter:brightness(1.15)}.game{width:min(100vw,177.778dvh);height:min(100dvh,56.25vw);position:relative;isolation:isolate;overflow:hidden;background:#131616;box-shadow:0 0 70px #000;user-select:none;container-type:inline-size}
@@ -29,6 +30,8 @@
 .command.prop-command{display:inline-flex;align-items:center;flex-direction:column;gap:.14em;min-width:clamp(50px,6.6cqw,85px);max-width:140px;padding:0 .18em .13em;justify-content:flex-end;vertical-align:bottom}
 .prop-icon{display:block;width:clamp(37px,4.6cqw,65px);height:clamp(37px,4.6cqw,65px);background-image:var(--art-props);background-size:400% 400%;background-position:var(--px) var(--py);background-repeat:no-repeat;filter:drop-shadow(0 3px 3px #000c);transition:transform .13s,filter .13s;pointer-events:none;flex:none}
 .prop-label{display:block;text-align:center;font-size:clamp(10px,1.12cqw,15px);line-height:1.12;min-height:1.1em;white-space:normal;color:inherit}
+/* The flank sprite shares the atlas with its neighbouring props. Keep the stray edge outside its visible area. */
+.prop-icon[data-prop="13"]{clip-path:inset(0 8% 0 0)}
 .prop-command:hover:not(:disabled) .prop-icon,.prop-command:focus-visible:not(:disabled) .prop-icon{transform:translateY(-5px) scale(1.06);filter:drop-shadow(0 0 7px #e0b466) drop-shadow(0 3px 3px #000)}
 .prop-command:disabled .prop-icon{filter:grayscale(.6) brightness(.65) drop-shadow(0 2px 2px #000)}
 .dialogue{background:linear-gradient(0deg,#100b07 0%,#23170adc 62%,#19140bca 100%);border-top:3px double #a67d42;box-shadow:0 -4px 18px #0706035e,inset 0 1px #dac28a33;padding:.55em 2.1% max(.5em,env(safe-area-inset-bottom));gap:.16em}
@@ -97,7 +100,7 @@
 .game .paper,.game .month-report{bottom:37%}
 }
 
-/* OBS defaults to the same vertical stage as The Wrong Number. */
+/* Vertical broadcast stage: explicit portrait or a portrait-shaped viewport. */
 body.broadcast-portrait .game{width:100vw;height:100dvh}
 body.broadcast-portrait .art{background-position:65% 50%}
 body.broadcast-portrait .game[data-view=title] .art{background-position:55% center}
@@ -368,18 +371,20 @@ body.broadcast-portrait #game[data-view=battle] .dialogue .actions .prop-icon,bo
 body.broadcast-portrait #game[data-view=battle] .dialogue .actions .prop-label,body.broadcast-portrait #game[data-view=event] .dialogue .actions .prop-label,body.broadcast-portrait #game[data-view=event] .dialogue .actions .speech-command{font-size:2.85cqw;font-weight:bold}
 
 
-.speaker-icon{position:relative;display:inline-block;width:1.35em;height:1.05em;vertical-align:-.10em;filter:drop-shadow(0 1px 1px #070503)}
+#live-control{display:inline-flex;align-items:center}
+.live-footline #live-control button{display:grid;place-items:center;box-sizing:content-box;width:1em;height:1em}
+.speaker-icon{position:relative;display:inline-block;width:.94em;height:.74em;filter:drop-shadow(0 1px 1px #070503)}
 .speaker-icon:before{content:'';position:absolute;inset:0 36% 0 0;clip-path:polygon(0 33%,28% 33%,90% 4%,90% 96%,28% 67%,0 67%);background:linear-gradient(135deg,#fff3be 2%,#d9bd78 42%,#9e783d 72%,#e3c384 100%)}
-.speaker-icon i,.speaker-icon b{position:absolute;border:0;border-right:.105em solid #e2c485;border-radius:50%;box-sizing:border-box}
+.speaker-icon i,.speaker-icon b{position:absolute;border:0;border-right:.08em solid #e2c485;border-radius:50%;box-sizing:border-box}
 .speaker-icon i{top:24%;right:14%;width:26%;height:54%}
 .speaker-icon b{top:5%;right:0;width:35%;height:90%;border-right-color:#b99a61}
-.speaker-icon em{position:absolute;display:none;left:44%;top:-9%;height:118%;width:.13em;background:#d7a27c;transform:rotate(44deg);box-shadow:0 1px 2px #140b07}
+.speaker-icon em{position:absolute;display:none;left:44%;top:-9%;height:118%;width:.1em;background:#d7a27c;transform:rotate(44deg);box-shadow:0 1px 2px #140b07}
 #live-sfx.muted .speaker-icon i,#live-sfx.muted .speaker-icon b{opacity:.15}
 #live-sfx.muted .speaker-icon em{display:block}
 
 </style>
 </head>
-<body class="broadcast-portrait">
+<body>
 <main id="game" class="game" data-view="title" aria-label="The Crown You Owe game">
  <div id="art" class="art title"></div><div class="veil"></div>
  <div id="hud" class="hud hide"></div>
@@ -390,7 +395,11 @@ body.broadcast-portrait #game[data-view=battle] .dialogue .actions .prop-label,b
 </main>
 <script>
 // Original artwork is stored alongside the broadcast page in crown-live-assets.
-if(new URLSearchParams(location.search).get('layout')==='landscape')document.body.classList.remove('broadcast-portrait');
+const layoutMode=new URLSearchParams(location.search).get('layout');
+const portraitViewport=window.matchMedia?.('(max-aspect-ratio:1/1)');
+function syncBroadcastLayout(){document.body.classList.toggle('broadcast-portrait',layoutMode==='portrait'||(layoutMode!=='landscape'&&!!portraitViewport?.matches));}
+syncBroadcastLayout();
+portraitViewport?.addEventListener?.('change',syncBroadcastLayout);
 const ART={"battle": "./crown-live-assets/battle.webp", "coronation": "./crown-live-assets/coronation.webp", "court": "./crown-live-assets/court.webp", "map": "./crown-live-assets/map.webp", "morveth": "./crown-live-assets/morveth.webp", "props": "./crown-live-assets/props.webp", "rookmere": "./crown-live-assets/rookmere.webp", "selwyn": "./crown-live-assets/selwyn.webp", "title": "./crown-live-assets/title.webp", "tournament": "./crown-live-assets/tournament.webp", "varen": "./crown-live-assets/varen.webp", "village": "./crown-live-assets/village.webp"};
 Object.entries(ART).forEach(([key,value])=>document.documentElement.style.setProperty('--art-'+key,'url("'+value+'")'));
 const $=id=>document.getElementById(id);
@@ -464,7 +473,7 @@ function toast(s){let t=$('notification');t.textContent=s;t.classList.add('show'
 function go(v,data={}){view=v;viewData=data;render(true)}
 function cmd(label,fn,opts={}){return{label,fn,...opts}}
 function itemFor(label){let l=label.toLowerCase();if(/advance time|pass the month/.test(l))return 3;if(/coronation|claim crown|accept the crown/.test(l))return 15;if(/march|siege|advance|sound the advance/.test(l))return 0;if(/enter castle|return to court|^court$/.test(l))return 1;if(/oaths|oath ledger|consult oaths|read chronicle|close book/.test(l))return 2;if(/pass the month|advance time|stay this month/.test(l))return 3;if(/recruit/.test(l))return 4;if(/supplies|buy |stockpile|welcome/.test(l))return 5;if(/seal the oath|hold council|council|restore order/.test(l))return 6;if(/levy|sell|arbitrate/.test(l))return 7;if(/tournament|loose arrow/.test(l))return 8;if(/map|return to the realm|ride to greywatch|withdraw|retreat/.test(l))return 9;if(/send gift|gift/.test(l))return 10;if(/seek audience|counteroffer|original terms|extend/.test(l))return 11;if(/fortif|shield wall/.test(l))return 12;if(/flank/.test(l))return 13;if(/^advance$|begin your reign/.test(l))return 14;if(/claim crown|coronation|accept the crown|face the coronation/.test(l))return 15;return -1}
-function propIcon(index){return '<span aria-hidden="true" class="prop-icon" style="--px:'+((index%4)/3*100)+'%;--py:'+(Math.floor(index/4)/3*100)+'%"></span>'}
+function propIcon(index){return '<span aria-hidden="true" class="prop-icon" data-prop="'+index+'" style="--px:'+((index%4)/3*100)+'%;--py:'+(Math.floor(index/4)/3*100)+'%"></span>'}
 function buttons(list){return list.map((x,i)=>{if(x.spacer)return'<span class="spacer"></span>';let id=handlers.length;handlers.push(x.fn);let idx=x.icon===false?-1:Number.isInteger(x.icon)?x.icon:itemFor(x.label),prop=idx>=0&&!['ledger','help','restart','break','ending'].includes(view);return '<button class="command '+(prop?'prop-command':'speech-command')+' '+(x.cls||'')+'" data-act="'+id+'" '+(x.disabled?'disabled':'')+(x.title?' title="'+esc(x.title)+'"':'')+'>'+ (prop?propIcon(idx)+'<span class="prop-label">'+esc(x.label)+'</span>':esc(x.label))+'</button>'}).join('')}
 function wire(){document.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{if(!b.disabled){let fn=handlers[Number(b.dataset.act)];if(fn)fn()}})}
 function setDialog(heading,line,note,actions){let d=$('dialogue');d.classList.remove('hide');d.innerHTML='<h2 class="heading">'+esc(heading)+'</h2><div class="line">'+line+'</div>'+(note?'<div class="note">'+note+'</div>':'')+'<div class="actions">'+buttons(actions)+'</div>'}
